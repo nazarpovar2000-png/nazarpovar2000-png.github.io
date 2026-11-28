@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Estimator by Nezer · NEZER Repair &amp; Remodeling</title>
+<link rel="stylesheet" href="estimator.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">N</div>
+    <div>
+      <div class="brand-name">Estimator <span>by Nezer</span></div>
+      <div class="brand-sub" data-i18n="brandSub">NEZER Repair &amp; Remodeling · Everett, WA</div>
+    </div>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="en" class="on">EN</button><button data-lang="ru">RU</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="heroTitle">See your new room before we start</h1>
+    <p data-i18n="heroText">Send photos or a 3D scan. We build a 3D model of your room, you try colors and layouts, and Nazar sends you a reviewed estimate.</p>
+    <ol class="steps" id="stepper"></ol>
+  </section>
+
+  <form id="intake" novalidate>
+    <!-- 1. Room -->
+    <section class="card" data-step="0">
+      <h2><span class="num">1</span><span data-i18n="s1Title">What are we working on?</span></h2>
+      <div class="rooms">
+        <label class="room">
+          <input type="radio" name="room" value="kitchen" checked>
+          <span class="room-body">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="12" rx="2"/><rect x="5" y="26" width="38" height="16" rx="2"/><path d="M14 30v8M24 30v8M34 30v8M14 12v4M24 12v4M34 12v4"/></svg>
+            <b data-i18n="kitchen">Kitchen</b>
+            <small data-i18n="kitchenSub">Cabinets, paint, counters, floor</small>
+          </span>
+        </label>
+        <label class="room soon">
+          <input type="radio" name="room" value="closet" disabled>
+          <span class="room-body">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="2"/><path d="M24 5v38M12 14h8M28 14h8"/></svg>
+            <b data-i18n="closet">Closet</b><small class="badge" data-i18n="soon">Coming soon</small>
+          </span>
+        </label>
+        <label class="room soon">
+          <input type="radio" name="room" value="bath" disabled>
+          <span class="room-body">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h36v6a10 10 0 0 1-10 10H16A10 10 0 0 1 6 30z"/><path d="M12 24V10a4 4 0 0 1 8 0"/></svg>
+            <b data-i18n="bath">Bathroom</b><small class="badge" data-i18n="soon">Coming soon</small>
+          </span>
+        </label>
+        <label class="room soon">
+          <input type="radio" name="room" value="other" disabled>
+          <span class="room-body">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 24 7l18 15v19H6z"/><rect x="19" y="28" width="10" height="13"/></svg>
+            <b data-i18n="other">Other rooms</b><small class="badge" data-i18n="soon">Coming soon</small>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 2. Photos / scan -->
+    <section class="card" data-step="1">
+      <h2><span class="num">2</span><span data-i18n="s2Title">Photos or 3D scan</span></h2>
+      <p class="hint" data-i18n="s2Hint">Stand in each corner and take a photo of every wall, plus close-ups of the cabinet doors. A Polycam scan (export as GLB) gives us exact sizes.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="files" multiple accept="image/*,.heic,.glb,.gltf,.zip">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V10M15 19l9-9 9 9"/><path d="M8 30v8h32v-8"/></svg>
+        <b data-i18n="dropTitle">Drop photos or a .glb scan here</b>
+        <small data-i18n="dropSub">or tap to choose · JPG, PNG, HEIC, GLB · up to 200 MB</small>
+      </label>
+      <ul class="thumbs" id="thumbs"></ul>
+      <p class="err" id="filesErr" hidden data-i18n="filesErr">Add at least 3 photos or 1 scan.</p>
+    </section>
+
+    <!-- 3. Scope -->
+    <section class="card" data-step="2">
+      <h2><span class="num">3</span><span data-i18n="s3Title">What do you want to change?</span></h2>
+      <p class="hint" data-i18n="s3Hint">Pick one or more. You can change your mind in the 3D configurator.</p>
+      <div class="scopes">
+        <label class="scope"><input type="checkbox" name="sections" value="paint" checked>
+          <span><b data-i18n="scPaint">Paint only</b><small data-i18n="scPaintSub">Keep the cabinets, refinish the fronts in a new color</small></span></label>
+        <label class="scope"><input type="checkbox" name="sections" value="surfaces">
+          <span><b data-i18n="scSurf">Surfaces</b><small data-i18n="scSurfSub">Countertops, backsplash, floor, wall paint</small></span></label>
+        <label class="scope"><input type="checkbox" name="sections" value="constructor">
+          <span><b data-i18n="scCons">Constructor</b><small data-i18n="scConsSub">Move any cabinet or the island, new fronts</small></span></label>
+        <label class="scope"><input type="checkbox" name="sections" value="full">
+          <span><b data-i18n="scFull">Full remodel</b><small data-i18n="scFullSub">Demo and rebuild: cabinets, surfaces, appliances, lights</small></span></label>
+      </div>
+      <p class="err" id="scopeErr" hidden data-i18n="scopeErr">Pick at least one.</p>
+    </section>
+
+    <!-- 4. Kitchen details -->
+    <section class="card" data-step="3">
+      <h2><span class="num">4</span><span data-i18n="s4Title">About your kitchen</span></h2>
+      <div class="field">
+        <span class="label" data-i18n="size">Kitchen size</span>
+        <div class="seg">
+          <label><input type="radio" name="size" value="small"><span data-i18n="sizeS">Small<small>under 120 sq ft</small></span></label>
+          <label><input type="radio" name="size" value="medium" checked><span data-i18n="sizeM">Medium<small>120–200 sq ft</small></span></label>
+          <label><input type="radio" name="size" value="large"><span data-i18n="sizeL">Large<small>over 200 sq ft</small></span></label>
+        </div>
+      </div>
+      <div class="grid2">
+        <label class="field"><span class="label" data-i18n="fronts">Doors and drawer fronts (about)</span>
+          <input type="number" name="door_fronts" min="0" max="200" inputmode="numeric" placeholder="e.g. 24">
+          <small class="hint" data-i18n="frontsHint">Not sure? Leave it empty, we count from the photos.</small></label>
+        <label class="field"><span class="label" data-i18n="inside">Cabinets to paint inside</span>
+          <input type="number" name="inside_painted" min="0" max="100" inputmode="numeric" placeholder="0"></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" name="fridge_cabinet"> <span data-i18n="fridge">There is a built-in fridge cabinet</span></label>
+        <label><input type="checkbox" name="island"> <span data-i18n="island">There is an island</span></label>
+      </div>
+      <label class="field"><span class="label" data-i18n="notes">Anything else? (optional)</span>
+        <textarea name="notes" rows="3" data-i18n-ph="notesPh" placeholder="Colors you like, timing, budget..."></textarea></label>
+    </section>
+
+    <!-- 5. Contact -->
+    <section class="card" data-step="4">
+      <h2><span class="num">5</span><span data-i18n="s5Title">Where do we send your estimate?</span></h2>
+      <div class="grid2">
+        <label class="field"><span class="label" data-i18n="name">Name</span><input name="name" autocomplete="name" required></label>
+        <label class="field"><span class="label" data-i18n="phone">Phone</span><input name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="field"><span class="label" data-i18n="email">Email</span><input name="email" type="email" autocomplete="email"></label>
+        <label class="field"><span class="label" data-i18n="zip">ZIP code</span><input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" required></label>
+      </div>
+      <p class="err" id="contactErr" hidden data-i18n="contactErr">Please add your name, phone and ZIP.</p>
+      <div class="how">
+        <h3 data-i18n="howTitle">What happens next</h3>
+        <ol>
+          <li data-i18n="how1">We build a 3D model of your room, usually within 1–2 days.</li>
+          <li data-i18n="how2">You get a private link to try colors, fronts, counters and layouts.</li>
+          <li data-i18n="how3">Nazar reviews every estimate himself. You see the price after he confirms it.</li>
+        </ol>
+      </div>
+      <button class="send" type="submit" id="send"><span data-i18n="send">Send request</span></button>
+      <p class="fine" data-i18n="fine">Free, no obligation. We only use your contact to send this estimate.</p>
+    </section>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <div class="check">✓</div>
+    <h2 data-i18n="doneTitle">Request sent</h2>
+    <p data-i18n="doneText">Thank you! We got your photos. Nazar will text you when your 3D kitchen is ready.</p>
+    <p class="ref"><span data-i18n="ref">Request number</span>: <b id="refNo"></b></p>
+    <p class="demo-note" id="demoNote" hidden>Local preview: nothing was uploaded. The request JSON is in the browser console.</p>
+  </section>
+</main>
+
+<footer><a href="/" style="color:inherit">NEZER Repair &amp; Remodeling</a> · Everett, WA · <a href="tel:4252874342" style="color:inherit">(425) 287-4342</a></footer>
+<script src="config.js"></script>
+<script src="estimator.js"></script>
+</body>
+</html>
