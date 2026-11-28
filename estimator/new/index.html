@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Новый проект · Estimator by Nezer</title>
+<link rel="stylesheet" href="../estimator.css">
+<style>
+  [hidden]{display:none!important}
+  main{max-width:560px}
+  .card{margin-top:16px}
+  .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+  .rooms label{position:relative}
+  .rooms input{position:absolute;opacity:0;pointer-events:none}
+  .rooms span{display:block;text-align:center;padding:12px 6px;border:1.5px solid #d9dde3;border-radius:12px;font-weight:600;cursor:pointer;background:#fff}
+  .rooms input:checked+span{border-color:#16202c;background:#16202c;color:#fff}
+  .pick{display:flex;gap:10px;flex-wrap:wrap}
+  .pick label{flex:1;min-width:140px;text-align:center;padding:16px 10px;border:1.5px dashed #b9c0ca;border-radius:12px;cursor:pointer;font-weight:600;background:#fafbfc}
+  .pick input{display:none}
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .thumbs div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eef0f3;font-size:11px;display:grid;place-items:center;text-align:center;padding:4px}
+  .thumbs img{width:100%;height:100%;object-fit:cover}
+  .thumbs button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:22px;padding:0;cursor:pointer}
+  .count{color:var(--muted);font-size:14px;margin-top:6px}
+  textarea,input{font-size:16px}
+  .bar{height:8px;border-radius:4px;background:#eef0f3;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;width:0;background:#1f6b3d;transition:width .2s}
+  .res{border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px}
+  .res.good{background:#e8f5ec;color:#1f6b3d}.res.bad{background:#fdecea;color:#9b2c22}
+  .send{width:100%;margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">N</div><div><div class="brand-name">Estimator <span>Studio</span></div><div class="brand-sub">Новый проект · фото с объекта</div></div></div>
+</header>
+<main>
+<form id="f" autocomplete="off">
+  <section class="card">
+    <h2>Клиент</h2>
+    <label class="field"><span class="label">Имя или адрес</span><input name="name" required maxlength="120" placeholder="Например: Ivan, 123 Main St Everett"></label>
+    <label class="field"><span class="label">Телефон (необязательно)</span><input name="phone" type="tel" maxlength="40"></label>
+    <span class="label">Комната</span>
+    <div class="rooms">
+      <label><input type="radio" name="room" value="kitchen" checked><span>Кухня</span></label>
+      <label><input type="radio" name="room" value="bath"><span>Ванная</span></label>
+      <label><input type="radio" name="room" value="closet"><span>Гардероб</span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Фото</h2>
+    <p class="hint">Каждая стена из угла, плюс крупно дверцы и ящики. Обычно 8–15 фото.</p>
+    <div class="pick">
+      <label>📷 Снять фото<input type="file" id="cam" accept="image/*" capture="environment"></label>
+      <label>🖼 Выбрать из галереи<input type="file" id="lib" accept="image/*,.glb,.usdz,.zip,.obj" multiple></label>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="count" id="count">Фото пока нет</div>
+  </section>
+
+  <section class="card">
+    <h2>Скан Polycam (если есть)</h2>
+    <label class="field"><span class="label">Ссылки, по одной на строку</span><textarea name="links" rows="3" placeholder="https://poly.cam/capture/..."></textarea></label>
+    <label class="field"><span class="label">Заметки (необязательно)</span><textarea name="notes" rows="3" placeholder="Что хочет клиент, размеры, сроки…"></textarea></label>
+  </section>
+
+  <button class="send" type="submit" id="send"><span>Отправить на Мак</span></button>
+  <div class="bar" id="bar" hidden><i></i></div>
+  <div class="res" id="res" hidden></div>
+</form>
+</main>
+<script src="../config.js"></script>
+<script src="new.js"></script>
+</body>
+</html>
