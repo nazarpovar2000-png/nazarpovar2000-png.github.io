@@ -14,7 +14,7 @@
       closet: 'Гардероб', bath: 'Ванная', other: 'Другие комнаты', soon: 'Скоро',
       s2Title: 'Фото или 3D-скан',
       s2Hint: 'Встаньте в каждый угол и сфотографируйте каждую стену, плюс крупно дверцы шкафов. Скан Polycam (экспорт GLB) даёт точные размеры.',
-      dropTitle: 'Перетащите сюда фото или скан .glb', dropSub: 'или нажмите, чтобы выбрать · JPG, PNG, HEIC, GLB · до 200 МБ',
+      dropTitle: 'Перетащите сюда фото или скан .glb', dropSub: 'или нажмите, чтобы выбрать · JPG, PNG, HEIC, GLB · до 50 МБ',
       filesErr: 'Добавьте минимум 3 фото или 1 скан.',
       s3Title: 'Что хотите изменить?', s3Hint: 'Выберите одно или несколько. В 3D-конфигураторе можно передумать.',
       scPaint: 'Только покраска', scPaintSub: 'Оставляем шкафы, перекрашиваем фасады в новый цвет',
@@ -56,7 +56,7 @@
   document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
   // ---- files ----
-  const MAX_BYTES = 200 * 1024 * 1024;
+  const MAX_BYTES = 50 * 1024 * 1024;
   const files = [];
   const isScan = (f) => /\.(glb|gltf|zip)$/i.test(f.name);
   const drop = document.getElementById('drop');
@@ -65,7 +65,7 @@
 
   function addFiles(list) {
     for (const f of list) {
-      if (f.size > MAX_BYTES) continue;
+      if (f.size > MAX_BYTES) { alert((lang === 'ru' ? 'Файл больше 50 МБ: ' : 'File is over 50 MB: ') + f.name); continue; }
       if (files.some((x) => x.name === f.name && x.size === f.size)) continue;
       files.push(f);
     }
