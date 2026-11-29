@@ -71,7 +71,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="rooms.js?v=23"></script>
 <script src="lightbox.js?v=23"></script>
 <script src="hq.js?v=23"></script>
-<script src="notes.js?v=23"></script>
+<script src="notes.js?v=24"></script>
 <script src="popular.js?v=23"></script>
 <script src="extras_data.js?v=23"></script>
 <script src="extras.js?v=23"></script>
@@ -1017,7 +1017,10 @@ function setLang(l) { LANG = l === 'ru' ? 'ru' : 'en'; try { localStorage.setIte
 document.getElementById('langs').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); };
 
 resize(); apply(); setLang(LANG); goView('over', true); document.getElementById('load').remove(); loop();
-window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2-bath', lang: LANG }) : null;
+window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2-bath', lang: LANG,
+  areas: [['shower', 'Tub / shower', 'Ванна / душ'], ['vanity', 'Vanity, sink, faucet', 'Тумба, раковина, кран'], ['mirror', 'Mirror and light', 'Зеркало и свет'], ['floor', 'Floor', 'Пол'], ['walls', 'Walls and paint', 'Стены и покраска'], ['door', 'Door and trim', 'Дверь и наличники']],
+  areaView: a => goView({ shower: 'tub', vanity: 'van', mirror: 'van', floor: 'over', walls: 'over', door: 'over', all: 'over' }[a] || 'over'),
+  getCfg: () => ({ ...st, est: undefined }), apply: cfg => { for (const k in cfg) if (k in DEF && O[k] && O[k].some(o => o.id === cfg[k])) st[k] = cfg[k]; apply(); renderBody(); } }) : null;
 window.__rend = window.nezerRenders ? nezerRenders.init({ page: 'kitchen2-bath', lang: LANG, mount: document.getElementById('views'), snap: async () => snapNow(), getCode: code, getMaterials: matText, hq: () => hqStart() }) : null;
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG, onDone: hqDone });
 if (window.nezerPop) nezerPop.load('kitchen2-bath', LANG).then(() => { const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; });

@@ -118,7 +118,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="rooms.js"></script>
 <script src="lightbox.js?v=22"></script>
 <script src="hq.js?v=22"></script>
-<script src="notes.js"></script>
+<script src="notes.js?v=24"></script>
 <script src="popular.js"></script>
 <script src="extras_data.js?v=21"></script>
 <script src="extras.js?v=21"></script>
@@ -1598,7 +1598,10 @@ function loop(t){
 renderer.setAnimationLoop(loop);
 document.getElementById('load').remove();
 window.__k = { scene, root, camera, controls, renderer, go, walls, THREE };
-window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2', lang: LANG }) : null;
+window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2', lang: LANG,
+  areas: [['cabinets', 'Cabinets and hardware', 'Шкафы и ручки'], ['island', 'Island', 'Остров'], ['backsplash', 'Backsplash and countertop', 'Фартук и столешница'], ['hood', 'Range hood', 'Вытяжка'], ['walls', 'Walls and wallpaper', 'Стены и обои'], ['floor', 'Floor', 'Пол'], ['light', 'Lighting', 'Свет']],
+  areaView: a => go({ cabinets: 'wall', island: 'island', backsplash: 'wall', hood: 'wall', walls: 'overview', floor: 'overview', light: 'overview', all: 'overview' }[a] || 'overview'),
+  getCfg: () => ({ ...st, est: undefined }), apply: cfg => { st = { ...st, ...cfg, tab: st.tab, sec: st.sec, secTab: st.secTab, est: st.est }; save(); applyAll(); render(); } }) : null;
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2', lang: LANG, onDone: hqDone });
 if (window.nezerPop) nezerPop.load('kitchen2', LANG).then(() => { const y = body.scrollTop; render(); body.scrollTop = y; });
 }
