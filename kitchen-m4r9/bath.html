@@ -71,7 +71,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="rooms.js?v=23"></script>
 <script src="lightbox.js?v=23"></script>
 <script src="hq.js?v=23"></script>
-<script src="notes.js?v=30"></script>
+<script src="notes.js?v=31"></script>
 <script src="popular.js?v=23"></script>
 <script src="extras_data.js?v=23"></script>
 <script src="extras.js?v=23"></script>
@@ -1041,6 +1041,7 @@ resize(); apply(); setLang(LANG); goView('over', true); document.getElementById(
 window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2-bath', lang: LANG,
   areas: [['shower', 'Tub / shower', 'Ванна / душ'], ['vanity', 'Vanity, sink, faucet', 'Тумба, раковина, кран'], ['mirror', 'Mirror and light', 'Зеркало и свет'], ['floor', 'Floor', 'Пол'], ['walls', 'Walls and paint', 'Стены и покраска'], ['door', 'Door and trim', 'Дверь и наличники']],
   areaView: a => goView({ shower: 'tub', vanity: 'van', mirror: 'van', floor: 'over', walls: 'over', door: 'over', all: 'over' }[a] || 'over'),
+  areaKeys: { shower: ['layout', 'glass', 'kit', 'tile', 'tlay', 'tdir', 'sfloor', 'drain', 'dpos', 'nE', 'pE', 'nR', 'pR', 'nL', 'pL', 'finish'], vanity: ['faucet', 'finish', 'vpaint', 'top'], mirror: ['mirror', 'light', 'finish'], floor: ['floor', 'flay', 'fdir', 'heat', 'base'], walls: ['paint', 'wall', 'ceil', 'wL', 'wB', 'wF', 'wR', 'xL', 'xB', 'xF', 'xR'], door: ['dtype', 'dstyle', 'dcol', 'trim', 'base'] },
   getCfg: () => ({ ...st, est: undefined }), apply: cfg => { for (const k in cfg) if (k in DEF && O[k] && O[k].some(o => o.id === cfg[k])) st[k] = cfg[k]; apply(); renderBody(); } }) : null;
 window.__rend = window.nezerRenders ? nezerRenders.init({ page: 'kitchen2-bath', lang: LANG, mount: document.getElementById('views'), snap: async () => snapNow(), getCode: code, getMaterials: matText, hq: () => hqStart() }) : null;
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG, onDone: hqDone });
