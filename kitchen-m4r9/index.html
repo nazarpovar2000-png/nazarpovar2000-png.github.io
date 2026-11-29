@@ -146,8 +146,10 @@ function woodDraw(base, seed){ return (g, w, h) => {
 }; }
 const woodTexV = canvasTex(512, 512, woodDraw('#26150f', 7));
 const woodTexH = woodTexV.clone(); woodTexH.center.set(.5, .5); woodTexH.rotation = Math.PI / 2; woodTexH.needsUpdate = true;
-const quartzTex = canvasTex(512, 512, (g, w, h) => { const r = rnd(3); g.fillStyle = '#efeee9'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 5000; i++){ const v = r(); g.fillStyle = v > .7 ? 'rgba(255,252,240,.7)' : v > .35 ? 'rgba(200,185,155,.55)' : 'rgba(150,135,110,.35)'; const s = .6 + r() * 1.8; g.fillRect(r() * w, r() * h, s, s); } });
+const quartzTex = canvasTex(1024, 1024, (g, w, h) => { const r = rnd(3); g.fillStyle = '#f0efeb'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26000; i++){ const v = r(), s = .8 + r() * 2.2; g.fillStyle = v > .86 ? 'rgba(70,72,78,.6)' : v > .5 ? 'rgba(140,140,146,.5)' : v > .3 ? 'rgba(205,203,198,.6)' : 'rgba(255,255,255,.9)'; g.fillRect(r() * w, r() * h, s, s); }
+  for (let i = 0; i < 1400; i++){ g.fillStyle = r() > .5 ? 'rgba(255,255,255,1)' : 'rgba(225,228,235,1)'; const s = .8 + r() * 1.2; g.fillRect(r() * w, r() * h, s, s); } });
+quartzTex.repeat.set(1.2, 1.2);
 const tileTex = canvasTex(1024, 512, (g, w, h) => { const r = rnd(11); g.fillStyle = '#6b6754'; g.fillRect(0, 0, w, h);
   const rows = 12, rh = h / rows, pal = ['#8f8a70', '#9a9479', '#847f66', '#a19b80', '#8a8469', '#7b765f'];
   for (let i = 0; i < rows; i++){ let x = -r() * 120; while (x < w){ const tw = 70 + r() * 230; const col = pal[Math.floor(r() * pal.length)];
@@ -167,7 +169,7 @@ const M = {
   woodH: new THREE.MeshStandardMaterial({ name: 'Espresso_wood_H', map: woodTexH, roughness: .55, metalness: 0 }),
   carcass: new THREE.MeshStandardMaterial({ name: 'Espresso_carcass', color: 0x2c1912, roughness: .7 }),
   kick: new THREE.MeshStandardMaterial({ name: 'Toe_kick', color: 0x1c100b, roughness: .9 }),
-  quartz: new THREE.MeshStandardMaterial({ name: 'Cream_quartz', map: quartzTex, roughness: .28 }),
+  quartz: new THREE.MeshStandardMaterial({ name: 'White_quartz', map: quartzTex, roughness: .22 }),
   steel: new THREE.MeshStandardMaterial({ name: 'Stainless', color: 0xc9cbcc, metalness: 1, roughness: .32 }),
   steelDark: new THREE.MeshStandardMaterial({ name: 'Stainless_dark', color: 0x8d9093, metalness: 1, roughness: .4 }),
   pull: new THREE.MeshStandardMaterial({ name: 'Brushed_pull', color: 0xd6d6d2, metalness: 1, roughness: .25 }),
@@ -345,9 +347,13 @@ function counter(g, x0, x1, z1 = .635){ return B(g, x0, x1, TOP0, TOP1, 0, z1, M
 const bspMat = new THREE.MeshStandardMaterial({ name: 'Backsplash_tile', roughness: .12 });
 const bspMat2 = bspMat.clone(); bspMat2.name = 'Backsplash_tile_hood';
 const BS_W = 2.6, BS_H = .65;
+const BSP = [], STRIPS = [], STRIP_H = .1016;
+function bspStrip(g, x0, x1){ const w = x1 - x0, h = STRIP_H; const geo = new THREE.PlaneGeometry(w, h);
+  const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++){ uv.setX(i, (x0 + uv.getX(i) * w) / BS_W); uv.setY(i, uv.getY(i) * h / .494); }
+  const m = new THREE.Mesh(geo, bspMat); m.position.set((x0 + x1) / 2, TOP1 + h / 2, .006); m.receiveShadow = true; m.name = 'Backsplash_strip'; g.add(m); STRIPS.push(m); return m; }
 function bspPlane(g, x0, x1, y1 = UY0, mat = bspMat){ const w = x1 - x0, h = y1 - TOP1; const geo = new THREE.PlaneGeometry(w, h);
   const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++){ uv.setX(i, (x0 + uv.getX(i) * w) / BS_W); uv.setY(i, uv.getY(i) * h / .494); }
-  const m = new THREE.Mesh(geo, mat); m.position.set((x0 + x1) / 2, TOP1 + h / 2, .004); m.receiveShadow = true; m.name = 'Backsplash'; g.add(m); return m; }
+  const m = new THREE.Mesh(geo, mat); m.position.set((x0 + x1) / 2, TOP1 + h / 2, .004); m.receiveShadow = true; m.name = 'Backsplash'; g.add(m); BSP.push(m); return m; }
 
 // ---------- back wall run (faces +z) ----------
 const run = new THREE.Group(); run.name = 'Back_run'; root.add(run);
@@ -360,7 +366,8 @@ cab(run, 3.67, 4.20, 'dd', 'r');
 cab(run, 4.20, 4.80, 'blind');
 counter(run, 0, 2.13); counter(run, 2.90, 4.80);
 const SILL = WIN_Y0 - .045;
-bspPlane(run, 0, 1.30); bspPlane(run, 1.30, 2.05, SILL); bspPlane(run, 2.05, 2.13); bspPlane(run, 2.90, 3.15); bspPlane(run, 3.15, 3.87, SILL); bspPlane(run, 3.87, 4.80); bspPlane(run, 2.13, 2.90, 1.45, bspMat2);
+bspPlane(run, 0, 1.30); bspPlane(run, 1.30, 2.05, SILL); bspPlane(run, 2.05, 2.13); bspPlane(run, 2.90, 3.15); bspPlane(run, 3.15, 3.87, SILL); bspPlane(run, 3.87, 4.80);
+bspStrip(run, 0, 4.80); bspPlane(run, 2.13, 2.90, 1.45, bspMat2);
 upper(run, .00, 1.18, UY0, UY1, UD, 2);
 upper(run, 4.03, 4.80, UY0, UY1, UD, 1, 'l');
 // range (slide-in, gas) x 2.13..2.90
@@ -394,6 +401,7 @@ cab(sinkRun, 2.76, 3.33, 'dd', 'l');
 B(sinkRun, 3.33, 3.35, 0, TOP0, 0, D + .02, Z.V, 'End_panel');
 B(sinkRun, .6, 3.37, TOP0, TOP1, 0, .635, M.quartz, 'Counter_sink');
 bspPlane(sinkRun, .6, 1.40); bspPlane(sinkRun, 1.40, 2.40, SILL); bspPlane(sinkRun, 2.40, 3.35);
+bspStrip(sinkRun, .635, 3.35);
 upper(sinkRun, .31, 1.08, UY0, UY1, UD, 2);
 upper(sinkRun, 2.53, 3.35, UY0, UY1, UD, 2);
 { const sk = new THREE.Group(); sk.name = 'Undermount_sink'; const a = 1.42, b = 2.08, z0 = .12, z1 = .52;
@@ -412,6 +420,10 @@ B(fr, .03, .475, 1.05, 1.80, .66, .72, M.steel); B(fr, .485, .93, 1.05, 1.80, .6
 B(fr, .03, .475, .03, 1.03, .66, .72, M.steel); B(fr, .485, .93, .03, 1.03, .66, .72, M.steel);
 cyl(fr, .01, .6, M.pull, .45, 1.4, .76, 'y'); cyl(fr, .01, .6, M.pull, .51, 1.4, .76, 'y');
 upper(frW, .0, .96, 1.95, UY1, .62, 2);
+B(frW, -.12, 0, 0, H, 0, .74, M.wall, 'Fridge_niche_wall_L'); B(frW, .96, 1.24, 0, H, 0, .74, M.wall, 'Fridge_niche_wall_R');
+B(frW, -.12, 0, 0, .1, .74, .755, M.trim); B(frW, .96, 1.24, 0, .1, .74, .755, M.trim);
+B(frW, -.135, -.12, 0, .1, 0, .755, M.trim); B(frW, 1.24, 1.255, 0, .1, 0, .755, M.trim);
+B(frW, 0, .96, UY1 + .07, H, 0, .64, M.wall, 'Fridge_niche_soffit');
 
 Z = ZONES.isl;
 // ---------- island: two base cabinets (drawer + door), drawers face the range ----------
@@ -539,7 +551,8 @@ const HOODS = [
 const IN = .0254;
 const ZEL_OAT = ['#e6dac4', '#dccfb6', '#efe4cf', '#d3c4a8', '#e9dcc0'], FROST = ['#eef0ec', '#e6e9e5', '#f4f5f1', '#dfe3df'];
 const TILES = [
-  { id: 'orig', name: 'Оригинал: линейная стеклянная мозаика', spec: 'как сейчас', pat: 'linear', th: .025, pal: ['#8f8a70', '#9a9479', '#847f66', '#a19b80', '#8a8469', '#7b765f'], grout: '#6b6754', gloss: .1 },
+  { id: 'strip-quartz', strip: 'quartz', name: 'Полоска 4″ в цвет столешницы', spec: 'кварц как столешница, полоса над столешницей', pat: 'linear', th: .1, tw: .6, pal: ['#efeee9'], grout: '#e6e5e0', gloss: .22 },
+  { id: 'orig', strip: true, name: 'Оригинал: полоска 4″, стеклянная мозаика', spec: 'как сейчас, только полоса над столешницей', pat: 'linear', th: .02, pal: ['#6c7176', '#868b90', '#d8d7d1', '#c4c3bd', '#5a5e63', '#e4e3de'], grout: '#bcbbb5', gloss: .1 },
   { id: 'misty', name: 'Misty Fjord Linear Glass Mosaic', spec: 'стекло, лист 12×14", $7.99 за лист', url: 'https://www.flooranddecor.com/glass-tile/misty-fjord-linear-glass-mosaic-101442119.html', pat: 'linear', th: .02, pal: ['#a7aea9', '#bfc5bf', '#8e9792', '#d2d6d0', '#9fa49e', '#7f8883'], grout: '#9a9d97', gloss: .08, note: 'Самая похожая на текущую плитку' },
   { id: 'ibiza', name: 'Ibiza Linear Glass Mosaic', spec: 'стекло, лист 12×13", $16.99 за лист', url: 'https://www.flooranddecor.com/glass-tile/ibiza-linear-glass-mosaic-101442143.html', pat: 'linear', th: .02, pal: ['#e9e6df', '#d7d3ca', '#c4c0b6', '#f2f0eb', '#b9b4a9'], grout: '#cfcac0', gloss: .08 },
   { id: 'zellige', name: 'Villa Zellige Oat High Gloss', spec: 'керамика 2½×8", $1.49 за шт.', pat: 'running', tw: 8 * IN, th: 2.5 * IN, pal: ZEL_OAT, grout: '#efe8da', gloss: .06, vary: .09, zel: 1 },
@@ -629,7 +642,8 @@ function paintTiles(o, Wm, Hm, ppm){
 }
 let tileCache = {};
 function applyTile(id){
-  const o = TILES.find(t => t.id === id); let tex = tileCache[id];
+  const o = TILES.find(t => t.id === id) || TILES.find(t => t.id === 'orig'); let tex = tileCache[id];
+  const strip = !!o.strip; for (const m of BSP) m.visible = !strip; for (const m of STRIPS){ m.visible = strip; m.material = o.strip === 'quartz' ? M.quartz : bspMat; }
   if (!tex){ tex = paintTiles(o, BS_W, BS_H, 1100); tileCache[id] = tex; }
   const t1 = tex.clone(); t1.wrapS = t1.wrapT = THREE.RepeatWrapping; t1.repeat.set(1, .494 / BS_H); t1.offset.set(0, 0); t1.needsUpdate = true;
   const t2 = tex.clone(); t2.repeat.set(.76 / BS_W, .17 / BS_H); t2.offset.set((2.30 - .38 - 1.01) / BS_W, .474 / BS_H); t2.needsUpdate = true;
@@ -1422,7 +1436,7 @@ if (st.tab !== 'est' && st.tab !== 'renders'){ if (!SECS[st.sec].some(([t]) => t
 applyAll(); render(); gallery.load().then(() => { if (st.tab === 'renders') render(); });
 // ---------- views ----------
 const V = {
-  overview: [[1.45, 2.25, 4.55], [3.2, .85, 1.1]],
+  overview: [[2.1, 2.25, 4.6], [3.1, .85, 1.1]],
   wall: [[2.5, 1.6, 2.7], [2.5, 1.2, 0]],
   island: [[4.0, 1.75, .85], [2.7, .5, 2.3]],
   seats: [[2.75, 1.5, 4.6], [2.75, 1.0, 2.0]],
