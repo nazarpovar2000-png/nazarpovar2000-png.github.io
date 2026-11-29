@@ -36,7 +36,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 .chips i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.4)}
 .card{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);font-size:13.5px}
 .card b{display:block;font-size:15px}.card p{margin:6px 0 0;color:var(--mut)}
-.sum{display:grid;gap:6px}.est{display:grid;gap:6px}.er{display:grid;grid-template-columns:22px 1fr auto auto 64px;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer}.er.on{border-color:var(--acc)}.er small{display:block;color:var(--mut);font-size:12px}.er input[type=number]{width:62px;min-height:32px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 6px}.er em{font-style:normal;color:var(--mut);font-size:12px}.er b{text-align:right}.er i{grid-column:span 2}.etot{display:flex;justify-content:space-between;padding:12px 10px;margin-top:8px;border-top:2px solid var(--acc);font-size:16px}.sum div{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}.sum div span{color:var(--mut)}
+.hbar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin:10px 0}.hbar button{min-height:38px;padding:0 8px}.hbar .rb{background:var(--acc);color:#241711;border-color:var(--acc);font-weight:600}.hbar button[aria-pressed=true]{background:var(--acc);color:#241711}.sum{display:grid;gap:6px}.est{display:grid;gap:6px}.er{display:grid;grid-template-columns:22px 1fr auto auto 64px;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer}.er.on{border-color:var(--acc)}.er small{display:block;color:var(--mut);font-size:12px}.er input[type=number]{width:62px;min-height:32px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 6px}.er em{font-style:normal;color:var(--mut);font-size:12px}.er b{text-align:right}.er i{grid-column:span 2}.etot{display:flex;justify-content:space-between;padding:12px 10px;margin-top:8px;border-top:2px solid var(--acc);font-size:16px}.sum div{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}.sum div span{color:var(--mut)}
 .sum a{color:var(--acc)}
 .note{font-size:12.5px;color:var(--mut);margin-top:12px}
 .views{position:fixed;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 404px);z-index:2}
@@ -62,17 +62,18 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
     <div class="secs rooms" id="rooms" style="margin:0 0 12px"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h1 data-t="title">Bathroom designer</h1><div class="langs" id="langs"><button data-lang="ru">RU</button><button data-lang="en">EN</button></div></div>
     <p class="sub"><span data-t="sub">Pick an option and it appears on the model.</span> <button id="reset" style="min-height:28px;font-size:12.5px;padding:0 9px;margin-left:4px" data-t="reset">Back to original</button></p>
+    <div class="hbar" id="hbar"></div>
     <div class="tabs" role="tablist" id="tabs"></div>
   </div>
   <div class="body" id="body"></div>
 </aside>
 <div id="big" hidden><div class="bx"><canvas id="bigcv"></canvas><div class="bi" id="bigi"></div><button id="bigx" data-t="close">Close</button></div></div>
-<script src="rooms.js"></script>
-<script src="hq.js"></script>
-<script src="notes.js"></script>
-<script src="popular.js"></script>
-<script src="renders.js"></script>
-<script src="bath_data.js"></script>
+<script src="rooms.js?v=14"></script>
+<script src="hq.js?v=14"></script>
+<script src="notes.js?v=14"></script>
+<script src="popular.js?v=14"></script>
+<script src="renders.js?v=14"></script>
+<script src="bath_data.js?v=14"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -760,7 +761,11 @@ function sumHTML() {
     return `<div><span>${t('k_' + k)}</span><b style="font-weight:600">${esc(nm(o))}${o.code ? ' ' + o.code : ''}${lk}</b></div>`; }).join('');
   const et = estNow().total; return `<h2>${t('h_sum')}</h2><div class="sum">${rows}${et ? `<div><span>${LANG === 'ru' ? 'Смета (работа)' : 'Estimate (labor)'}</span><b style="font-weight:600">${money(et)}</b></div>` : ''}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><button id="hqsum" style="width:100%;margin-top:6px;background:#c9a35a;color:#241711;font-weight:600">${t('hq_sum')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
 }
-function renderBody() {
+function renderHbar() { const ru = LANG === 'ru', hb = document.getElementById('hbar'); if (!hb) return;
+  hb.innerHTML = `<button data-hb="est" aria-pressed="${tab === 'est'}">${ru ? 'Смета' : 'Estimate'}</button><button data-hb="g">${ru ? 'Рендеры' : 'Renders'}</button><button data-hb="r" class="rb">${ru ? 'Рендер' : 'Render'}</button><button data-hb="hq" class="rb">${ru ? 'HQ фото' : 'HQ photo'}</button>`; }
+document.getElementById('hbar').onclick = e => { const b = e.target.closest('[data-hb]'); if (!b) return; const a = b.dataset.hb;
+  if (a === 'est') { tab = 'est'; renderBody(); } else if (a === 'hq') hqStart(); else if (window.__rend) a === 'r' ? window.__rend.render() : window.__rend.gallery(); };
+function renderBody() { renderHbar();
   document.getElementById('tabs').innerHTML = TABS.map(([id]) => `<button role="tab" data-tab="${id}" aria-pressed="${tab === id}">${t('t_' + id)}</button>`).join('');
   const keys = TABS.find(x => x[0] === tab)[1].filter(k => !['sfloor', 'drain', 'dpos'].includes(k) || st.layout === 'shower');
   let h = tab === 'est' ? estHTML() : tab === 'sum' ? sumHTML() : keys.map(k => `<h2>${t('h_' + k)}</h2>` + KIND[k](k) + (k === 'finish' ? `<p class="note">${t('fin_note')}</p>` : '')).join('');
