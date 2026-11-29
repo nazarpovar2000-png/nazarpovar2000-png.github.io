@@ -49,7 +49,7 @@
     function newIdea() { if (comp) { comp.remove(); comp = null; return; } const L = t(), A = [['all', T.en.whole, T.ru.whole], ...o.areas]; let area = 'all', pics = [];
       comp = document.createElement('div'); comp.className = 'nzn-comp';
       comp.innerHTML = `<div class="ar">${A.map(a => `<button data-ar="${a[0]}" aria-pressed="${a[0] === area}">${esc(lang === 'ru' ? a[2] : a[1])}</button>`).join('')}</div><div class="pics"></div>
-        <div class="row"><label class="plus" title="Photo">+<input type="file" accept="image/*,.heic,.heif" multiple hidden></label><textarea rows="1" placeholder="${L.ideaPh2}"></textarea><button class="snd" data-a="send">${L.send}</button><button class="cl" data-a="x" aria-label="${L.close}">✕</button></div>`;
+        <div class="row"><label class="plus" title="Photo">+<input type="file" accept="image/*" multiple hidden></label><textarea rows="1" placeholder="${L.ideaPh2}"></textarea><button class="snd" data-a="send">${L.send}</button><button class="cl" data-a="x" aria-label="${L.close}">✕</button></div>`;
       document.body.appendChild(comp); const ta = comp.querySelector('textarea'); ta.focus();
       ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; });
       ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); comp.querySelector('[data-a="send"]').click(); } });
