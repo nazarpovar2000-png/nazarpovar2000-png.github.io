@@ -99,6 +99,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 </div>
 <aside class="side">
   <div class="hd">
+    <div class="secs rooms" id="rooms" style="margin:0 0 12px"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h1>Конструктор кухни</h1><div class="langs" id="langs"><button data-lang="ru">RU</button><button data-lang="en">EN</button></div></div>
     <div class="hbar"><button id="estBtn" class="hbtn">Смета</button><button id="galBtn" class="hbtn">Рендеры</button><button id="renderBtn" class="rbtn">Рендер</button></div>
     <p class="sub">Выберите образец, и он сразу появится на модели. <button id="reset" style="min-height:28px;font-size:12.5px;padding:0 9px;margin-left:4px">Вернуть оригинал</button></p>
@@ -108,6 +109,8 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <div class="body" id="body"></div>
   <button id="toModel" class="tomodel" hidden>↑ Модель</button>
 </aside>
+<script src="rooms.js"></script>
+<script>nezerRooms(document.getElementById("rooms"), "kitchen", "ru");</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -273,7 +276,7 @@ const room = new THREE.Group(); room.name = 'Room'; root.add(room);
 const fl = new THREE.Mesh(new THREE.PlaneGeometry(RX1 - RX0, RZ1), M.floor);
 fl.rotation.x = -Math.PI / 2; fl.position.set((RX0 + RX1) / 2, 0, RZ1 / 2); fl.receiveShadow = true; fl.name = 'Floor'; room.add(fl);
 const walls = new THREE.Group(); walls.name = 'Walls'; room.add(walls);
-function wall(w, h, holes, mat = M.wall){
+function wall(w, h, holes, mat = M.wall.clone()){
   const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(w, 0); s.lineTo(w, h); s.lineTo(0, h); s.closePath();
   for (const [a, b, c, d] of holes){ const p = new THREE.Path(); p.moveTo(a, c); p.lineTo(b, c); p.lineTo(b, d); p.lineTo(a, d); p.closePath(); s.holes.push(p); }
   const m = new THREE.Mesh(new THREE.ShapeGeometry(s), mat); m.receiveShadow = true; return m;
@@ -293,7 +296,7 @@ const lj = wall(FWX, H, []); lj.rotation.y = Math.PI; lj.position.set(FWX, 0, 1.
 const lw2 = wall(RZ1 - 1.4, H, []); lw2.rotation.y = Math.PI / 2; lw2.position.set(FWX, 0, RZ1); lw2.name = 'Wall_fridge'; walls.add(lw2);
 const fw = wall(4.24 - FWX, H, []); fw.rotation.y = Math.PI; fw.position.set(4.24, 0, RZ1); fw.name = 'Wall_front'; walls.add(fw);
 B(walls, FWX, 4.24, 0, .1, RZ1 - .015, RZ1, M.trim);
-const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RX1 - RX0, RZ1), M.wall); ceil.rotation.x = Math.PI / 2; ceil.position.set((RX0 + RX1) / 2, H, RZ1 / 2); ceil.name = 'Ceiling'; walls.add(ceil);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RX1 - RX0, RZ1), M.wall.clone()); ceil.rotation.x = Math.PI / 2; ceil.position.set((RX0 + RX1) / 2, H, RZ1 / 2); ceil.name = 'Ceiling'; walls.add(ceil);
 for (const [x, z] of [[1.6, 1.0], [3.5, 1.0], [2.6, 2.4], [1.9, 3.6], [3.4, 3.6]]){ const d = new THREE.Mesh(new THREE.CircleGeometry(.07, 24), new THREE.MeshStandardMaterial({ name: 'Recessed_light', color: 0xffffff, emissive: 0xfff4e0, emissiveIntensity: 1.5 })); d.rotation.x = Math.PI / 2; d.position.set(x, H - .002, z); walls.add(d); }
 // windows: trim + blinds
 function winBack(x0, x1){ const W = x1 - x0, cx = (x0 + x1) / 2;
@@ -773,6 +776,9 @@ function buildHood(id){
 
 // ---------- RU / EN ----------
 const EN = {
+'Стены': 'Walls', 'Что красим': 'What to paint', 'Стены и потолок вместе': 'Walls and ceiling together', 'Потолок отдельно': 'Ceiling separately', 'Каждая стена отдельно': 'Each wall separately',
+'Стены и потолок': 'Walls and ceiling', 'Потолок': 'Ceiling', 'Стена с плитой': 'Range wall', 'Стена с мойкой': 'Sink wall', 'Стена с кладовкой': 'Pantry wall', 'Стена с холодильником': 'Fridge wall', 'Стена напротив плиты': 'Wall facing the range',
+'Как сейчас (светло-серый)': 'Current (light gray)', 'Краска Sherwin-Williams. Цвета на экране приблизительные.': 'Sherwin-Williams paint. On-screen colors are approximate.',
 'Всё в один цвет': 'All one color', 'Остров': 'Island', 'шкафов': 'cabinets', 'Покраска шкафа внутри, за шкаф': 'Interior painting, per cabinet', 'Мойка': 'Sink', 'Полоска 4″ в цвет столешницы': '4″ strip matching the countertop', 'кварц как столешница, полоса над столешницей': 'quartz like the countertop, strip above the counter', 'Оригинал: полоска 4″, стеклянная мозаика': 'Original: 4″ glass mosaic strip', 'как сейчас, только полоса над столешницей': 'as now, strip above the counter only', 'Микроволновка над плитой и короткий шкаф над ней.': 'Over-the-range microwave with a short cabinet above.', 'Конструктор кухни 2': 'Kitchen designer 2', 'В цвет острова (как сейчас)': 'Island color (as now)',
 'Конструктор кухни': 'Kitchen Designer', 'Выберите образец, и он сразу появится на модели.': 'Pick a sample and it shows up on the model right away.',
 'Вернуть оригинал': 'Reset to original', 'Смета': 'Estimate', 'Рендеры': 'Renders', 'Рендер': 'Render', 'Рендер…': 'Rendering…',
@@ -923,7 +929,7 @@ new MutationObserver(ms => { for (const m of ms){ if (m.type === 'characterData'
 window.trText = trText;
 const L = s => LANG === 'en' ? trText(s) : s;
 function setLang(l){ LANG = l === 'en' ? 'en' : 'ru'; try { localStorage.setItem('kitchen2Lang', LANG); } catch (e) {} document.documentElement.lang = LANG;
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); document.title = L('Конструктор кухни'); trTree(document.body); }
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); if (window.nezerRooms) nezerRooms(document.getElementById('rooms'), 'kitchen', LANG); document.title = L('Конструктор кухни'); trTree(document.body); }
 window.setLang = setLang;
 document.getElementById('langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
 setLang(LANG);
@@ -1258,11 +1264,18 @@ function galleryHTML(){
 
 
 // --- state + UI ---
-const DEF = { light: 'bright', desk: 'orig', dtop: 'quartz', nook: true, wall: 'orig', up: 'orig', isl: 'orig', zone: 'all', hw: 'orig', style: 'bar', fin: 'nickel', hood: 'orig', tile: 'orig', floor: 'orig', panel: 'flat', pfin: 'orig', mw: 'mid', mcol: 'same', leds: {}, temp: 3000, night: false, tab: 'paint', sec: 'kit', secTab: { kit: 'paint', isl: 'ipaint', desk: 'nook' }, hwI: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, hwD: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, est: null };
+const DEF = { rpaint: 'all', rwall: 'orig', rceil: '7007', rw: {}, light: 'bright', desk: 'orig', dtop: 'quartz', nook: true, wall: 'orig', up: 'orig', isl: 'orig', zone: 'all', hw: 'orig', style: 'bar', fin: 'nickel', hood: 'orig', tile: 'orig', floor: 'orig', panel: 'flat', pfin: 'orig', mw: 'mid', mcol: 'same', leds: {}, temp: 3000, night: false, tab: 'paint', sec: 'kit', secTab: { kit: 'paint', isl: 'ipaint', desk: 'nook' }, hwI: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, hwD: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, est: null };
 let st = structuredClone(DEF);
 try { const sv = JSON.parse(localStorage.getItem('kitchen2-cfg') || '{}'); if (sv.wall && !sv.up) sv.up = sv.wall; Object.assign(st, sv); } catch (e) {}
 const save = () => { try { localStorage.setItem('kitchen2-cfg', JSON.stringify(st)); } catch (e) {} };
-function applyAll(){ applyPaint('run', st.wall); applyPaint('up', st.up); applyPaint('isl', st.isl); applyHWst(); buildHood(st.hood); applyTile(st.tile); applyFloor(st.floor); applyPanel(); applyLED(); applyPaint('desk', st.desk); applyDeskTop(st.dtop); nook.visible = st.nook !== false; }
+const WALLP = [{ id: 'orig', name: 'Как сейчас (светло-серый)', code: '', hex: '#dcdad4' }, { id: '7007', name: 'Ceiling Bright White', code: 'SW 7007', hex: '#eceee9' }, ...PAINTS.filter(x => !x.wood && x.id !== '7007')];
+const RWALLS = [['back', 'Стена с плитой', () => [bw]], ['sink', 'Стена с мойкой', () => [rw, rj, rw2]], ['pantry', 'Стена с кладовкой', () => [lw, lj]], ['fridge', 'Стена с холодильником', () => [lw2]], ['front', 'Стена напротив плиты', () => [fw]]];
+const whex = id => (WALLP.find(x => x.id === id) || WALLP[0]).hex;
+function applyWalls(){ st.rw = st.rw || {}; const main = whex(st.rwall); M.wall.color.set(main);
+  for (const [k, , f] of RWALLS) for (const m of f()) m.material.color.set(st.rpaint === 'each' ? whex(st.rw[k] || st.rwall) : main);
+  ceil.material.color.set(st.rpaint === 'all' ? main : whex(st.rceil)); }
+function wswatch(attr, cur, extra = ''){ return `<div class="sw">${WALLP.map(x => `<button data-${attr}="${x.id}" ${extra} aria-pressed="${x.id === cur}"><i style="background:${x.hex}"></i>${esc(x.name)}<small>${esc(x.code)}</small></button>`).join('')}</div>`; }
+function applyAll(){ applyWalls(); applyPaint('run', st.wall); applyPaint('up', st.up); applyPaint('isl', st.isl); applyHWst(); buildHood(st.hood); applyTile(st.tile); applyFloor(st.floor); applyPanel(); applyLED(); applyPaint('desk', st.desk); applyDeskTop(st.dtop); nook.visible = st.nook !== false; }
 
 // ---------- cost estimate ----------
 const EZ = [['up', 'Кухня, верхние шкафы'], ['run', 'Кухня, нижние шкафы'], ['isl', 'Остров']];
@@ -1296,7 +1309,7 @@ function estHTML(){ const e = st.est, { rows, total } = estCalc();
 function estUpdate(){ const { rows, total } = estCalc(); for (const r of rows){ const el = body.querySelector(`[data-es="${r.k}"]`); if (el) el.textContent = money(r.sum); } const t = document.getElementById('estTot'); if (t) t.textContent = money(total); }
 
 // ---------- sections ----------
-const SECS = { kit: [['paint', 'Шкафы'], ['hw', 'Ручки'], ['hood', 'Вытяжка'], ['tile', 'Фартук'], ['floor', 'Пол'], ['led', 'Свет']],
+const SECS = { kit: [['paint', 'Шкафы'], ['walls', 'Стены'], ['hw', 'Ручки'], ['hood', 'Вытяжка'], ['tile', 'Фартук'], ['floor', 'Пол'], ['led', 'Свет']],
   isl: [['ipaint', 'Цвет'], ['hw', 'Ручки'], ['panel', 'Панель']], desk: [['nook', 'Цвет и стол'], ['hw', 'Ручки']] };
 const SEC_VIEW = { kit: 'overview', isl: 'island', desk: 'overview' };
 const hwOf = sec => sec === 'isl' ? (st.hwI.own ? st.hwI : st) : sec === 'desk' ? (st.hwD.own ? st.hwD : st) : st;
@@ -1370,6 +1383,13 @@ function render(){
       <h2>Цвет шкафов ниши</h2>${swatches('desk', st.desk)}
       <p class="note">Сейчас: ${esc(p.wood ? 'эспрессо (как на фото)' : p.name + ' ' + p.code)}</p>
       <h2>Столешница</h2><div class="chips">${Object.entries(DTOPS).map(([k, t]) => `<button data-dtop="${k}" aria-pressed="${st.dtop === k}"><i style="background:${t.hex}"></i>${t.name}</button>`).join('')}</div>`;
+  } else if (st.tab === 'walls'){
+    st.rw = st.rw || {};
+    h += `<h2>Что красим</h2><div class="list">${[['all', 'Стены и потолок вместе'], ['split', 'Потолок отдельно'], ['each', 'Каждая стена отдельно']].map(([k, t]) => `<button data-rpaint="${k}" aria-pressed="${st.rpaint === k}" style="grid-template-columns:1fr;min-height:44px"><div><b>${t}</b></div></button>`).join('')}</div>`;
+    if (st.rpaint === 'all') h += `<h2>Стены и потолок</h2>` + wswatch('rwall', st.rwall);
+    else if (st.rpaint === 'split') h += `<h2>Стены</h2>` + wswatch('rwall', st.rwall) + `<h2>Потолок</h2>` + wswatch('rceil', st.rceil);
+    else { for (const [k, t] of RWALLS) h += `<h2>${t}</h2>` + wswatch('rwid', st.rw[k] || st.rwall, `data-rwk="${k}"`); h += `<h2>Потолок</h2>` + wswatch('rceil', st.rceil); }
+    h += `<p class="note">Краска Sherwin-Williams. Цвета на экране приблизительные.</p>`;
   } else if (st.tab === 'est'){
     h += estHTML();
   } else if (st.tab === 'renders'){
@@ -1396,7 +1416,11 @@ body.addEventListener('click', e => {
   if (d.desk){ st.desk = d.desk; applyPaint('desk', d.desk); if (!nook.visible){ st.nook = true; nook.visible = true; } go('nook'); save(); const y = body.scrollTop; render(); body.scrollTop = y; return; }
   if (d.dtop){ st.dtop = d.dtop; applyDeskTop(d.dtop); go('nook'); save(); const y = body.scrollTop; render(); body.scrollTop = y; return; }
   if (d.nook){ st.nook = d.nook === '1'; nook.visible = st.nook; if (st.nook) go('nook'); save(); render(); return; }
-  if (d.zone){ st.zone = d.zone; }
+  if (d.rpaint){ st.rpaint = d.rpaint; applyWalls(); }
+  else if (d.rwall){ st.rwall = d.rwall; applyWalls(); go('overview'); }
+  else if (d.rceil){ st.rceil = d.rceil; applyWalls(); go('overview'); }
+  else if (d.rwk){ st.rw = st.rw || {}; st.rw[d.rwk] = d.rwid; applyWalls(); go(d.rwk === 'back' || d.rwk === 'sink' ? 'wall' : 'overview'); }
+  else if (d.zone){ st.zone = d.zone; }
   else if (d.paint){ const zn = st.zone, all = zn === 'all';
     if (all || zn === 'up'){ st.up = d.paint; applyPaint('up', d.paint); }
     if (all || zn === 'wall'){ st.wall = d.paint; applyPaint('run', d.paint); }

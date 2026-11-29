@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bathroom designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1410;--panel:#23160f;--line:rgba(239,230,210,.14);--ink:#efe6d2;--mut:#bfae92;--acc:#c9a45c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Commissioner,system-ui,sans-serif}
+#c{position:fixed;left:0;top:0;width:calc(100% - 380px);height:100%;display:block;touch-action:none}
+.side{position:fixed;right:0;top:0;width:380px;height:100%;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.hd{padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;line-height:1.15;margin:0;font-weight:600}
+.sub{margin:6px 0 0;color:var(--mut);font-size:13px}
+.langs{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(127,127,127,.14)}.langs button{min-height:28px;padding:0 10px;font-size:12.5px;border-radius:999px;border-color:transparent;background:transparent}.langs button[aria-pressed=true]{background:var(--acc);color:#241711}
+.secs{display:flex;gap:4px;margin-top:12px;padding:3px;border-radius:12px;background:rgba(127,127,127,.14)}.secs button{flex:1;min-height:40px;font-size:15px;font-weight:600;border-color:transparent;background:transparent}.secs button[aria-pressed=true]{background:var(--acc);color:#241711}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px}.tabs button{padding:0 6px;min-height:36px;font-size:13.5px}
+.body{flex:1;overflow-y:auto;padding:14px 18px 24px}
+h2{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--mut)}h2:first-child{margin-top:0}
+button{font:inherit;font-size:14px;color:var(--ink);background:rgba(239,230,210,.07);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
+button:hover{background:rgba(239,230,210,.14)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(--acc)}
+.list{display:flex;flex-direction:column;gap:6px}
+.list button{display:block;text-align:left;padding:8px 11px;min-height:52px}
+.list b{font-weight:600;font-size:14px;display:block}.list span{font-size:12.5px;opacity:.8;display:block}
+.list a{font-size:12.5px;color:var(--acc)}.list button[aria-pressed=true] a{color:#241711;text-decoration:underline}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.sw button{display:flex;flex-direction:column;align-items:stretch;padding:6px;gap:5px;text-align:left;font-size:12px;line-height:1.2;min-height:0}
+.sw i{display:block;height:40px;border-radius:6px;border:1px solid rgba(0,0,0,.25);background-size:cover}
+.sw small{opacity:.75}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border-radius:999px;display:flex;align-items:center;gap:7px}
+.chips i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.4)}
+.card{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);font-size:13.5px}
+.card b{display:block;font-size:15px}.card p{margin:6px 0 0;color:var(--mut)}
+.sum{display:grid;gap:6px}.sum div{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}.sum div span{color:var(--mut)}
+.sum a{color:var(--acc)}
+.note{font-size:12.5px;color:var(--mut);margin-top:12px}
+.views{position:fixed;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 404px);z-index:2}
+.views button{background:rgba(35,22,15,.85);backdrop-filter:blur(6px);border-radius:999px;font-size:13px;min-height:36px}
+.views button[aria-pressed=true]{background:var(--acc)}
+#load{position:fixed;inset:0;right:380px;display:grid;place-items:center;color:var(--mut);pointer-events:none}
+@media(max-width:760px){html,body{height:auto;overflow-x:hidden;overflow-y:auto}#c{width:100%;height:52svh}#load{right:0;bottom:48svh}.side{position:relative;top:auto;right:auto;margin-top:52svh;width:100%;height:auto;min-height:48svh;z-index:3;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0}.side .body{overflow:visible;flex:none}.views{max-width:calc(100% - 24px);flex-wrap:nowrap;overflow-x:auto}.views button{flex:none}.hd{padding:10px 14px 8px}.sub{display:none}h1{font-size:17px}.body{padding:12px 14px 20px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">Loading 3D…</div>
+<div class="views" id="views"></div>
+<aside class="side">
+  <div class="hd">
+    <div class="secs rooms" id="rooms" style="margin:0 0 12px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h1 data-t="title">Bathroom designer</h1><div class="langs" id="langs"><button data-lang="ru">RU</button><button data-lang="en">EN</button></div></div>
+    <p class="sub"><span data-t="sub">Pick an option and it appears on the model.</span> <button id="reset" style="min-height:28px;font-size:12.5px;padding:0 9px;margin-left:4px" data-t="reset">Back to original</button></p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+  <div class="body" id="body"></div>
+</aside>
+<script src="rooms.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- text ---------- */
+const RU = {
+  title: 'Конструктор ванной', sub: 'Выберите вариант, и он сразу появится на модели.', reset: 'Вернуть оригинал', load: 'Загружаю 3D…',
+  t_shower: 'Ванна / душ', t_fix: 'Смесители', t_ml: 'Зеркало и свет', t_van: 'Тумба', t_surf: 'Плитка и пол', t_paint: 'Покраска', t_sum: 'Итог',
+  v_over: 'Общий вид', v_van: 'Тумба', v_tub: 'Ванна', v_top: 'Сверху',
+  h_layout: 'Ванна или душ', h_glass: 'Шторка или стекло', h_faucet: 'Смесители (Home Depot)', h_finish: 'Цвет металла', h_mirror: 'Зеркало (Amazon)', h_light: 'Светильник (Amazon)',
+  h_paint: 'Покраска стен и потолка', h_ceil: 'Потолок', h_wL: 'Стена за ванной', h_wB: 'Стена с дверью', h_wF: 'Стена с полотенцем', h_wR: 'Стена с зеркалом', h_wall2: 'Стены', k_paint: 'Покраска', k_ceil: 'Потолок', k_wL: 'Стена за ванной', k_wB: 'Стена с дверью', k_wF: 'Стена с полотенцем', k_wR: 'Стена с зеркалом',
+  h_vpaint: 'Цвет тумбы (покраска)', h_top: 'Столешница', h_floor: 'Пол', h_wall: 'Стены и потолок', h_tile: 'Плитка в душе', h_sum: 'Ваш выбор',
+  fin_note: 'Ручки тумбы, полотенцедержатель и рама зеркала берут этот же цвет. Доступные цвета зависят от модели смесителя.',
+  look: 'Смотреть', hd: 'на Home Depot', amz: 'на Amazon',
+  sum_note: 'Стоимость по выбранным вариантам подтвердит NEZER.', copy: 'Скопировать код дизайна', copied: 'Код скопирован. Отправьте его NEZER.',
+  scan: 'Размеры по 3D-скану: 3,47 × 1,53 м, потолок 2,43 м.',
+  k_layout: 'Ванна/душ', k_glass: 'Ограждение', k_faucet: 'Смесители', k_finish: 'Металл', k_mirror: 'Зеркало', k_light: 'Свет', k_vpaint: 'Тумба', k_top: 'Столешница', k_floor: 'Пол', k_wall: 'Стены', k_tile: 'Плитка в душе',
+};
+const EN = {
+  title: 'Bathroom designer', sub: 'Pick an option and it appears on the model.', reset: 'Back to original', load: 'Loading 3D…',
+  t_shower: 'Tub / shower', t_fix: 'Faucets', t_ml: 'Mirror & light', t_van: 'Vanity', t_surf: 'Tile & floor', t_paint: 'Paint', t_sum: 'Summary',
+  v_over: 'Overview', v_van: 'Vanity', v_tub: 'Tub', v_top: 'Top',
+  h_layout: 'Tub or shower', h_glass: 'Curtain or glass', h_faucet: 'Faucets (Home Depot)', h_finish: 'Metal finish', h_mirror: 'Mirror (Amazon)', h_light: 'Light fixture (Amazon)',
+  h_paint: 'Wall and ceiling paint', h_ceil: 'Ceiling', h_wL: 'Wall behind the tub', h_wB: 'Door wall', h_wF: 'Towel bar wall', h_wR: 'Mirror wall', h_wall2: 'Walls', k_paint: 'Paint', k_ceil: 'Ceiling', k_wL: 'Wall behind the tub', k_wB: 'Door wall', k_wF: 'Towel bar wall', k_wR: 'Mirror wall',
+  h_vpaint: 'Vanity color (painted)', h_top: 'Countertop', h_floor: 'Floor', h_wall: 'Walls and ceiling', h_tile: 'Shower tile', h_sum: 'Your selection',
+  fin_note: 'Vanity pulls, towel bar and mirror frame follow this finish. Available finishes depend on the faucet model.',
+  look: 'View', hd: 'at Home Depot', amz: 'on Amazon',
+  sum_note: 'NEZER will confirm the price for your selection.', copy: 'Copy design code', copied: 'Code copied. Send it to NEZER.',
+  scan: 'Sizes from the 3D scan: 11\'5" × 5\'0", ceiling 8\'0".',
+  k_layout: 'Tub/shower', k_glass: 'Enclosure', k_faucet: 'Faucets', k_finish: 'Finish', k_mirror: 'Mirror', k_light: 'Light', k_vpaint: 'Vanity', k_top: 'Countertop', k_floor: 'Floor', k_wall: 'Walls', k_tile: 'Shower tile',
+};
+let LANG = 'en'; try { LANG = localStorage.getItem('kitchen2Lang') === 'ru' ? 'ru' : 'en'; } catch (e) {}
+const t = k => (LANG === 'ru' ? RU : EN)[k] ?? k;
+const nm = o => (LANG === 'ru' && o.ru) ? o.ru : o.en;
+const hdq = q => 'https://www.homedepot.com/s/' + encodeURIComponent(q);
+const amq = q => 'https://www.amazon.com/s?k=' + encodeURIComponent(q);
+
+/* ---------- options ---------- */
+const O = {
+  layout: [
+    { id: 'tub', en: 'Keep the tub (current)', ru: 'Оставить ванну (сейчас)', d: { en: 'Tub with tile surround', ru: 'Ванна с плиткой вокруг' } },
+    { id: 'shower', en: 'Walk-in shower, no tub', ru: 'Только душ, без ванны', d: { en: 'Low curb, tiled floor, wall niche', ru: 'Низкий бортик, плитка на полу, ниша' } },
+  ],
+  glass: [
+    { id: 'curtain', en: 'Curtain (current)', ru: 'Шторка (сейчас)' },
+    { id: 'slide', en: 'Sliding glass doors', ru: 'Раздвижные стеклянные двери', amz: 'frameless sliding shower door 60 inch' },
+    { id: 'panel', en: 'Fixed glass panel', ru: 'Неподвижная стеклянная панель', amz: 'fixed glass shower screen panel 34 inch' },
+  ],
+  faucet: [
+    { id: 'orig', en: 'Current faucets', ru: 'Текущие смесители', d: { en: 'Basic chrome', ru: 'Простой хром' }, shape: 'orig' },
+    { id: 'trinsic', en: 'Delta Trinsic', ru: 'Delta Trinsic', d: { en: 'Modern single handle, sink + shower set', ru: 'Современный, одна ручка, раковина + душ' }, shape: 'mod', q: 'Delta Trinsic bathroom faucet' },
+    { id: 'align', en: 'Moen Align', ru: 'Moen Align', d: { en: 'Square modern, sink + shower set', ru: 'Квадратный модерн, раковина + душ' }, shape: 'sq', q: 'Moen Align bathroom faucet' },
+    { id: 'genta', en: 'Moen Genta LX', ru: 'Moen Genta LX', d: { en: 'Soft modern, sink + shower set', ru: 'Мягкий модерн, раковина + душ' }, shape: 'mod', q: 'Moen Genta LX bathroom faucet' },
+    { id: 'cassidy', en: 'Delta Cassidy', ru: 'Delta Cassidy', d: { en: 'Classic cross handles, sink + shower set', ru: 'Классика, крестовые ручки, раковина + душ' }, shape: 'trad', q: 'Delta Cassidy bathroom faucet' },
+  ],
+  finish: [
+    { id: 'chrome', en: 'Chrome', ru: 'Хром', c: 0xd8dde2, r: .08, m: 1 },
+    { id: 'nickel', en: 'Brushed nickel', ru: 'Матовый никель', c: 0xb9b4aa, r: .32, m: 1 },
+    { id: 'black', en: 'Matte black', ru: 'Матовый чёрный', c: 0x1c1c1c, r: .55, m: .3 },
+    { id: 'gold', en: 'Brushed gold', ru: 'Матовое золото', c: 0xc9a25a, r: .3, m: 1 },
+  ],
+  mirror: [
+    { id: 'orig', en: 'Current frameless mirror', ru: 'Текущее зеркало без рамы', d: { en: 'Wide rectangle', ru: 'Широкий прямоугольник' } },
+    { id: 'led', en: 'LED backlit mirror', ru: 'Зеркало с LED-подсветкой', d: { en: 'Frameless, glowing edge', ru: 'Без рамы, светящийся край' }, q: 'LED backlit bathroom vanity mirror 48 x 36' },
+    { id: 'round', en: 'Round framed mirror', ru: 'Круглое зеркало в раме', d: { en: '30" metal frame', ru: 'Металлическая рама 30"' }, q: 'round metal framed bathroom mirror 30 inch' },
+    { id: 'arch', en: 'Arched framed mirror', ru: 'Арочное зеркало в раме', d: { en: '24" × 36" metal frame', ru: 'Металлическая рама 24" × 36"' }, q: 'arched metal framed bathroom mirror 24 x 36' },
+    { id: 'pill', en: 'Rounded rectangle mirror', ru: 'Скруглённое зеркало', d: { en: 'Pill shape, thin frame', ru: 'Форма капсулы, тонкая рама' }, q: 'rounded rectangle framed bathroom mirror 22 x 38' },
+  ],
+  light: [
+    { id: 'orig', en: 'Current 4-light bar', ru: 'Текущий светильник на 4 плафона', d: { en: 'Chrome with glass shades', ru: 'Хром со стеклянными плафонами' } },
+    { id: 'cyl', en: '3-light bar, glass cylinders', ru: '3 плафона, стеклянные цилиндры', d: { en: 'Modern vanity light', ru: 'Современный светильник' }, q: '3 light vanity light clear glass cylinder' },
+    { id: 'globe', en: '3-light globe bar', ru: '3 плафона-шара', d: { en: 'Milk glass globes', ru: 'Шары из молочного стекла' }, q: '3 light globe vanity light' },
+    { id: 'linear', en: 'LED linear bar', ru: 'Линейный LED-светильник', d: { en: 'Slim 32" bar', ru: 'Тонкий, 32"' }, q: 'LED linear vanity light bar 32 inch' },
+    { id: 'sconce', en: 'Pair of wall sconces', ru: 'Два бра по бокам', d: { en: 'One each side of the mirror', ru: 'По одному с каждой стороны зеркала' }, q: 'bathroom wall sconce set of 2' },
+  ],
+  vpaint: [
+    { id: 'orig', en: 'Espresso (current)', ru: 'Эспрессо (сейчас)', c: '#2b1d17', code: '' },
+    { id: '7005', en: 'Pure White', c: '#ecebe4', code: 'SW 7005' },
+    { id: '7015', en: 'Repose Gray', c: '#c2bdb2', code: 'SW 7015' },
+    { id: '9130', en: 'Evergreen Fog', c: '#959c88', code: 'SW 9130' },
+    { id: '6244', en: 'Naval', c: '#2f3d4c', code: 'SW 6244' },
+    { id: '6258', en: 'Tricorn Black', c: '#2b2b2c', code: 'SW 6258' },
+  ],
+  top: [
+    { id: 'orig', en: 'Current laminate', ru: 'Текущий ламинат', c: '#cdbfa8', v: 'lam' },
+    { id: 'wq', en: 'White quartz', ru: 'Белый кварц', c: '#f1efea', v: 'spk' },
+    { id: 'carrara', en: 'Carrara marble look', ru: 'Под мрамор Каррара', c: '#eceae6', v: 'vein' },
+    { id: 'conc', en: 'Concrete gray quartz', ru: 'Серый кварц под бетон', c: '#a9a7a2', v: 'spk' },
+  ],
+  floor: [
+    { id: 'orig', en: 'Gray tile (current)', ru: 'Серая плитка (сейчас)', c: '#7c7a76', p: 'rect' },
+    { id: 'marble', en: 'White marble look 12×24', ru: 'Белая под мрамор 12×24', c: '#e3e0da', p: 'rect' },
+    { id: 'hex', en: 'Marble hexagon mosaic', ru: 'Мозаика-шестигранник', c: '#ebe9e4', p: 'hex' },
+    { id: 'wood', en: 'Wood-look tile', ru: 'Плитка под дерево', c: '#a88462', p: 'plank' },
+  ],
+  wall: [
+    { id: 'orig', en: 'Light gray (current)', ru: 'Светло-серый (сейчас)', c: '#d9d8d3', code: '' },
+    { id: '7036', en: 'Accessible Beige', c: '#d1c7b8', code: 'SW 7036' },
+    { id: '7008', en: 'Alabaster', c: '#eeebe1', code: 'SW 7008' },
+    { id: '9166', en: 'Drift of Mist', c: '#d5d6d1', code: 'SW 9166' },
+    { id: '6204', en: 'Sea Salt', c: '#c6d1c6', code: 'SW 6204' },
+    { id: '9177', en: 'Salty Dog', c: '#3b4a5a', code: 'SW 9177' },
+    { id: '7007', en: 'Ceiling Bright White', c: '#eceee9', code: 'SW 7007' },
+  ],
+  paint: [
+    { id: 'all', en: 'Walls + ceiling together', ru: 'Стены и потолок вместе' },
+    { id: 'split', en: 'Walls and ceiling separately', ru: 'Стены и потолок отдельно' },
+    { id: 'each', en: 'Each wall its own color', ru: 'Каждая стена своим цветом' },
+  ],
+  tile: [
+    { id: 'orig', en: 'White 6×6 (current)', ru: 'Белая 6×6 (сейчас)', c: '#f2f1ec', p: 'sq' },
+    { id: 'subway', en: 'White subway 3×12', ru: 'Белый кабанчик 3×12', c: '#f4f3ef', p: 'sub' },
+    { id: 'marble', en: 'Marble look 12×24', ru: 'Под мрамор 12×24', c: '#e9e7e2', p: 'big' },
+    { id: 'zel', en: 'Green zellige 4×4', ru: 'Зелёная зеллидж 4×4', c: '#6f8a7a', p: 'zel' },
+    { id: 'vert', en: 'Vertical stack 2×8', ru: 'Вертикальная 2×8', c: '#d9d6cf', p: 'vert' },
+  ],
+};
+O.ceil = O.wB = O.wF = O.wL = O.wR = O.wall;
+const DEF = { layout: 'tub', glass: 'curtain', faucet: 'orig', finish: 'chrome', mirror: 'orig', light: 'orig', vpaint: 'orig', top: 'orig', floor: 'orig', tile: 'orig', paint: 'all', wall: 'orig', ceil: '7007', wL: 'orig', wB: 'orig', wF: 'orig', wR: 'orig' };
+const PAINT_KEYS = () => st.paint === 'all' ? ['wall'] : st.paint === 'split' ? ['wall', 'ceil'] : ['wL', 'wB', 'wF', 'wR', 'ceil'];
+let st = { ...DEF }; try { Object.assign(st, JSON.parse(localStorage.getItem('bath2-cfg') || '{}')); } catch (e) {}
+for (const k in DEF) if (!O[k].some(o => o.id === st[k])) st[k] = DEF[k];
+const opt = k => O[k].find(o => o.id === st[k]);
+
+/* ---------- scene ---------- */
+// Measured from the Polycam scan. x along the room (tub end -> vanity end), z across, y up. Metres.
+const X0 = -1.745, X1 = 1.72, Z0 = -0.765, Z1 = 0.77, H = 2.43;
+const TX = -1.025;            // tub / shower front edge
+const DX0 = 0.0, DX1 = 0.72, DH = 2.03; // door opening on the back (Z0) wall
+const VX = 1.15, VH = 0.93;   // vanity front, top height
+const TOILET_X = -0.48;
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1d1410);
+const camera = new THREE.PerspectiveCamera(48, 1, .05, 60);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = .4; controls.maxDistance = 9;
+
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
+scene.add(new THREE.HemisphereLight(0xfffaf0, 0x8a8278, .9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(1.5, 4, 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: .5, far: 10 }); sun.shadow.bias = -.0006; scene.add(sun);
+const vLight = new THREE.PointLight(0xfff1dc, 3, 4, 1.6); vLight.position.set(1.4, 2.0, 0); scene.add(vLight);
+const cLight = new THREE.PointLight(0xfff5e8, 2.2, 5, 1.6); cLight.position.set(-.2, 2.3, 0); scene.add(cLight);
+
+const M = (c, r = .6, m = 0, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...extra });
+const mat = {
+  wall: M(0xd9d8d3, .92), ceil: M(0xf3f2ee, .95), base: M(0xf4f3ef, .5), door: M(0xf2f1ec, .45), white: M(0xf7f7f4, .18),
+  porcelain: M(0xfbfbf9, .12), metal: M(0xd8dde2, .1, 1), vanity: M(0x2b1d17, .55), top: M(0xcdbfa8, .35), mirror: M(0xcfd8de, .03, 1),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xe8f2f2, roughness: .03, metalness: 0, transmission: .92, transparent: true, opacity: .28, thickness: .01 }),
+  curtain: M(0xf3f1ea, .85, 0, { side: THREE.DoubleSide }), glow: new THREE.MeshBasicMaterial({ color: 0xfff6e6 }), shade: M(0xf6f3ec, .3, 0, { emissive: 0xfff2dc, emissiveIntensity: .8 }),
+  dark: M(0x111111, .6), floor: M(0x7c7a76, .5), tile: M(0xf2f1ec, .25), sfloor: M(0xebe9e4, .4), carpet: M(0x40506a, 1),
+};
+function box(w, h, d, m, x, y, z, parent) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; (parent || scene).add(o); return o; }
+function cyl(rt, rb, h, m, x, y, z, parent, seg = 24) { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); o.castShadow = true; (parent || scene).add(o); return o; }
+
+/* textures drawn on canvas */
+function tex(draw, w = 512, h = 512, rx = 1, ry = 1) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.wrapS = T.wrapT = THREE.RepeatWrapping; T.repeat.set(rx, ry); T.anisotropy = 8; return T;
+}
+const shade = (hex, k) => { const c = new THREE.Color(hex); c.offsetHSL(0, 0, k); return '#' + c.getHexString(); };
+function veins(g, w, h, n, col) { g.strokeStyle = col; for (let i = 0; i < n; i++) { g.lineWidth = .6 + Math.random() * 1.6; g.globalAlpha = .25 + Math.random() * .3; g.beginPath(); let x = Math.random() * w, y = 0; g.moveTo(x, y); while (y < h) { x += (Math.random() - .45) * 40; y += 20 + Math.random() * 30; g.lineTo(x, y); } g.stroke(); } g.globalAlpha = 1; }
+function speck(g, w, h, n, cols) { for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.globalAlpha = .35 + Math.random() * .5; const r = Math.random() * 1.6 + .4; g.fillRect(Math.random() * w, Math.random() * h, r, r); } g.globalAlpha = 1; }
+// tile texture: one texture covers 'size' metres; caller sets repeat by surface size
+function tileTex(o) {
+  const c = o.c, gr = o.p === 'zel' ? shade(c, .18) : shade(c, o.c === '#7c7a76' ? -.08 : -.12);
+  return tex((g, w, h) => {
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const tileR = (x, y, tw, th) => { const k = (Math.random() - .5) * (o.p === 'zel' ? .12 : .03); g.fillStyle = shade(c, k); g.fillRect(x + 2, y + 2, tw - 4, th - 4); };
+    if (o.p === 'hex') { const r = 22, hw = r * Math.sqrt(3); for (let row = -1; row * r * 1.5 < h + r; row++) for (let col = -1; col * hw < w + hw; col++) { const cx = col * hw + (row % 2 ? hw / 2 : 0), cy = row * r * 1.5; g.fillStyle = shade(c, (Math.random() - .5) * .05); g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(cx + (r - 1.5) * Math.cos(a), cy + (r - 1.5) * Math.sin(a)); } g.fill(); } return; }
+    if (o.p === 'plank') { const th = 64; for (let y = 0, i = 0; y < h; y += th, i++) { const off = (i % 3) * w / 3; for (let x = -off; x < w; x += w) { tileR(x, y, w, th); g.globalAlpha = .18; g.strokeStyle = shade(c, -.15); for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(x, y + 8 + k * 9 + Math.random() * 4); g.bezierCurveTo(x + w / 3, y + 6 + k * 9, x + 2 * w / 3, y + 12 + k * 9, x + w, y + 8 + k * 9); g.stroke(); } g.globalAlpha = 1; } } return; }
+    let tw = 128, th = 128, stag = 0;          // 'sq' 6x6 -> 4 per tex
+    if (o.p === 'rect') { tw = 256; th = 128; stag = .5; }
+    if (o.p === 'big') { tw = 256; th = 512; }
+    if (o.p === 'sub') { tw = 256; th = 64; stag = .5; }
+    if (o.p === 'zel') { tw = 85.3; th = 85.3; }
+    if (o.p === 'vert') { tw = 64; th = 256; }
+    for (let y = 0, i = 0; y < h; y += th, i++) for (let x = -(i % 2) * stag * tw; x < w; x += tw) tileR(x, y, tw, th);
+    if (c === '#e3e0da' || c === '#e9e7e2') veins(g, w, h, 7, '#9a978f');
+  });
+}
+const TILE_SIZE = { sq: .61, rect: .61, big: .61, sub: .61, zel: .3, vert: .41, hex: .3, plank: 1.2 }; // metres covered by one texture
+
+/* ---------- room shell ---------- */
+// each wall is a group whose local +z faces into the room; local x runs along the wall from its 'start'
+const walls = [];
+function wallG(len, x, z, ry, holes = [], key) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(len, 0); s.lineTo(len, H); s.lineTo(0, H); s.lineTo(0, 0);
+  holes.forEach(([a, b, y0, y1]) => { const p = new THREE.Path(); p.moveTo(a, y0); p.lineTo(a, y1); p.lineTo(b, y1); p.lineTo(b, y0); p.lineTo(a, y0); s.holes.push(p); });
+  const wm = mat[key] = M(0xd9d8d3, .92); const m = new THREE.Mesh(new THREE.ShapeGeometry(s), wm); m.receiveShadow = true; g.add(m);
+  // baseboard, skipping door openings that reach the floor
+  const cuts = holes.filter(h => h[2] < .01).map(h => [h[0], h[1]]).sort((a, b) => a[0] - b[0]); let a = 0;
+  for (const [h0, h1] of [...cuts, [len, len]]) { if (h0 - a > .02) box(h0 - a, .09, .012, mat.base, a + (h0 - a) / 2, .045, .006, g); a = h1; }
+  walls.push(g); return g;
+}
+const LEN = X1 - X0, WID = Z1 - Z0;
+const wBack = wallG(LEN, X0, Z0, 0, [[DX0 - X0, DX1 - X0, 0, DH]], 'wB');   // local x = worldX - X0
+const wFront = wallG(LEN, X1, Z1, Math.PI, [], 'wF');                            // local x = X1 - worldX
+const wLeft = wallG(WID, X0, Z1, Math.PI / 2, [], 'wL');                         // tub end; local x = Z1 - worldZ
+const wRight = wallG(WID, X1, Z0, -Math.PI / 2, [], 'wR');                       // vanity end; local x = worldZ - Z0
+wBack.userData.n = new THREE.Vector3(0, 0, 1); wFront.userData.n = new THREE.Vector3(0, 0, -1); wLeft.userData.n = new THREE.Vector3(1, 0, 0); wRight.userData.n = new THREE.Vector3(-1, 0, 0);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(LEN, WID), mat.floor); floor.rotation.x = -Math.PI / 2; floor.position.set((X0 + X1) / 2, 0, 0); floor.receiveShadow = true; scene.add(floor);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(LEN, WID), mat.ceil); ceil.rotation.x = Math.PI / 2; ceil.position.set((X0 + X1) / 2, H, 0); scene.add(ceil);
+// hallway carpet outside the door and the door itself (open, hinged at the tub side)
+const carpet = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .8), mat.carpet); carpet.rotation.x = -Math.PI / 2; carpet.position.set((DX0 + DX1) / 2, -.002, Z0 - .4); scene.add(carpet);
+{ const g = wBack; const a = DX0 - X0, b = DX1 - X0; // casing
+  box(.07, DH + .07, .015, mat.base, a - .035, (DH + .07) / 2, .008, g); box(.07, DH + .07, .015, mat.base, b + .035, (DH + .07) / 2, .008, g); box(b - a + .14, .07, .015, mat.base, (a + b) / 2, DH + .035, .008, g);
+  const hinge = new THREE.Group(); hinge.position.set(a + .02, 0, .02); hinge.rotation.y = 1.15; g.add(hinge);
+  const slab = box(DX1 - DX0 - .04, DH - .02, .035, mat.door, (DX1 - DX0 - .04) / 2, (DH - .02) / 2 + .01, .0175, hinge);
+  [.55, 1.45].forEach(y0 => { box(.42, y0 < 1 ? .62 : .85, .006, M(0xeceae4, .5), (DX1 - DX0 - .04) / 2, y0 + (y0 < 1 ? -.05 : .1), .037, hinge); });
+  cyl(.009, .009, .12, mat.metal, DX1 - DX0 - .1, .95, .06, hinge).rotation.x = Math.PI / 2; }
+
+/* ---------- tub / shower ---------- */
+const tubG = new THREE.Group(); scene.add(tubG);
+{ const D = TX - X0, h = .5, t = .07;
+  box(t, h, WID, mat.porcelain, TX - t / 2, h / 2, 0, tubG);                 // apron
+  box(.06, h, WID, mat.porcelain, X0 + .03, h / 2, 0, tubG);                 // back rim
+  box(D, h, .06, mat.porcelain, X0 + D / 2, h / 2, Z0 + .03, tubG); box(D, h, .06, mat.porcelain, X0 + D / 2, h / 2, Z1 - .03, tubG);
+  box(D - .13, .02, WID - .12, mat.porcelain, X0 + .06 + (D - .13) / 2, .08, 0, tubG); // basin floor
+  cyl(.022, .022, .006, mat.metal, X0 + .35, .093, Z0 + .3, tubG); }
+const showerG = new THREE.Group(); scene.add(showerG);
+const sFloor = new THREE.Mesh(new THREE.PlaneGeometry(TX - X0, WID), mat.sfloor); sFloor.rotation.x = -Math.PI / 2; sFloor.position.set((X0 + TX) / 2, .004, 0); sFloor.receiveShadow = true; showerG.add(sFloor);
+const curb = box(.1, .06, WID, mat.porcelain, TX - .05, .03, 0, showerG);
+cyl(.035, .035, .004, mat.metal, (X0 + TX) / 2, .008, 0, showerG);
+// shower wall tile on the three walls of the alcove (rebuilt when layout or tile changes)
+const tileG = new THREE.Group(); scene.add(tileG);
+function tilePlane(wall, x0, x1, y0, y1, m) { const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), m); p.position.set((x0 + x1) / 2, (y0 + y1) / 2, .004); p.receiveShadow = true; wall.add(p); tileG.userData.parts.push(p); return p; }
+tileG.userData.parts = [];
+const nicheG = new THREE.Group(); wLeft.add(nicheG); // recessed niche (shower only)
+{ const w = .6, h = .36, cx = WID / 2, cy = 1.2; const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M(0xcfccc5, .4)); back.position.set(cx, cy, -.05); nicheG.add(back);
+  [[w, .012, cx, cy - h / 2], [w, .012, cx, cy + h / 2]].forEach(([a, b, x, y]) => box(a, b, .1, mat.tile, x, y, -.0, nicheG));
+  [[cx - w / 2], [cx + w / 2]].forEach(([x]) => box(.012, h, .1, mat.tile, x, cy, 0, nicheG));
+  box(w, .012, .055, mat.porcelain, cx, cy - .02, -.02, nicheG); }
+
+// enclosure: curtain / sliding glass / fixed panel
+const encG = new THREE.Group(); scene.add(encG);
+function buildEnclosure() {
+  encG.clear(); const shower = st.layout === 'shower', g = st.glass, fin = mat.metal;
+  const base = shower ? .06 : .5, top = shower ? 2.0 : 1.95, x = TX - .04;
+  if (g === 'curtain') {
+    cyl(.012, .012, WID, fin, x, 1.95, 0, encG).rotation.x = Math.PI / 2;
+    const w = WID * .45, sh = new THREE.PlaneGeometry(w, 1.95 - (shower ? .03 : .2), 24, 1); const p = sh.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) / w * Math.PI * 9) * .025); sh.computeVertexNormals();
+    const c = new THREE.Mesh(sh, mat.curtain); c.rotation.y = Math.PI / 2; c.position.set(x, 1.93 - (1.95 - (shower ? .03 : .2)) / 2, Z1 - w / 2 - .02); c.castShadow = true; encG.add(c);
+    for (let i = 0; i < 12; i++) cyl(.012, .012, .006, fin, x, 1.95, Z1 - .03 - i * (w / 11), encG, 10).rotation.z = Math.PI / 2;
+    return; }
+  const gh = top - base;
+  if (g === 'slide') {
+    const w = WID / 2 + .04;
+    [[x, Z0 + w / 2], [x - .03, Z1 - w / 2]].forEach(([px, pz]) => { const p = box(.008, gh, w, mat.glass, px, base + gh / 2, pz, encG); p.castShadow = false; });
+    box(.03, .04, WID, fin, x - .015, top, 0, encG); box(.03, .015, WID, fin, x - .015, base + .007, 0, encG);
+    box(.015, gh, .02, fin, x, base + gh / 2, Z0 + .01, encG); box(.015, gh, .02, fin, x - .03, base + gh / 2, Z1 - .01, encG);
+    cyl(.01, .01, .45, fin, x + .03, 1.05, -.05, encG); cyl(.01, .01, .45, fin, x - .06, 1.05, .05, encG);
+  } else {
+    const w = .86; const p = box(.01, gh, w, mat.glass, x, base + gh / 2, Z0 + w / 2, encG); p.castShadow = false;
+    box(.02, .02, w, fin, x, base + .01, Z0 + w / 2, encG);
+    const bar = cyl(.008, .008, .7, fin, (x + X0) / 2 + .2, top - .02, Z0 + w, encG); bar.rotation.z = Math.PI / 2;
+  }
+}
+
+/* ---------- toilet ---------- */
+{ const g = new THREE.Group(); g.position.set(TOILET_X, 0, Z0); scene.add(g);
+  box(.5, .38, .19, mat.porcelain, 0, .58, .12, g); box(.53, .035, .22, mat.porcelain, 0, .785, .12, g);
+  const bowl = cyl(.19, .14, .4, mat.porcelain, 0, .2, .47, g, 32); bowl.scale.z = 1.4;
+  const seat = cyl(.205, .205, .03, mat.white, 0, .415, .48, g, 32); seat.scale.z = 1.38;
+  box(.22, .4, .22, mat.porcelain, 0, .2, .26, g);
+  box(.06, .015, .015, mat.metal, -.19, .7, .225, g); }
+
+/* ---------- vanity ---------- */
+const vanG = new THREE.Group(); scene.add(vanG);
+const pulls = [];
+{ const D = X1 - VX, bodyH = VH - .035, kick = .09;
+  box(D - .05, kick, WID - .02, mat.dark, VX + .05 + (D - .05) / 2, kick / 2, 0, vanG);
+  box(D - .02, bodyH - kick, WID - .01, mat.vanity, VX + .02 + (D - .02) / 2, kick + (bodyH - kick) / 2, 0, vanG);
+  // fronts: 2 drawers on top, 2 door pairs below
+  const fx = VX + .005, z0 = Z0 + .01, z1 = Z1 - .01, w = z1 - z0, dy0 = bodyH - .17, gap = .006;
+  const front = (za, zb, ya, yb) => box(.02, yb - ya - gap, zb - za - gap, mat.vanity, fx, (ya + yb) / 2, (za + zb) / 2, vanG);
+  front(z0, z0 + w / 2, dy0, bodyH - .005); front(z0 + w / 2, z1, dy0, bodyH - .005);
+  const q = w / 4; for (let i = 0; i < 4; i++) front(z0 + i * q, z0 + (i + 1) * q, kick + .005, dy0);
+  // pulls
+  const pull = (y, z, vert) => { const p = cyl(.006, .006, vert ? .2 : .26, mat.metal, fx - .03, y, z, vanG, 10); if (!vert) p.rotation.x = Math.PI / 2; pulls.push(p);
+    [-1, 1].forEach(s => { const leg = cyl(.005, .005, .025, mat.metal, fx - .018, y + (vert ? s * .09 : 0), z + (vert ? 0 : s * .12), vanG, 8); leg.rotation.z = Math.PI / 2; pulls.push(leg); }); };
+  pull(bodyH - .085, z0 + w / 4, false); pull(bodyH - .085, z0 + 3 * w / 4, false);
+  [1, 2].forEach(i => pull(dy0 - .14, z0 + i * q - .05, true)); [2, 3].forEach(i => pull(dy0 - .14, z0 + i * q + .05, true));
+  // top + backsplash
+  vanG.userData.top = box(D + .025, .035, WID, mat.top, X1 - (D + .025) / 2, VH - .0175, 0, vanG);
+  vanG.userData.bs = box(.02, .1, WID, mat.top, X1 - .01, VH + .05, 0, vanG);
+  // undermount oval sink, seen as a white oval with a shaded bowl and drain
+  const SX = VX + .245;
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(1, 48), M(0xf2f2ef, .15)); hole.rotation.x = -Math.PI / 2; hole.scale.set(.17, .23, 1); hole.position.set(SX, VH + .0008, 0); vanG.add(hole);
+  const bowl = new THREE.Mesh(new THREE.CircleGeometry(1, 48), M(0xdcdcd8, .2)); bowl.rotation.x = -Math.PI / 2; bowl.scale.set(.13, .19, 1); bowl.position.set(SX + .01, VH + .0012, 0); vanG.add(bowl);
+  cyl(.018, .018, .002, mat.metal, SX + .02, VH + .0018, 0, vanG, 20); }
+
+/* ---------- fixtures: faucets, shower set ---------- */
+const fixG = new THREE.Group(); scene.add(fixG);
+function buildFixtures() {
+  fixG.clear(); const f = opt('faucet').shape, m = mat.metal, shower = st.layout === 'shower';
+  // sink faucet, on the counter behind the sink
+  const sx = X1 - .1, y = VH;
+  if (f === 'sq') { box(.05, .22, .05, m, sx, y + .11, 0, fixG); box(.16, .025, .05, m, sx - .08, y + .21, 0, fixG); box(.012, .09, .025, m, sx + .01, y + .19, .045, fixG); }
+  else if (f === 'trad') { const n = cyl(.017, .02, .2, m, sx, y + .1, 0, fixG); const arc = new THREE.Mesh(new THREE.TorusGeometry(.08, .015, 10, 24, Math.PI), m); arc.position.set(sx - .08, y + .2, 0); fixG.add(arc);
+    [-.1, .1].forEach(z => { cyl(.022, .025, .06, m, sx, y + .03, z, fixG); const a = box(.09, .012, .012, m, sx, y + .07, z, fixG); const b = box(.012, .012, .09, m, sx, y + .07, z, fixG); }); }
+  else { cyl(.02, .024, f === 'orig' ? .1 : .2, m, sx, y + (f === 'orig' ? .05 : .1), 0, fixG); const sp = cyl(.014, .014, .15, m, sx - .07, y + (f === 'orig' ? .085 : .19), 0, fixG); sp.rotation.z = Math.PI / 2 - (f === 'orig' ? .15 : 0);
+    const h = cyl(.008, .008, .09, m, sx + .005, y + (f === 'orig' ? .13 : .22), 0, fixG); h.rotation.z = -.9; }
+  // shower: on the back (Z0) wall of the alcove
+  const wx = X0 + .38, z = Z0 + .005, vy = shower ? 1.1 : .85;
+  const trim = f === 'sq' ? box(.17, .17, .012, m, wx, vy, z, fixG) : cyl(.09, .09, .012, m, wx, vy, z, fixG, 32); if (f !== 'sq') trim.rotation.x = Math.PI / 2;
+  if (f === 'trad') { [-1, 1].forEach(s => box(.1, .012, .012, m, wx, vy, z + .03, fixG).rotation.z = s * Math.PI / 4); cyl(.02, .02, .03, m, wx, vy, z + .02, fixG).rotation.x = Math.PI / 2; }
+  else { const lv = box(f === 'sq' ? .1 : .11, .014, .014, m, wx + .03, vy, z + .04, fixG); lv.rotation.z = f === 'sq' ? 0 : -.3; }
+  if (!shower) { const sp = f === 'sq' ? box(.05, .04, .16, m, wx, .62, z + .08, fixG) : cyl(.022, .022, .16, m, wx, .62, z + .08, fixG); if (f !== 'sq') sp.rotation.x = Math.PI / 2; }
+  const arm = cyl(.011, .011, .22, m, wx, 1.95, z + .11, fixG); arm.rotation.x = Math.PI / 2 - .25;
+  const head = f === 'sq' ? box(.2, .015, .2, m, wx, 1.91, z + .25, fixG) : cyl(f === 'orig' ? .06 : .11, f === 'orig' ? .04 : .11, .02, m, wx, 1.91, z + .25, fixG, 32);
+  if (f === 'orig') head.rotation.x = .5;
+  // towel bar (front wall) and paper holder (front wall near the toilet)
+  const fG = new THREE.Group(); fixG.add(fG); fixG.userData.front = fG;
+  const tb = cyl(.01, .01, .62, m, -.05, 1.22, Z1 - .06, fG); tb.rotation.z = Math.PI / 2; [-.31, .31].forEach(d => box(.03, .03, .06, m, -.05 + d, 1.22, Z1 - .03, fG));
+  const tp = cyl(.009, .009, .15, m, -.75, .68, Z1 - .07, fG); tp.rotation.z = Math.PI / 2; box(.02, .05, .06, m, -.83, .68, Z1 - .03, fG);
+  cyl(.055, .055, .1, M(0xffffff, .9), -.75, .68, Z1 - .07, fG, 20).rotation.z = Math.PI / 2;
+}
+
+/* ---------- mirror + light ---------- */
+const mlG = new THREE.Group(); wRight.add(mlG); // local x = worldZ - Z0, local z out from the end wall
+function buildMirrorLight() {
+  mlG.clear(); const cx = WID / 2, m = st.mirror, fin = mat.metal;
+  const glass = (geo, y, frame) => { const g = new THREE.Mesh(geo, mat.mirror); g.position.set(cx, y, .012); mlG.add(g); return g; };
+  if (m === 'orig') { glass(new THREE.BoxGeometry(1.4, .92, .006), 1.5); }
+  else if (m === 'led') { glass(new THREE.BoxGeometry(1.2, .9, .006), 1.5); const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.26, .96), mat.glow); glow.position.set(cx, 1.5, .006); mlG.add(glow); }
+  else if (m === 'round') { const r = .38; const fr = new THREE.Mesh(new THREE.TorusGeometry(r, .016, 12, 64), fin); fr.position.set(cx, 1.56, .02); mlG.add(fr); const g = glass(new THREE.CircleGeometry(r, 64), 1.56); g.position.z = .016; }
+  else { const w = m === 'arch' ? .61 : .56, h = m === 'arch' ? .91 : .96, r = m === 'arch' ? w / 2 : w / 2, y0 = 1.12;
+    const s = new THREE.Shape(); if (m === 'arch') { s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-w / 2, 0); }
+    else { s.moveTo(-w / 2, r); s.absarc(0, r, r, Math.PI, 2 * Math.PI, false); s.lineTo(w / 2, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-w / 2, r); }
+    const fr = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .02, bevelEnabled: false }), fin); fr.position.set(cx, y0, .004); fr.scale.set(1, 1, 1); mlG.add(fr);
+    const inner = new THREE.Mesh(new THREE.ShapeGeometry(s, 48), mat.mirror); inner.scale.set(.94, .955, 1); inner.position.set(cx, y0 + h * .0225, .026); mlG.add(inner); }
+  // light
+  const l = st.light, ly = m === 'round' ? 2.08 : m === 'arch' || m === 'pill' ? 2.17 : 2.08;
+  const plate = (w) => { box(w, .03, .03, fin, cx, ly, .02, mlG); };
+  if (l === 'orig') { plate(.9); [-.34, -.115, .115, .34].forEach(d => { cyl(.008, .008, .06, fin, cx + d, ly - .02, .06, mlG); const s = new THREE.Mesh(new THREE.SphereGeometry(.055, 18, 12, 0, Math.PI * 2, 0, Math.PI * .6), mat.shade); s.rotation.x = Math.PI; s.position.set(cx + d, ly - .03, .09); mlG.add(s); }); }
+  else if (l === 'cyl') { plate(.66); [-.24, 0, .24].forEach(d => { cyl(.01, .01, .1, fin, cx + d, ly, .07, mlG).rotation.x = Math.PI / 2; const s = cyl(.04, .04, .14, mat.shade, cx + d, ly - .06, .12, mlG); s.material = mat.shade; }); }
+  else if (l === 'globe') { plate(.7); [-.25, 0, .25].forEach(d => { cyl(.008, .008, .1, fin, cx + d, ly, .07, mlG).rotation.x = Math.PI / 2; const s = new THREE.Mesh(new THREE.SphereGeometry(.075, 20, 14), mat.shade); s.position.set(cx + d, ly, .17); mlG.add(s); }); }
+  else if (l === 'linear') { box(.81, .05, .06, fin, cx, ly, .03, mlG); box(.79, .012, .04, mat.glow, cx, ly - .026, .03, mlG); }
+  else { [-1, 1].forEach(s => { const x = cx + s * (m === 'orig' || m === 'led' ? .66 : .48); box(.06, .14, .02, fin, x, 1.6, .01, mlG); cyl(.008, .008, .08, fin, x, 1.6, .05, mlG).rotation.x = Math.PI / 2; const sh = cyl(.05, .045, .17, mat.shade, x, 1.62, .1, mlG); }); }
+}
+
+/* ---------- apply state ---------- */
+const texCache = {};
+function surfTex(kind, o, w, h) { const k = kind + o.id; const T = (texCache[k] ||= tileTex(o)); const T2 = T.clone(); T2.needsUpdate = true; const s = TILE_SIZE[o.p] || .61; T2.repeat.set(w / s, h / s); return T2; }
+function topTex(o) { return (texCache['top' + o.id] ||= tex((g, w, h) => { g.fillStyle = o.c; g.fillRect(0, 0, w, h);
+  if (o.v === 'lam') { g.globalAlpha = .25; for (let i = 0; i < 70; i++) { g.strokeStyle = Math.random() < .5 ? '#a8977d' : '#e2d7c4'; g.lineWidth = Math.random() * 3; const y = Math.random() * h; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + (Math.random() - .5) * 12); g.stroke(); } g.globalAlpha = 1; }
+  if (o.v === 'spk') speck(g, w, h, 2600, ['#ffffff', '#8d8a85', '#c8c4bc', '#5d5a56']);
+  if (o.v === 'vein') { veins(g, w, h, 10, '#8f8c86'); speck(g, w, h, 500, ['#bdbab4']); } }, 512, 512, 1, 1)); }
+function setTile(T, m) { if (m.map && m.map !== T) m.map.dispose?.(); m.map = T; m.color.set(0xffffff); m.needsUpdate = true; }
+
+function apply() {
+  const shower = st.layout === 'shower';
+  tubG.visible = !shower; showerG.visible = shower; nicheG.visible = shower;
+  // finish
+  const f = opt('finish'); mat.metal.color.set(f.c); mat.metal.roughness = f.r; mat.metal.metalness = f.m;
+  // walls, floor
+  const wc = k => O.wall.find(o => o.id === st[k]).c;
+  ['wL', 'wB', 'wF', 'wR'].forEach(k => mat[k].color.set(wc(st.paint === 'each' ? k : 'wall')));
+  mat.ceil.color.set(wc(st.paint === 'all' ? 'wall' : 'ceil'));
+  const fl = opt('floor'); setTile(surfTex('floor', fl, LEN, WID), mat.floor);
+  const tl = opt('tile');
+  // shower tile: new texture per surface so the scale stays right
+  tileG.userData.parts.forEach(p => { p.parent.remove(p); p.geometry.dispose(); }); tileG.userData.parts = [];
+  const y0 = shower ? 0 : .5, y1 = shower ? 2.1 : 1.9, D = TX - X0;
+  const tm = (w, h) => { const m = new THREE.MeshStandardMaterial({ roughness: tl.p === 'zel' ? .15 : .28 }); setTile(surfTex('tile', tl, w, h), m); return m; };
+  tilePlane(wLeft, 0, WID, y0, y1, tm(WID, y1 - y0));
+  tilePlane(wBack, 0, D, y0, y1, tm(D, y1 - y0));
+  tilePlane(wFront, LEN - D, LEN, y0, y1, tm(D, y1 - y0));
+  mat.tile.color.set(tl.c);
+  const sfl = shower ? { ...fl, id: fl.id + 's', p: fl.p === 'plank' ? 'hex' : (fl.p === 'rect' ? 'hex' : fl.p) } : fl; setTile(surfTex('sfloor', sfl, D, WID), mat.sfloor);
+  // vanity
+  mat.vanity.color.set(opt('vpaint').c); mat.vanity.roughness = st.vpaint === 'orig' ? .55 : .42;
+  setTile(topTex(opt('top')), mat.top);
+  buildEnclosure(); buildFixtures(); buildMirrorLight();
+  try { localStorage.setItem('bath2-cfg', JSON.stringify(st)); } catch (e) {}
+}
+
+/* ---------- views + cutaway ---------- */
+const V = {
+  over: [[.15, 2.7, 3.9], [0, .75, 0]],
+  van: [[-.55, 1.55, .3], [X1, 1.15, 0]],
+  tub: [[.95, 1.55, .25], [X0, 1.0, 0]],
+  top: [[0, 6.4, .01], [0, 0, 0]],
+};
+let curV = 'over'; const anim = { t: 1 };
+function goView(v, inst) { curV = v; const [p, tg] = V[v]; anim.p0 = camera.position.clone(); anim.t0 = controls.target.clone(); anim.p1 = new THREE.Vector3(...p); anim.t1 = new THREE.Vector3(...tg); anim.t = inst ? 1 : 0; if (inst) { camera.position.copy(anim.p1); controls.target.copy(anim.t1); }
+  document.querySelectorAll('#views [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+const tmp = new THREE.Vector3();
+function cutaway() {
+  for (const w of walls) { tmp.copy(camera.position).sub(w.position); w.visible = tmp.dot(w.userData.n) > -.05; }
+  ceil.visible = camera.position.y < H - .05; if (fixG.userData.front) fixG.userData.front.visible = wFront.visible;
+}
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+controls.addEventListener('start', () => { anim.t = 1; document.querySelectorAll('#views [data-v]').forEach(b => b.setAttribute('aria-pressed', false)); });
+function loop() { requestAnimationFrame(loop);
+  if (anim.t < 1) { anim.t = Math.min(1, anim.t + .045); const e = anim.t < .5 ? 2 * anim.t * anim.t : 1 - Math.pow(-2 * anim.t + 2, 2) / 2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); }
+  controls.update(); cutaway(); renderer.render(scene, camera); }
+
+/* ---------- UI ---------- */
+const TABS = [['shower', ['layout', 'glass']], ['fix', ['faucet', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['surf', ['tile', 'floor']], ['paint', ['paint']], ['sum', []]];
+let tab = 'shower';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function link(o) { if (o.q) return `<a href="${hdq(o.q)}" target="_blank" rel="noopener">${t('look')} ${t('hd')}</a>`; return ''; }
+function alink(o, q) { return q ? `<a href="${amq(q)}" target="_blank" rel="noopener">${t('look')} ${t('amz')}</a>` : ''; }
+function listHTML(k) {
+  return `<div class="list">` + O[k].map(o => { const d = o.d ? (LANG === 'ru' ? o.d.ru : o.d.en) : ''; const lk = k === 'faucet' ? link(o) : alink(o, o.q || o.amz);
+    return `<button data-k="${k}" data-id="${o.id}" aria-pressed="${st[k] === o.id}"><b>${esc(nm(o))}</b>${d ? `<span>${esc(d)}</span>` : ''}${lk ? `<span>${lk}</span>` : ''}</button>`; }).join('') + `</div>`;
+}
+function swHTML(k) {
+  return `<div class="sw">` + O[k].map(o => `<button data-k="${k}" data-id="${o.id}" aria-pressed="${st[k] === o.id}"><i style="background:${o.c}"></i>${esc(nm(o))}${o.code ? `<small>${o.code}</small>` : ''}</button>`).join('') + `</div>`;
+}
+function texSwHTML(k) {
+  return `<div class="sw">` + O[k].map(o => { const T = k === 'top' ? topTex(o) : (texCache[k + 'sw' + o.id] ||= tileTex(o)); const url = T.image.toDataURL('image/jpeg', .7);
+    return `<button data-k="${k}" data-id="${o.id}" aria-pressed="${st[k] === o.id}"><i style="background-image:url(${url});background-size:${k === 'top' ? 'cover' : '200%'}"></i>${esc(nm(o))}</button>`; }).join('') + `</div>`;
+}
+function chipsHTML(k) { return `<div class="chips">` + O[k].map(o => `<button data-k="${k}" data-id="${o.id}" aria-pressed="${st[k] === o.id}"><i style="background:#${new THREE.Color(o.c).getHexString()}"></i>${esc(nm(o))}</button>`).join('') + `</div>`; }
+function paintHTML() { const seg = `<div class="list">` + O.paint.map(o => `<button data-k="paint" data-id="${o.id}" aria-pressed="${st.paint === o.id}"><b>${esc(nm(o))}</b></button>`).join('') + `</div>`;
+  return seg + PAINT_KEYS().map(k => `<h2>${t(k === 'wall' ? (st.paint === 'all' ? 'h_wall' : 'h_wall2') : 'h_' + k)}</h2>` + swHTML(k)).join(''); }
+const KIND = { paint: paintHTML, layout: listHTML, glass: listHTML, faucet: listHTML, finish: chipsHTML, mirror: listHTML, light: listHTML, vpaint: swHTML, top: texSwHTML, floor: texSwHTML, wall: swHTML, tile: texSwHTML };
+function code() { return 'BATH:' + JSON.stringify(st); }
+function sumHTML() {
+  const rows = Object.keys(DEF).filter(k => !['wall', 'ceil', 'wL', 'wB', 'wF', 'wR'].includes(k) || PAINT_KEYS().includes(k)).map(k => { const o = opt(k); let lk = '';
+    if (k === 'faucet' && o.q) lk = ` · ${link(o)}`; else if ((o.q || o.amz) && k !== 'faucet') lk = ` · ${alink(o, o.q || o.amz)}`;
+    if (k === 'glass' && st.layout === 'shower' && o.id === 'curtain') {}
+    return `<div><span>${t('k_' + k)}</span><b style="font-weight:600">${esc(nm(o))}${o.code ? ' ' + o.code : ''}${lk}</b></div>`; }).join('');
+  return `<h2>${t('h_sum')}</h2><div class="sum">${rows}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
+}
+function renderBody() {
+  document.getElementById('tabs').innerHTML = TABS.map(([id]) => `<button role="tab" data-tab="${id}" aria-pressed="${tab === id}">${t('t_' + id)}</button>`).join('');
+  const keys = TABS.find(x => x[0] === tab)[1];
+  let h = tab === 'sum' ? sumHTML() : keys.map(k => `<h2>${t('h_' + k)}</h2>` + KIND[k](k) + (k === 'finish' ? `<p class="note">${t('fin_note')}</p>` : '')).join('');
+  document.getElementById('body').innerHTML = h;
+  const cp = document.getElementById('copy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(code()); } catch (e) { prompt('', code()); } document.getElementById('copied').hidden = false; };
+}
+document.getElementById('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; renderBody();
+  const v = { shower: 'tub', fix: null, ml: 'van', van: 'van', surf: null, sum: null }[tab]; if (v && v !== curV) goView(v); };
+document.getElementById('body').onclick = e => { if (e.target.closest('a')) return; const b = e.target.closest('[data-k]'); if (!b) return; st[b.dataset.k] = b.dataset.id;
+  if (b.dataset.k === 'faucet' || b.dataset.k === 'finish') { if (curV !== 'tub' && curV !== 'van') goView('van'); }
+  apply(); renderBody(); };
+document.getElementById('reset').onclick = () => { st = { ...DEF }; apply(); renderBody(); };
+function renderViews() { document.getElementById('views').innerHTML = [['over', 'v_over'], ['van', 'v_van'], ['tub', 'v_tub'], ['top', 'v_top']].map(([v, k]) => `<button data-v="${v}" aria-pressed="${curV === v}">${t(k)}</button>`).join(''); }
+document.getElementById('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) goView(b.dataset.v); };
+function setLang(l) { LANG = l === 'ru' ? 'ru' : 'en'; try { localStorage.setItem('kitchen2Lang', LANG); } catch (e) {}
+  document.documentElement.lang = LANG; document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  window.nezerRooms(document.getElementById('rooms'), 'bath', LANG); renderViews(); renderBody(); }
+document.getElementById('langs').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); };
+
+resize(); apply(); setLang(LANG); goView('over', true); document.getElementById('load').remove(); loop();
+window.__bath = { st, goView, apply, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
+</script>
+<script>
+// Visit log -> Supabase (same table and phone notification as the closet page). Owner devices are skipped: open once with ?owner=1.
+(function logVisit(){
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get("owner") === "1"){ localStorage.setItem("closetOwner", "1"); history.replaceState(null, "", location.pathname + location.hash); }
+    if (q.get("owner") === "0"){ localStorage.removeItem("closetOwner"); history.replaceState(null, "", location.pathname + location.hash); }
+    if (localStorage.getItem("closetOwner") === "1") return;
+  } catch (e) {}
+  let vid = "";
+  try { vid = localStorage.getItem("closetVisitor") || ""; if (!vid){ vid = Math.random().toString(36).slice(2, 12); localStorage.setItem("closetVisitor", vid); } } catch (e) {}
+  const row = { page: "kitchen", variant: "kitchen2-bath", visitor_id: vid || null, device: navigator.userAgent.slice(0, 300),
+    referrer: (document.referrer || "").slice(0, 300) || null, lang: (navigator.language || "").slice(0, 20),
+    tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || "").slice(0, 60), screen: (screen.width + "x" + screen.height).slice(0, 20) };
+  fetch("https://lbamryztsbmmprhcfsdg.supabase.co/rest/v1/closet_page_views", { method: "POST", keepalive: true,
+    headers: { "apikey": "sb_publishable_BxrxaE95_p7IXEEfwZmYhA_G9mDDQ_H", "Content-Type": "application/json", "Prefer": "return=minimal" },
+    body: JSON.stringify(row) }).catch(() => {});
+})();
+</script>
+</body>
+</html>
