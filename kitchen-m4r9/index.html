@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
@@ -773,6 +773,7 @@ function buildHood(id){
 
 // ---------- RU / EN ----------
 const EN = {
+'Всё в один цвет': 'All one color', 'Остров': 'Island', 'шкафов': 'cabinets', 'Покраска шкафа внутри, за шкаф': 'Interior painting, per cabinet', 'Мойка': 'Sink', 'Полоска 4″ в цвет столешницы': '4″ strip matching the countertop', 'кварц как столешница, полоса над столешницей': 'quartz like the countertop, strip above the counter', 'Оригинал: полоска 4″, стеклянная мозаика': 'Original: 4″ glass mosaic strip', 'как сейчас, только полоса над столешницей': 'as now, strip above the counter only', 'Микроволновка над плитой и короткий шкаф над ней.': 'Over-the-range microwave with a short cabinet above.', 'Конструктор кухни 2': 'Kitchen designer 2', 'В цвет острова (как сейчас)': 'Island color (as now)',
 'Конструктор кухни': 'Kitchen Designer', 'Выберите образец, и он сразу появится на модели.': 'Pick a sample and it shows up on the model right away.',
 'Вернуть оригинал': 'Reset to original', 'Смета': 'Estimate', 'Рендеры': 'Renders', 'Рендер': 'Render', 'Рендер…': 'Rendering…',
 'Кухня': 'Kitchen', 'Остров': 'Island', 'Ниша': 'Nook', 'Шкафы': 'Cabinets', 'Ручки': 'Hardware', 'Вытяжка': 'Hood', 'Фартук': 'Backsplash', 'Пол': 'Floor', 'Свет': 'Light',
@@ -902,7 +903,7 @@ function trCore(t){
   let r = t; for (const [ru, en] of WORDS) r = r.replace(new RegExp('(?<![А-Яа-яЁё])' + ru.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![А-Яа-яЁё])', 'g'), en);
   return r;
 }
-let LANG = (() => { try { return localStorage.getItem('kitchenLang') === 'en' ? 'en' : 'ru'; } catch (e){ return 'ru'; } })();
+let LANG = (() => { try { return localStorage.getItem('kitchen2Lang') === 'ru' ? 'ru' : 'en'; } catch (e){ return 'en'; } })();
 const RU_OF = new WeakMap(), EN_OF = new WeakMap();
 function trNode(n){
   let ru = RU_OF.get(n); if (ru === undefined || (n.data !== ru && n.data !== EN_OF.get(n))){ ru = n.data; RU_OF.set(n, ru); }
@@ -921,7 +922,7 @@ new MutationObserver(ms => { for (const m of ms){ if (m.type === 'characterData'
   .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
 window.trText = trText;
 const L = s => LANG === 'en' ? trText(s) : s;
-function setLang(l){ LANG = l === 'en' ? 'en' : 'ru'; try { localStorage.setItem('kitchenLang', LANG); } catch (e) {} document.documentElement.lang = LANG;
+function setLang(l){ LANG = l === 'en' ? 'en' : 'ru'; try { localStorage.setItem('kitchen2Lang', LANG); } catch (e) {} document.documentElement.lang = LANG;
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); document.title = L('Конструктор кухни'); trTree(document.body); }
 window.setLang = setLang;
 document.getElementById('langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
@@ -1324,9 +1325,9 @@ function render(){
   renderTabs();
   let h = '';
   if (st.tab === 'paint'){
-    const cur = st.zone === 'up' ? st.up : st.wall, p = PAINTS.find(x => x.id === cur);
-    h += `<h2>Что красим на кухне</h2><div class="seg">${[['all', 'Верх и низ'], ['up', 'Верхние'], ['wall', 'Нижние']].map(([k, t]) => `<button data-zone="${k}" aria-pressed="${st.zone === k}">${t}</button>`).join('')}</div>
-      <p class="note"><b style="color:var(--ink);font-weight:600">Сейчас:</b> ${[['Верх', st.up], ['Низ', st.wall]].map(([t, id]) => { const q = PAINTS.find(x => x.id === id); return t + ': ' + esc(q.wood ? 'эспрессо' : q.name + ' ' + q.code); }).join(' · ')}</p>`;
+    const cur = st.zone === 'up' ? st.up : st.zone === 'isl' ? st.isl : st.wall, p = PAINTS.find(x => x.id === cur);
+    h += `<h2>Что красим на кухне</h2><div class="seg">${[['all', 'Всё в один цвет'], ['up', 'Верхние'], ['wall', 'Нижние'], ['isl', 'Остров']].map(([k, t]) => `<button data-zone="${k}" aria-pressed="${st.zone === k}">${t}</button>`).join('')}</div>
+      <p class="note"><b style="color:var(--ink);font-weight:600">Сейчас:</b> ${[['Верх', st.up], ['Низ', st.wall], ['Остров', st.isl]].map(([t, id]) => { const q = PAINTS.find(x => x.id === id); return t + ': ' + esc(q.wood ? 'эспрессо' : q.name + ' ' + q.code); }).join(' · ')}</p>`;
     let grp = '';
     for (const x of PAINTS){ if (x.g !== grp){ h += (grp ? '</div>' : '') + `<h2>${esc(x.g === 'Оригинал' ? 'Sherwin-Williams, краска Emerald' : x.g)}</h2><div class="sw">`; grp = x.g; }
       h += `<button data-paint="${x.id}" aria-pressed="${x.id === cur}"><i style="${x.wood ? 'background:linear-gradient(90deg,#2a160f,#3d2318 40%,#2a160f)' : 'background:' + x.hex}"></i>${esc(x.name)}<small>${esc(x.code)}</small></button>`; }
@@ -1399,7 +1400,8 @@ body.addEventListener('click', e => {
   else if (d.paint){ const zn = st.zone, all = zn === 'all';
     if (all || zn === 'up'){ st.up = d.paint; applyPaint('up', d.paint); }
     if (all || zn === 'wall'){ st.wall = d.paint; applyPaint('run', d.paint); }
-    go(zn === 'all' ? 'overview' : 'wall'); }
+    if (all || zn === 'isl'){ st.isl = d.paint; applyPaint('isl', d.paint); if (st.panel === 'doors') applyPanel(); }
+    go(zn === 'all' ? 'overview' : zn === 'isl' ? 'island' : 'wall'); }
   else if (d.ipaint){ st.isl = d.ipaint; applyPaint('isl', d.ipaint); if (st.panel === 'doors') applyPanel(); go('island'); }
   else if (d.hwown){ const t = hwTarget(); t.own = d.hwown === '1'; if (t.own && t.hw === 'orig' && st.hw !== 'orig') Object.assign(t, { hw: st.hw, style: st.style, fin: st.fin }); applyHWst(); go(SEC_VIEW[st.sec]); }
   else if (d.hw){ const x = HW.find(v => v.id === d.hw), t = hwTarget(); Object.assign(t, { hw: x.id, style: x.style, fin: x.fin }); applyHWst(); go(SEC_VIEW[st.sec]); }
@@ -1432,7 +1434,7 @@ document.getElementById('reset').addEventListener('click', () => { st = { ...str
 for (const k of ['wall', 'up', 'isl']) if (!PAINTS.some(x => x.id === st[k])) st[k] = 'orig';
 if (!HOODS.some(x => x.id === st.hood)) st.hood = 'orig'; if (!TILES.some(x => x.id === st.tile)) st.tile = 'orig'; if (!FLOORS.some(x => x.id === st.floor)) st.floor = 'orig';
 if (!PAINTS.some(x => x.id === st.desk)) st.desk = 'orig'; if (!DTOPS[st.dtop]) st.dtop = 'quartz'; if (!LIGHTS[st.light]) st.light = st.night ? 'evening' : 'bright'; if (!TEMPS[st.temp]) st.temp = 3000; if (typeof st.leds !== 'object' || !st.leds) st.leds = {};
-if (!['all', 'up', 'wall'].includes(st.zone)) st.zone = 'all'; if (!STYLES[st.style]) st.style = 'bar'; if (!FIN[st.fin]) st.fin = 'nickel'; if (!HW.some(x => x.id === st.hw)) st.hw = 'custom';
+if (!['all', 'up', 'wall', 'isl'].includes(st.zone)) st.zone = 'all'; if (!STYLES[st.style]) st.style = 'bar'; if (!FIN[st.fin]) st.fin = 'nickel'; if (!HW.some(x => x.id === st.hw)) st.hw = 'custom';
 if (!PANELS.some(x => x.id === st.panel) && !MOLD.some(x => x.id === st.panel)) st.panel = 'flat'; if (!MW[st.mw]) st.mw = 'mid'; if (!MCOL[st.mcol]) st.mcol = 'same'; if (!PFIN[st.pfin] && !PAINTS.some(x => x.id === st.pfin && !x.wood)) st.pfin = 'orig';
 { const d0 = estDef(), e = st.est && typeof st.est === 'object' ? st.est : {}; st.est = { ...d0, ...e, z: Object.fromEntries(EZ.map(([k]) => [k, { ...d0.z[k], ...(e.z?.[k] || {}) }])), fr: { ...d0.fr, ...(e.fr || {}) }, dust: { ...d0.dust, ...(e.dust || {}) }, pc: { ...d0.pc, ...(e.pc || {}) } }; if (!e.v){ if (st.est.price === 150) st.est.price = 200; st.est.v = 2; } }
 if (!SECS[st.sec]) st.sec = 'kit';
