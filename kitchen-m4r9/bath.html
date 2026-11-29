@@ -68,6 +68,8 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 </aside>
 <div id="big" hidden><div class="bx"><canvas id="bigcv"></canvas><div class="bi" id="bigi"></div><button id="bigx" data-t="close">Close</button></div></div>
 <script src="rooms.js"></script>
+<script src="hq.js"></script>
+<script src="notes.js"></script>
 <script src="bath_data.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -81,7 +83,7 @@ const RU = {
   v_over: 'Общий вид', v_van: 'Тумба', v_tub: 'Ванна', v_top: 'Сверху',
   h_layout: 'Ванна или душ', h_glass: 'Шторка или стекло (Home Depot)', h_faucet: 'Смесители (Home Depot)', h_finish: 'Цвет металла', h_mirror: 'Зеркало (Amazon)', h_light: 'Светильник (Amazon)',
   h_paint: 'Покраска стен и потолка', h_ceil: 'Потолок', h_wL: 'Стена за ванной', h_wB: 'Стена с дверью', h_wF: 'Стена с полотенцем', h_wR: 'Стена с зеркалом', h_wall2: 'Стены', k_paint: 'Покраска', k_ceil: 'Потолок', k_wL: 'Стена за ванной', k_wB: 'Стена с дверью', k_wF: 'Стена с полотенцем', k_wR: 'Стена с зеркалом',
-  h_shsys: 'Душевая система (Home Depot)', h_svalve: 'Смеситель для душа (Home Depot)', k_svalve: 'Смеситель душа', g_single: 'Одинарные раздвижные', g_double: 'Двойные раздвижные', g_other: 'Распашные и панели', h_sfloor: 'Пол в душе', t_floor: 'Пол', t_tile: 'Плитка в душе', f_tile: 'Плитка', f_lvp: 'LVT (винил)', f_orig: 'Как сейчас', f_lvt: 'LVT (виниловая плитка)', h_lay: 'Раскладка', h_dir: 'Направление', l_straight: 'Прямая', l_half: 'Вразбежку ½', l_third: 'Вразбежку ⅓', l_random: 'Случайная', l_herring: 'Ёлочка', l_checker: 'Шахматка', d_along: 'Вдоль комнаты', d_across: 'Поперёк', d_diag: 'По диагонали 45°', d_horiz: 'Горизонтально', d_vert: 'Вертикально', k_flay: 'Раскладка пола', k_tlay: 'Раскладка в душе', fd: 'на Floor & Decor', approx: 'Цвета на экране приблизительные, смотрите образцы в магазине. Зажмите образец, чтобы увидеть его крупно.', close: 'Закрыть', big_note: 'Рисунок по размеру и цвету товара. Настоящее фото: по ссылке на магазин.', glass_tub: 'Для ванны подходят раздвижные двери и панели. Распашные двери и 3 панели — для душа без ванны.', k_shsys: 'Душ', k_sfloor: 'Пол в душе',
+  h_shsys: 'Душевая система (Home Depot)', h_svalve: 'Смеситель для душа (Home Depot)', k_svalve: 'Смеситель душа', g_single: 'Одинарные раздвижные', g_double: 'Двойные раздвижные', g_other: 'Распашные и панели', h_sfloor: 'Пол в душе', t_floor: 'Пол', t_tile: 'Плитка в душе', f_tile: 'Плитка', f_lvp: 'LVT (винил)', f_orig: 'Как сейчас', f_lvt: 'LVT (виниловая плитка)', h_lay: 'Раскладка', h_dir: 'Направление', l_straight: 'Прямая', l_half: 'Вразбежку ½', l_third: 'Вразбежку ⅓', l_random: 'Случайная', l_herring: 'Ёлочка', l_checker: 'Шахматка', d_along: 'Вдоль комнаты', d_across: 'Поперёк', d_diag: 'По диагонали 45°', d_horiz: 'Горизонтально', d_vert: 'Вертикально', k_flay: 'Раскладка пола', k_tlay: 'Раскладка в душе', fd: 'на Floor & Decor', approx: 'Цвета на экране приблизительные, смотрите образцы в магазине. Двойной клик (или удержание) по образцу открывает его крупно.', close: 'Закрыть', hq_btn: 'HQ фото', hq_sum: 'Фото высокого качества (HQ)', dbl: 'Двойной клик по образцу: открыть крупно.', big_note: 'Рисунок по размеру и цвету товара. Настоящее фото: по ссылке на магазин.', glass_tub: 'Для ванны подходят раздвижные двери и панели. Распашные двери и 3 панели — для душа без ванны.', k_shsys: 'Душ', k_sfloor: 'Пол в душе',
   h_vpaint: 'Цвет тумбы (покраска)', h_top: 'Столешница', h_floor: 'Пол', h_wall: 'Стены и потолок', h_tile: 'Плитка в душе', h_sum: 'Ваш выбор',
   fin_note: 'Ручки тумбы, полотенцедержатель и рама зеркала берут этот же цвет. Доступные цвета зависят от модели смесителя.',
   look: 'Смотреть', hd: 'на Home Depot', amz: 'на Amazon',
@@ -95,7 +97,7 @@ const EN = {
   v_over: 'Overview', v_van: 'Vanity', v_tub: 'Tub', v_top: 'Top',
   h_layout: 'Tub or shower', h_glass: 'Curtain or glass (Home Depot)', h_faucet: 'Faucets (Home Depot)', h_finish: 'Metal finish', h_mirror: 'Mirror (Amazon)', h_light: 'Light fixture (Amazon)',
   h_paint: 'Wall and ceiling paint', h_ceil: 'Ceiling', h_wL: 'Wall behind the tub', h_wB: 'Door wall', h_wF: 'Towel bar wall', h_wR: 'Mirror wall', h_wall2: 'Walls', k_paint: 'Paint', k_ceil: 'Ceiling', k_wL: 'Wall behind the tub', k_wB: 'Door wall', k_wF: 'Towel bar wall', k_wR: 'Mirror wall',
-  h_shsys: 'Shower system (Home Depot)', h_svalve: 'Shower faucet (Home Depot)', k_svalve: 'Shower faucet', g_single: 'Single sliding', g_double: 'Double sliding (bypass)', g_other: 'Hinged and panels', h_sfloor: 'Shower floor', t_floor: 'Floor', t_tile: 'Shower tile', f_tile: 'Tile', f_lvp: 'LVP (vinyl)', f_orig: 'Current', f_lvt: 'LVT (vinyl tile)', h_lay: 'Layout', h_dir: 'Direction', l_straight: 'Straight', l_half: '½ offset', l_third: '⅓ offset', l_random: 'Random', l_herring: 'Herringbone', l_checker: 'Checkerboard', d_along: 'Along the room', d_across: 'Across', d_diag: 'Diagonal 45°', d_horiz: 'Horizontal', d_vert: 'Vertical', k_flay: 'Floor layout', k_tlay: 'Shower layout', fd: 'at Floor & Decor', approx: 'On-screen colors are approximate; check real samples in the store. Press and hold a sample to see it large.', close: 'Close', big_note: 'Drawn from the product size and color. Real photo: open the store link.', glass_tub: 'With the tub, sliding doors and panels fit. Hinged and 3-panel doors are for the walk-in shower.', k_shsys: 'Shower', k_sfloor: 'Shower floor',
+  h_shsys: 'Shower system (Home Depot)', h_svalve: 'Shower faucet (Home Depot)', k_svalve: 'Shower faucet', g_single: 'Single sliding', g_double: 'Double sliding (bypass)', g_other: 'Hinged and panels', h_sfloor: 'Shower floor', t_floor: 'Floor', t_tile: 'Shower tile', f_tile: 'Tile', f_lvp: 'LVP (vinyl)', f_orig: 'Current', f_lvt: 'LVT (vinyl tile)', h_lay: 'Layout', h_dir: 'Direction', l_straight: 'Straight', l_half: '½ offset', l_third: '⅓ offset', l_random: 'Random', l_herring: 'Herringbone', l_checker: 'Checkerboard', d_along: 'Along the room', d_across: 'Across', d_diag: 'Diagonal 45°', d_horiz: 'Horizontal', d_vert: 'Vertical', k_flay: 'Floor layout', k_tlay: 'Shower layout', fd: 'at Floor & Decor', approx: 'On-screen colors are approximate; check real samples in the store. Double-click (or press and hold) a sample to see it large.', close: 'Close', hq_btn: 'HQ photo', hq_sum: 'High quality photo (HQ)', dbl: 'Double-click a sample to see it large.', big_note: 'Drawn from the product size and color. Real photo: open the store link.', glass_tub: 'With the tub, sliding doors and panels fit. Hinged and 3-panel doors are for the walk-in shower.', k_shsys: 'Shower', k_sfloor: 'Shower floor',
   h_vpaint: 'Vanity color (painted)', h_top: 'Countertop', h_floor: 'Floor', h_wall: 'Walls and ceiling', h_tile: 'Shower tile', h_sum: 'Your selection',
   fin_note: 'Vanity pulls, towel bar and mirror frame follow this finish. Available finishes depend on the faucet model.',
   look: 'View', hd: 'at Home Depot', amz: 'on Amazon',
@@ -697,6 +699,9 @@ function showBig(k, id) {
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => bd.addEventListener(ev, () => clearTimeout(lt)));
   bd.addEventListener('pointermove', e => { if (p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 10) clearTimeout(lt); });
   bd.addEventListener('click', e => { if (fired) { fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  let last = null; bd.addEventListener('click', e => { const b = e.target.closest(sel), now = e.timeStamp;
+    if (last && now - last.t < 500 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) { const k = last.k, id = last.id; last = null; showBig(k, id); if (!document.getElementById('big').hidden) { e.stopImmediatePropagation(); e.preventDefault(); } return; }
+    if (b) last = { t: now, x: e.clientX, y: e.clientY, k: b.dataset.k, id: b.dataset.id }; }, true);
   bd.addEventListener('contextmenu', e => { if (e.target.closest(sel)) e.preventDefault(); });
   const big = document.getElementById('big'); big.onclick = e => { if (!e.target.closest('a')) big.hidden = true; }; }
 const KIND = { drain: prodHTML, dpos: chipsHTML0, dtype: listHTML, dstyle: chipsHTML0, dcol: swHTML, trim: swHTML, base: swHTML, svalve: svalveHTML, floor: floorHTML, tile: tileHTML, sfloor: tileHTML, glass: glassHTML, shsys: shsysHTML, paint: paintHTML, layout: listHTML, faucet: listHTML, finish: chipsHTML, mirror: listHTML, light: listHTML, vpaint: swHTML, top: texSwHTML, wall: swHTML };
@@ -710,13 +715,14 @@ function sumHTML() {
     if (o.url) lk = ` · ${storeLink(o)}`; else if (k === 'faucet' && o.q) lk = ` · ${link(o)}`; else if ((o.q || o.amz) && k !== 'faucet') lk = ` · ${alink(o, o.q || o.amz)}`;
     if (k === 'glass' && st.layout === 'shower' && o.id === 'curtain') {}
     return `<div><span>${t('k_' + k)}</span><b style="font-weight:600">${esc(nm(o))}${o.code ? ' ' + o.code : ''}${lk}</b></div>`; }).join('');
-  return `<h2>${t('h_sum')}</h2><div class="sum">${rows}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
+  return `<h2>${t('h_sum')}</h2><div class="sum">${rows}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><button id="hqsum" style="width:100%;margin-top:6px;background:#c9a35a;color:#241711;font-weight:600">${t('hq_sum')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
 }
 function renderBody() {
   document.getElementById('tabs').innerHTML = TABS.map(([id]) => `<button role="tab" data-tab="${id}" aria-pressed="${tab === id}">${t('t_' + id)}</button>`).join('');
   const keys = TABS.find(x => x[0] === tab)[1].filter(k => !['sfloor', 'drain', 'dpos'].includes(k) || st.layout === 'shower');
   let h = tab === 'sum' ? sumHTML() : keys.map(k => `<h2>${t('h_' + k)}</h2>` + KIND[k](k) + (k === 'finish' ? `<p class="note">${t('fin_note')}</p>` : '')).join('');
   document.getElementById('body').innerHTML = h;
+  const hq = document.getElementById('hqsum'); if (hq) hq.onclick = hqStart;
   const cp = document.getElementById('copy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(code()); } catch (e) { prompt('', code()); } document.getElementById('copied').hidden = false; };
 }
 document.getElementById('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; renderBody();
@@ -725,16 +731,22 @@ document.getElementById('body').onclick = e => { if (e.target.closest('a')) retu
   if (b.dataset.k === 'faucet' || b.dataset.k === 'finish' || b.dataset.k === 'svalve') { if (curV !== 'tub' && curV !== 'van') goView('van'); }
   apply(); const sy = document.getElementById('body').scrollTop; renderBody(); document.getElementById('body').scrollTop = sy; };
 document.getElementById('reset').onclick = () => { st = { ...DEF }; apply(); renderBody(); };
-function renderViews() { document.getElementById('views').innerHTML = [['over', 'v_over'], ['van', 'v_van'], ['tub', 'v_tub'], ['top', 'v_top']].map(([v, k]) => `<button data-v="${v}" aria-pressed="${curV === v}">${t(k)}</button>`).join(''); }
+function matText() { const d = document.createElement('div'); d.innerHTML = sumHTML(); d.querySelectorAll('a').forEach(a => a.remove());
+  return [...d.querySelectorAll('.sum > div')].map(r => { const sp = r.querySelector('span'), b = r.querySelector('b'); return sp && b ? sp.textContent + ': ' + b.textContent.replace(/\s*·\s*$/, '').trim() : ''; }).filter(Boolean).join('\n'); }
+function hqStart() { if (!window.nezerHQ) return; nezerHQ.start({ page: 'kitchen2-bath', lang: LANG, getSnapshot: async () => { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', .92); }, getCode: code, getMaterials: matText }); }
+function renderViews() { document.getElementById('views').innerHTML = [['over', 'v_over'], ['van', 'v_van'], ['tub', 'v_tub'], ['top', 'v_top']].map(([v, k]) => `<button data-v="${v}" aria-pressed="${curV === v}">${t(k)}</button>`).join('') + `<button data-hq="1" style="background:#c9a35a;color:#241711;font-weight:600">${t('hq_btn')}</button>`; }
+document.getElementById('views').addEventListener('click', e => { if (e.target.closest('[data-hq]')) hqStart(); });
 document.getElementById('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) goView(b.dataset.v); };
 function setLang(l) { LANG = l === 'ru' ? 'ru' : 'en'; try { localStorage.setItem('kitchen2Lang', LANG); } catch (e) {}
   document.documentElement.lang = LANG; document.title = t('title');
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
-  window.nezerRooms(document.getElementById('rooms'), 'bath', LANG); renderViews(); renderBody(); }
+  window.nezerRooms(document.getElementById('rooms'), 'bath', LANG); if (window.nezerHQ) nezerHQ.setLang(LANG); if (window.__notes) window.__notes.setLang(LANG); renderViews(); renderBody(); }
 document.getElementById('langs').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); };
 
 resize(); apply(); setLang(LANG); goView('over', true); document.getElementById('load').remove(); loop();
+window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2-bath', lang: LANG }) : null;
+if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG });
 window.__bath = { st, goView, apply, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
 </script>
 <script>

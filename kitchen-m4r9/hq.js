@@ -1,0 +1,75 @@
+// High quality photo render: the page sends a snapshot + design code to a queue (Supabase),
+// NEZER's render computer turns it into a photo and the result comes back here.
+(function () {
+  const API = 'https://lbamryztsbmmprhcfsdg.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_BxrxaE95_p7IXEEfwZmYhA_G9mDDQ_H';
+  const rpc = (fn, body) => fetch(API + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status)); return j; });
+  try { const q = new URLSearchParams(location.search), ok = q.get('ok'); if (ok) { localStorage.setItem('nezerOwnerKey', ok); localStorage.setItem('closetOwner', '1'); q.delete('ok'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } } catch (e) {}
+  const ownerKey = () => { try { return localStorage.getItem('nezerOwnerKey') || null; } catch (e) { return null; } };
+  const T = {
+    en: { title: 'High quality photo', ask: 'We turn the current view into a realistic photo. It takes about 1–3 minutes, and you can keep working meanwhile.', left: (u, m) => `Photos used: ${u} of ${m}.`, owner: 'Owner device: no limit.',
+      send: 'Make the photo', cancel: 'Cancel', close: 'Close', sending: 'Sending…', queued: n => n > 0 ? `In line, ${n} ahead of you…` : 'In line, starting soon…', working: 'Making the photo, about 1–3 minutes…',
+      done: 'Your photo is ready.', failed: 'The photo did not work this time. Please try again or contact NEZER.', limit: m => `This link has used all ${m} photo renders. Contact NEZER to get more.`,
+      busy: 'Too many photos in line right now. Please try again in a few minutes.', err: 'Could not send. Check the internet connection and try again.', dl: 'Download', note: 'AI photo from your design: small details can differ from the 3D model.', toast: 'Your HQ photo is ready', open: 'Open' },
+    ru: { title: 'Фото высокого качества', ask: 'Превратим текущий вид в реалистичное фото. Это займёт 1–3 минуты, можно продолжать работать.', left: (u, m) => `Использовано фото: ${u} из ${m}.`, owner: 'Ваше устройство: без лимита.',
+      send: 'Сделать фото', cancel: 'Отмена', close: 'Закрыть', sending: 'Отправляю…', queued: n => n > 0 ? `В очереди, перед вами ${n}…` : 'В очереди, скоро начнём…', working: 'Делаю фото, примерно 1–3 минуты…',
+      done: 'Фото готово.', failed: 'Фото не получилось. Попробуйте ещё раз или напишите NEZER.', limit: m => `По этой ссылке использованы все ${m} фото. Напишите NEZER, чтобы добавить.`,
+      busy: 'Сейчас слишком много фото в очереди. Попробуйте через несколько минут.', err: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.', dl: 'Скачать', note: 'Фото сделано ИИ по вашему дизайну: мелкие детали могут отличаться от 3D.', toast: 'HQ фото готово', open: 'Открыть' } };
+  const css = document.createElement('style');
+  css.textContent = `#hqov{position:fixed;inset:0;background:rgba(15,10,7,.6);display:grid;place-items:center;z-index:40;padding:16px;font:14px/1.45 system-ui,-apple-system,sans-serif;color:#f3ece4}
+#hqov[hidden]{display:none}#hqov .hb{background:#24170f;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px;width:min(420px,100%);max-height:100%;overflow:auto}
+#hqov .hb.wide{width:min(1100px,100%)}#hqov h3{margin:0 0 8px;font-size:17px}#hqov p{margin:6px 0;color:#d9cfc4}#hqov img{width:100%;max-height:72vh;object-fit:contain;background:#000;border-radius:8px;display:block;margin:6px 0}
+#hqov .hr{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#hqov button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#3a281c;color:#f3ece4;font:inherit;cursor:pointer}
+#hqov button.pri{background:#c9a35a;border-color:#c9a35a;color:#241711;font-weight:600}#hqov .sp{display:inline-block;width:14px;height:14px;border:2px solid #c9a35a;border-right-color:transparent;border-radius:50%;animation:hqs 1s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes hqs{to{transform:rotate(360deg)}}#hqtoast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:41;background:#c9a35a;color:#241711;border-radius:999px;padding:10px 18px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}`;
+  document.head.appendChild(css);
+  const ov = document.createElement('div'); ov.id = 'hqov'; ov.hidden = true; document.body.appendChild(ov);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const jobsKey = 'nezerHQjobs';
+  const jobs = () => { try { return JSON.parse(localStorage.getItem(jobsKey) || '[]'); } catch (e) { return []; } };
+  const saveJobs = L => { try { localStorage.setItem(jobsKey, JSON.stringify(L.slice(-20))); } catch (e) {} };
+  function shrink(url, max = 1600, q = .86) { return new Promise(res => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => res(url); im.src = url; }); }
+  let cfg = { lang: 'en' }; const t = () => T[cfg.lang === 'ru' ? 'ru' : 'en'];
+  const show = (html, wide) => { ov.innerHTML = `<div class="hb${wide ? ' wide' : ''}">${html}</div>`; ov.hidden = false; };
+  ov.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === ov || (b && b.dataset.hq === 'close')) { ov.hidden = true; ov.innerHTML = ''; } });
+  function showDone(url, id) { const L = t(); show(`<h3>${L.done}</h3><img src="${url}" alt=""><p style="font-size:12.5px">${L.note}</p><div class="hr"><button class="pri" data-hq="dl">${L.dl}</button><button data-hq="close">${L.close}</button></div>`, true);
+    ov.querySelector('[data-hq="dl"]').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = `nezer-photo-${String(id).slice(0, 8)}.jpg`; document.body.appendChild(a); a.click(); a.remove(); }; }
+  const watching = new Set();
+  async function watch(job, visible) {
+    if (watching.has(job.id)) return; watching.add(job.id);
+    for (let i = 0; i < 400; i++) {
+      let s = null; try { s = await rpc('render_status', { p_id: job.id }); } catch (e) {}
+      const L = t(), open = visible && !ov.hidden && ov.dataset.job === job.id;
+      if (s && s.status === 'done' && s.result) { saveJobs(jobs().filter(x => x.id !== job.id)); watching.delete(job.id);
+        if (cfg.onDone) try { await cfg.onDone(s.result, job); } catch (e) {}
+        if (open) showDone(s.result, job.id); else toast(s.result, job.id); return; }
+      if (s && s.status === 'failed') { saveJobs(jobs().filter(x => x.id !== job.id)); watching.delete(job.id); if (open) show(`<h3>${L.title}</h3><p>${L.failed}</p><div class="hr"><button data-hq="close">${L.close}</button></div>`); return; }
+      if (open && s) ov.querySelector('.st').innerHTML = `<span class="sp"></span>${s.status === 'working' ? L.working : L.queued(s.ahead || 0)}`;
+      await new Promise(r => setTimeout(r, 6000));
+    }
+    watching.delete(job.id);
+  }
+  function toast(url, id) { const L = t(); let el = document.getElementById('hqtoast'); if (el) el.remove(); el = document.createElement('div'); el.id = 'hqtoast'; el.textContent = `${L.toast} · ${L.open}`; document.body.appendChild(el); el.onclick = () => { el.remove(); showDone(url, id); }; }
+  async function start(o) {
+    cfg = { ...cfg, ...o }; const L = t(); show(`<h3>${L.title}</h3><p><span class="sp"></span>…</p>`);
+    let q = null; try { q = await rpc('render_quota', { p_page: o.page }); } catch (e) {}
+    const own = !!ownerKey(), lim = q && !own && q.used >= q.max;
+    show(`<h3>${L.title}</h3><p>${L.ask}</p><p>${own ? L.owner : q ? L.left(q.used, q.max) : ''}</p>${lim ? `<p><b>${L.limit(q.max)}</b></p>` : ''}<div class="hr">${lim ? '' : `<button class="pri" data-hq="go">${L.send}</button>`}<button data-hq="close">${L.cancel}</button></div>`);
+    const go = ov.querySelector('[data-hq="go"]'); if (!go) return;
+    go.onclick = async () => {
+      show(`<h3>${L.title}</h3><p class="st"><span class="sp"></span>${L.sending}</p>`);
+      try {
+        const snap = await shrink(await o.getSnapshot());
+        let vid = ''; try { vid = localStorage.getItem('closetVisitor') || ''; } catch (e) {}
+        const r = await rpc('request_render', { p_page: o.page, p_visitor: vid, p_code: o.getCode(), p_materials: o.getMaterials ? o.getMaterials() : '', p_snapshot: snap, p_owner_key: ownerKey() });
+        if (r && r.error) { show(`<h3>${L.title}</h3><p>${r.error === 'limit' ? L.limit(r.max) : L.busy}</p><div class="hr"><button data-hq="close">${L.close}</button></div>`); return; }
+        const job = { id: r.id, page: o.page, t: Date.now(), meta: o.meta || null }; saveJobs([...jobs(), job]);
+        show(`<h3>${L.title}</h3><p class="st"><span class="sp"></span>${L.queued(0)}</p><p style="font-size:12.5px">${own ? L.owner : L.left(r.used, r.max)}</p><div class="hr"><button data-hq="close">${L.close}</button></div>`);
+        ov.dataset.job = r.id; watch(job, true);
+      } catch (e) { show(`<h3>${L.title}</h3><p>${L.err}</p><p style="font-size:12px;opacity:.7">${esc(e.message || e)}</p><div class="hr"><button data-hq="close">${L.close}</button></div>`); }
+    };
+  }
+  // pick up photos that finished while the page was closed
+  function resume(o) { cfg = { ...cfg, ...o }; for (const j of jobs()) if (j.page === o.page && Date.now() - j.t < 2 * 864e5) watch(j, false); }
+  window.nezerHQ = { start, resume, setLang: l => { cfg.lang = l; } };
+})();

@@ -26,12 +26,17 @@ h1{font-size:20px;line-height:1.15;margin:0;font-weight:600}
 .tomodel{position:fixed;right:14px;bottom:14px;z-index:6;background:var(--acc);color:#241711;border-color:var(--acc);font-weight:600;border-radius:999px;padding:0 16px;min-height:42px;box-shadow:0 4px 14px rgba(0,0,0,.4)}.tomodel[hidden]{display:none}
 .langs{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(127,127,127,.14)}.langs button{min-height:28px;padding:0 10px;font-size:12.5px;border-radius:999px;border-color:transparent;background:transparent}.langs button[aria-pressed=true]{background:var(--acc);color:#241711}
 .secs{display:flex;gap:4px;margin-top:12px;padding:3px;border-radius:12px;background:rgba(127,127,127,.14)}.secs button{flex:1;min-height:40px;font-size:15px;font-weight:600;border-color:transparent;background:transparent}.secs button[aria-pressed=true]{background:var(--acc);color:#241711}
-.hbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.hbar button{min-height:38px}.hbtn{padding:0 12px}.hbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#241711}
+.hbar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:10px}.hbar button{min-height:38px}.hbtn{padding:0 12px}.hbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#241711}
 .tabs{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))!important}
 .rbtn{background:var(--acc);color:#241711;border-color:var(--acc);font-weight:600;padding:0 18px}
 .rbtn:hover{background:#d8b56c}
 #rov{position:fixed;inset:0;background:rgba(15,10,7,.55);display:grid;place-items:center;z-index:10;padding:16px}
 #rov[hidden]{display:none}
+.mats{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.mats td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}.mats td:first-child{color:var(--mut);white-space:nowrap;width:1%}
+#kbig{position:fixed;inset:0;background:rgba(10,6,4,.85);z-index:30;display:grid;place-items:center;padding:14px}#kbig[hidden]{display:none}
+#kbig .bx{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:min(94vw,900px);max-height:94svh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#kbig img{max-width:100%;max-height:70svh;border-radius:8px;display:block;margin:0 auto}#kbig .sw0{width:min(80vw,640px);height:min(50svh,420px);border-radius:8px}
+.sw button,.list button,.chips button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .rbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(360px,100%)}
 .rbox.wide{width:min(1100px,100%);max-height:100%;overflow:auto}
 .rbox img{width:100%;max-height:72vh;object-fit:contain;background:#000;border-radius:8px;display:block}
@@ -101,7 +106,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <div class="hd">
     <div class="secs rooms" id="rooms" style="margin:0 0 12px"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h1>Конструктор кухни</h1><div class="langs" id="langs"><button data-lang="ru">RU</button><button data-lang="en">EN</button></div></div>
-    <div class="hbar"><button id="estBtn" class="hbtn">Смета</button><button id="galBtn" class="hbtn">Рендеры</button><button id="renderBtn" class="rbtn">Рендер</button></div>
+    <div class="hbar"><button id="estBtn" class="hbtn">Смета</button><button id="galBtn" class="hbtn">Рендеры</button><button id="renderBtn" class="rbtn">Рендер</button><button id="hqBtn" class="rbtn" title="Фото высокого качества">HQ фото</button></div>
     <p class="sub">Выберите образец, и он сразу появится на модели. <button id="reset" style="min-height:28px;font-size:12.5px;padding:0 9px;margin-left:4px">Вернуть оригинал</button></p>
     <div class="secs" id="secs"><button data-sec="kit">Кухня</button><button data-sec="isl">Остров</button></div>
     <div class="tabs" role="tablist" id="tabs"></div>
@@ -110,6 +115,8 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <button id="toModel" class="tomodel" hidden>↑ Модель</button>
 </aside>
 <script src="rooms.js"></script>
+<script src="hq.js"></script>
+<script src="notes.js"></script>
 <script>nezerRooms(document.getElementById("rooms"), "kitchen", "ru");</script>
 <script type="module">
 import * as THREE from 'three';
@@ -362,7 +369,7 @@ function bspStrip(g, x0, x1){ const w = x1 - x0, h = STRIP_H; const geo = new TH
   const m = new THREE.Mesh(geo, bspMat); m.position.set((x0 + x1) / 2, TOP1 + h / 2, .006); m.receiveShadow = true; m.name = 'Backsplash_strip'; g.add(m); STRIPS.push(m); return m; }
 function bspPlane(g, x0, x1, y1 = UY0, mat = bspMat){ const w = x1 - x0, h = y1 - TOP1; const geo = new THREE.PlaneGeometry(w, h);
   const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++){ uv.setX(i, (x0 + uv.getX(i) * w) / BS_W); uv.setY(i, uv.getY(i) * h / .494); }
-  const m = new THREE.Mesh(geo, mat); m.position.set((x0 + x1) / 2, TOP1 + h / 2, .004); m.receiveShadow = true; m.name = 'Backsplash'; g.add(m); BSP.push(m); return m; }
+  const m = new THREE.Mesh(geo, mat); m.position.set((x0 + x1) / 2, TOP1 + h / 2, .004); m.receiveShadow = true; m.name = 'Backsplash'; m.userData.bs = { g, x0, x1, y1, mat }; g.add(m); BSP.push(m); return m; }
 
 // ---------- back wall run (faces +z) ----------
 const run = new THREE.Group(); run.name = 'Back_run'; root.add(run);
@@ -658,9 +665,21 @@ function paintTiles(o, Wm, Hm, ppm){
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 let tileCache = {};
+const BSH = [['auto', 'Как у плитки'], ['4', 'Полоска 4″'], ['18', '18″'], ['24', '24″'], ['upper', 'До верха шкафов'], ['ceil', 'До потолка']];
+const BS_EXTRA = [];
+function bsGeo(m, x0, x1, top){ const w = x1 - x0, h = top - TOP1, geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++){ uv.setX(i, (x0 + uv.getX(i) * w) / BS_W); uv.setY(i, uv.getY(i) * h / .494); } if (m.geometry) m.geometry.dispose(); m.geometry = geo; m.position.y = TOP1 + h / 2; }
+function applyBsh(o){ const mode = st.bsh && st.bsh !== 'auto' ? st.bsh : (o.strip ? '4' : '18'), quartz = o.strip === 'quartz';
+  for (const m of STRIPS){ m.visible = mode === '4'; m.material = quartz ? M.quartz : bspMat; }
+  for (const m of BSP){ const u = m.userData.bs; m.visible = mode !== '4'; if (!u || mode === '4') continue; m.material = quartz ? M.quartz : u.mat;
+    const kind = Math.abs(u.y1 - UY0) < 1e-4 ? 'under' : Math.abs(u.y1 - SILL) < 1e-4 ? 'win' : 'open';
+    const top = kind !== 'open' ? u.y1 : mode === '24' ? Math.max(u.y1, TOP1 + 24 * INCH) : mode === 'upper' ? Math.max(u.y1, UY1) : mode === 'ceil' ? H : u.y1; bsGeo(m, u.x0, u.x1, top); }
+  if (mode === 'ceil' && !BS_EXTRA.length) for (const m of BSP){ const u = m.userData.bs; if (!u || Math.abs(u.y1 - UY0) > 1e-4) continue;
+    const e = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bspMat); e.receiveShadow = true; e.name = 'Backsplash_above'; u.g.add(e); e.position.set((u.x0 + u.x1) / 2, 0, .004); bsGeo(e, u.x0, u.x1, H - (UY1 - TOP1)); e.position.y = UY1 + (H - UY1) / 2; e.userData.over = true; BS_EXTRA.push(e); }
+  for (const e of BS_EXTRA){ e.visible = mode === 'ceil'; e.material = quartz ? M.quartz : bspMat; } }
 function applyTile(id){
   const o = TILES.find(t => t.id === id) || TILES.find(t => t.id === 'orig'); let tex = tileCache[id];
-  const strip = !!o.strip; for (const m of BSP) m.visible = !strip; for (const m of STRIPS){ m.visible = strip; m.material = o.strip === 'quartz' ? M.quartz : bspMat; }
+  applyBsh(o);
   if (!tex){ tex = paintTiles(o, BS_W, BS_H, 1100); tileCache[id] = tex; }
   const t1 = tex.clone(); t1.wrapS = t1.wrapT = THREE.RepeatWrapping; t1.repeat.set(1, .494 / BS_H); t1.offset.set(0, 0); t1.needsUpdate = true;
   const t2 = tex.clone(); t2.repeat.set(.76 / BS_W, .17 / BS_H); t2.offset.set((2.30 - .38 - 1.01) / BS_W, .474 / BS_H); t2.needsUpdate = true;
@@ -784,6 +803,13 @@ function buildHood(id){
 
 // ---------- RU / EN ----------
 const EN = {
+'HQ фото': 'HQ photo', 'Фото высокого качества': 'High quality photo', 'Материалы': 'Materials', 'Скопировать материалы': 'Copy materials', 'Фото высокого качества (HQ)': 'High quality photo (HQ)',
+'Верхние шкафы': 'Upper cabinets', 'Нижние шкафы': 'Lower cabinets', 'Ручки, кухня': 'Hardware, kitchen', 'Ручки, остров': 'Hardware, island', 'Ручки, ниша': 'Hardware, nook', 'Столешница': 'Countertop',
+'Белый кварц с искрой (как сейчас)': 'White sparkle quartz (current)', 'Вытяжка': 'Hood', 'Ниша: шкафы': 'Nook: cabinets', 'Ниша: столешница': 'Nook: countertop', 'Панель острова': 'Island panel', 'Подсветка': 'Lighting',
+'Оригинал: эспрессо (дерево, как сейчас)': 'Original: espresso (wood, current)', 'Оригинал: рейлинги, как сейчас': 'Original: bar pulls, current', 'Высота фартука': 'Backsplash height',
+'Как у плитки': 'As the tile', 'Полоска 4″': '4″ strip', 'До верха шкафов': 'To the top of the cabinets', 'До потолка': 'To the ceiling', 'Высота': 'Height',
+'Под верхними шкафами фартук всегда до шкафов. 24″ и выше меняют открытые места: у вытяжки и где нет шкафов. «До потолка» также кладёт плитку над верхними шкафами.': 'Under the upper cabinets the backsplash always stops at the cabinets. 24″ and higher change the open areas: at the hood and where there are no cabinets. “To the ceiling” also tiles the wall above the upper cabinets.',
+'Двойной клик по образцу: открыть крупно.': 'Double-click a sample to see it large.', 'Закрыть': 'Close', 'Рисунок по размеру и цвету товара. Настоящее фото: по ссылке на магазин.': 'Drawn from the product size and color. Real photo: open the store link.',
 'Стены': 'Walls', 'Что красим': 'What to paint', 'Стены и потолок вместе': 'Walls and ceiling together', 'Потолок отдельно': 'Ceiling separately', 'Каждая стена отдельно': 'Each wall separately',
 'Стены и потолок': 'Walls and ceiling', 'Потолок': 'Ceiling', 'Стена с плитой': 'Range wall', 'Стена с мойкой': 'Sink wall', 'Стена с кладовкой': 'Pantry wall', 'Стена с холодильником': 'Fridge wall', 'Стена напротив плиты': 'Wall facing the range',
 'Как сейчас (светло-серый)': 'Current (light gray)', 'Краска Sherwin-Williams. Цвета на экране приблизительные.': 'Sherwin-Williams paint. On-screen colors are approximate.',
@@ -882,7 +908,7 @@ const EN = {
 'Последний': 'Latest', 'Предыдущий': 'Previous', '← Предыдущий': '← Previous', 'Следующий →': 'Next →', 'Закрыть': 'Close', 'Скачать': 'Download', 'Удалить': 'Delete', 'Вернуть этот дизайн': 'Restore this design', 'Скопировать код дизайна': 'Copy design code',
 'Сохранено': 'Saved', 'Сохранено во вкладке «Рендеры».': 'Saved to Renders.', 'Готовлю картинку, несколько секунд': 'Preparing the image, a few seconds', 'Удерживайте картинку, чтобы сохранить': 'Press and hold the image to save it',
 'Не удалось, удерживайте картинку': 'Failed, press and hold the image', 'Не удалось, вот код ниже': 'Failed, here is the code below',
-'Сохранить картинку: «Скачать» или удерживайте её (на компьютере правая кнопка мыши). Для фотореалистичного рендера пришлите мне код дизайна.': 'To save the image: press Download or press and hold it (right-click on a computer). For a photoreal render, send me the design code.',
+'Сохранить картинку: «Скачать» или удерживайте её (на компьютере правая кнопка мыши). Для фотореалистичного фото нажмите «Фото высокого качества (HQ)».': 'To save the image: press Download or press and hold it (right-click on a computer). For a photoreal render, send me the design code.',
 'острове': 'island', 'нише': 'nook', 'как сейчас': 'as now', 'около $5–10 за шт.': 'about $5–10 each', 'от $26.97': 'from $26.97',
 'Фасады': 'Fronts', 'Ящики': 'Drawers', 'Отмена': 'Cancel'
 };
@@ -937,7 +963,7 @@ new MutationObserver(ms => { for (const m of ms){ if (m.type === 'characterData'
 window.trText = trText;
 const L = s => LANG === 'en' ? trText(s) : s;
 function setLang(l){ LANG = l === 'en' ? 'en' : 'ru'; try { localStorage.setItem('kitchen2Lang', LANG); } catch (e) {} document.documentElement.lang = LANG;
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); if (window.nezerRooms) nezerRooms(document.getElementById('rooms'), 'kitchen', LANG); document.title = L('Конструктор кухни'); trTree(document.body); }
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); if (window.nezerRooms) nezerRooms(document.getElementById('rooms'), 'kitchen', LANG); if (window.nezerHQ) nezerHQ.setLang(LANG); if (window.__notes) window.__notes.setLang(LANG); document.title = L('Конструктор кухни'); trTree(document.body); }
 window.setLang = setLang;
 document.getElementById('langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
 setLang(LANG);
@@ -1215,6 +1241,7 @@ async function doRender(){
   showRender(rec.id, 'Сохранено во вкладке «Рендеры».');
 }
 document.getElementById('renderBtn').addEventListener('click', doRender);
+document.getElementById('hqBtn').addEventListener('click', async () => { await doRender(); const r = gallery.list[0]; if (r) hqStart(r); });
 
 // --- saved renders: Claude cloud storage (assets + db, same on every device) -> IndexedDB -> memory ---
 const capUse = n => { try { return window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null); } catch (e){ return Promise.resolve(null); } };
@@ -1242,20 +1269,40 @@ function thumbOf(url){ return new Promise(res => { const im = new Image(); im.on
 const nm = (arr, id) => (arr.find(x => x.id === id) || {}).name || '';
 function descOf(c){ const p = id => { const q = PAINTS.find(x => x.id === id); return !q ? '' : q.wood ? 'эспрессо' : q.name; };
   return `Верх: ${p(c.up)} · Низ: ${p(c.wall)} · Остров: ${p(c.isl)} · Фартук: ${nm(TILES, c.tile).replace('Оригинал: ', '')} · Пол: ${nm(FLOORS, c.floor).replace('Оригинал: ', '')}${c.desk ? ' · Ниша: ' + p(c.desk) : ''}`; }
+function matList(c){ const P = id => { const q = PAINTS.find(x => x.id === id); return !q ? '' : q.wood ? 'Оригинал: эспрессо (дерево, как сейчас)' : `Sherwin-Williams ${q.name} ${q.code}`; };
+  const W = id => { const q = WALLP.find(x => x.id === id) || WALLP[0]; return q.code ? `Sherwin-Williams ${q.name} ${q.code}` : q.name; };
+  const H = t => { if (!t) return ''; const x = HW.find(v => v.id === t.hw); if (x && x.id === 'orig') return 'Оригинал: рейлинги, как сейчас'; if (x) return x.name + (x.shop ? ` (${x.shop})` : ''); return `${STYLES[t.style] || t.style}, ${(FIN[t.fin] || {}).name || t.fin}`; };
+  const tl = TILES.find(x => x.id === c.tile) || {}, bs = c.bsh && c.bsh !== 'auto' ? BSH.find(x => x[0] === c.bsh) : null;
+  const rows = [['Верхние шкафы', P(c.up)], ['Нижние шкафы', P(c.wall)], ['Остров', P(c.isl)], ['Ручки, кухня', H(c)]];
+  if (c.hwI && c.hwI.own) rows.push(['Ручки, остров', H(c.hwI)]);
+  rows.push(['Столешница', 'Белый кварц с искрой (как сейчас)'], ['Фартук', (tl.name || '') + (bs ? ' · ' + bs[1] : '')], ['Вытяжка', (HOODS.find(x => x.id === c.hood) || {}).name], ['Пол', (FLOORS.find(x => x.id === c.floor) || {}).name]);
+  if ((c.rpaint || 'all') === 'all') rows.push(['Стены и потолок', W(c.rwall)]);
+  else { if (c.rpaint === 'each') for (const [k, label] of RWALLS) rows.push([label, W((c.rw || {})[k] || c.rwall)]); else rows.push(['Стены', W(c.rwall)]); rows.push(['Потолок', W(c.rceil)]); }
+  if (c.nook !== false){ rows.push(['Ниша: шкафы', P(c.desk)], ['Ниша: столешница', (DTOPS[c.dtop] || {}).name]); if (c.hwD && c.hwD.own) rows.push(['Ручки, ниша', H(c.hwD)]); }
+  rows.push(['Панель острова', (PANELS.find(x => x.id === c.panel) || {}).name]);
+  const on = LEDS.filter(x => (c.leds || {})[x.id]); if (on.length) rows.push(['Подсветка', on.map(x => x.name).join(', ') + ' · ' + ((TEMPS[c.temp] || {}).name || '')]);
+  return rows.filter(r => r[1]); }
+const matText = c => matList(c).map(([a, b]) => L(a) + ': ' + L(b)).join('\n');
+const matHTML = c => `<details open><summary style="cursor:pointer;font-weight:600;margin-top:8px">Материалы</summary><table class="mats">${matList(c).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></details>`;
+function hqStart(r){ if (!window.nezerHQ) return; nezerHQ.start({ page: 'kitchen2', lang: LANG, getSnapshot: async () => r.url, getCode: () => 'KITCHEN:' + JSON.stringify(r.cfg), getMaterials: () => matText(r.cfg), meta: { cfg: r.cfg }, onDone: hqDone }); }
+async function hqDone(url, job){ await gallery.put({ id: Date.now(), url, thumb: await thumbOf(url), cfg: (job && job.meta && job.meta.cfg) || { ...st, tab: undefined }, hq: true }); if (st.tab === 'renders') render(); }
 const when = id => new Date(id).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 function showRender(id, msg){
   const L = gallery.list, i = L.findIndex(x => x.id === id), r = L[i]; if (!r){ rov.hidden = true; return; }
   rov.hidden = false;
   rov.innerHTML = `<div class="rbox wide"><img src="${r.url}" alt="Рендер кухни">
     <p>${msg ? `<b style="color:var(--ink)">${esc(msg)}</b> ` : ''}${esc(when(r.id))} · ${esc(descOf(r.cfg))}</p>
+    ${matHTML(r.cfg)}
     <div class="rrow">${i < L.length - 1 ? '<button data-nav="1">← Предыдущий</button>' : ''}${i > 0 ? '<button data-nav="-1">Следующий →</button>' : ''}
       <button data-act="apply">Вернуть этот дизайн</button><button data-act="dl">Скачать</button>
-      <button data-act="copy">Скопировать код дизайна</button><button data-act="del">Удалить</button><button data-act="close">Закрыть</button></div>
-    <p style="font-size:12.5px">Сохранить картинку: «Скачать» или удерживайте её (на компьютере правая кнопка мыши). Для фотореалистичного рендера пришлите мне код дизайна.</p></div>`;
+      <button data-act="copy">Скопировать код дизайна</button><button data-act="mats">Скопировать материалы</button><button data-act="hq" class="rbtn">Фото высокого качества (HQ)</button><button data-act="del">Удалить</button><button data-act="close">Закрыть</button></div>
+    <p style="font-size:12.5px">Сохранить картинку: «Скачать» или удерживайте её (на компьютере правая кнопка мыши). Для фотореалистичного фото нажмите «Фото высокого качества (HQ)».</p></div>`;
   rov.onclick = async e => { const b = e.target.closest('button'); if (!b){ if (e.target === rov){ rov.hidden = true; rov.innerHTML = ''; } return; }
     if (b.dataset.nav) return showRender(L[i + +b.dataset.nav].id);
     const a = b.dataset.act;
     if (a === 'close'){ rov.hidden = true; rov.innerHTML = ''; }
+    else if (a === 'hq') hqStart(r);
+    else if (a === 'mats'){ try { await navigator.clipboard.writeText(matText(r.cfg)); b.textContent = 'Скопировано'; } catch (x){ rov.querySelector('.rbox').insertAdjacentHTML('beforeend', `<textarea readonly style="width:100%;height:120px;margin-top:8px">${esc(matText(r.cfg))}</textarea>`); } }
     else if (a === 'apply'){ st = { ...structuredClone(DEF), ...structuredClone(r.cfg), tab: st.tab, sec: st.sec, secTab: st.secTab, est: st.est }; save(); applyAll(); render(); rov.hidden = true; rov.innerHTML = ''; }
     else if (a === 'del'){ await gallery.del(r.id); if (st.tab === 'renders') render(); const n = gallery.list[Math.min(i, gallery.list.length - 1)]; n ? showRender(n.id) : (rov.hidden = true, rov.innerHTML = ''); }
     else if (a === 'dl'){ const dl = await capUse('downloads'); if (!dl){ if (window.claude){ b.textContent = 'Удерживайте картинку, чтобы сохранить'; return; } const x = document.createElement('a'); x.href = r.url; x.download = `kitchen-render-${r.id}.jpg`; document.body.appendChild(x); x.click(); x.remove(); b.textContent = 'Сохранено'; return; }
@@ -1272,7 +1319,7 @@ function galleryHTML(){
 
 
 // --- state + UI ---
-const DEF = { rpaint: 'all', rwall: 'orig', rceil: '7007', rw: {}, light: 'bright', desk: 'orig', dtop: 'quartz', nook: true, wall: 'orig', up: 'orig', isl: 'orig', zone: 'all', hw: 'orig', style: 'bar', fin: 'nickel', hood: 'orig', tile: 'orig', floor: 'orig', panel: 'flat', pfin: 'orig', mw: 'mid', mcol: 'same', leds: {}, temp: 3000, night: false, tab: 'paint', sec: 'kit', secTab: { kit: 'paint', isl: 'ipaint', desk: 'nook' }, hwI: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, hwD: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, est: null };
+const DEF = { bsh: 'auto', rpaint: 'all', rwall: 'orig', rceil: '7007', rw: {}, light: 'bright', desk: 'orig', dtop: 'quartz', nook: true, wall: 'orig', up: 'orig', isl: 'orig', zone: 'all', hw: 'orig', style: 'bar', fin: 'nickel', hood: 'orig', tile: 'orig', floor: 'orig', panel: 'flat', pfin: 'orig', mw: 'mid', mcol: 'same', leds: {}, temp: 3000, night: false, tab: 'paint', sec: 'kit', secTab: { kit: 'paint', isl: 'ipaint', desk: 'nook' }, hwI: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, hwD: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, est: null };
 let st = structuredClone(DEF);
 try { const sv = JSON.parse(localStorage.getItem('kitchen2-cfg') || '{}'); if (sv.wall && !sv.up) sv.up = sv.wall; Object.assign(st, sv); } catch (e) {}
 const save = () => { try { localStorage.setItem('kitchen2-cfg', JSON.stringify(st)); } catch (e) {} };
@@ -1339,6 +1386,19 @@ function hwHTML(){ const sec = st.sec, own = sec === 'kit' || hwTarget().own, t 
       <h2>Своя комбинация: форма (в покрытии «${esc(FIN[t.fin].name)}»)</h2><div class="sw">${Object.entries(STYLES).map(([k, n]) => `<button data-style="${k}" aria-pressed="${t.style === k}"><i style="background-image:url(${hwThumb(k, t.fin)});height:58px"></i>${n}</button>`).join('')}</div>
       <h2>Покрытие</h2><div class="chips">${Object.entries(FIN).map(([k, f]) => `<button data-fin="${k}" aria-pressed="${t.fin === k}"><i style="background:${f.hex}"></i>${f.name}</button>`).join('')}</div>`; }
 const body = document.getElementById('body');
+const kbig = document.createElement('div'); kbig.id = 'kbig'; kbig.hidden = true; document.body.appendChild(kbig); kbig.onclick = e => { if (!e.target.closest('a')) kbig.hidden = true; };
+function bigView(b){ const d = b.dataset, txt = [...b.querySelectorAll('b,small,span')].map(x => x.textContent).filter(Boolean); const title = txt[0] || b.textContent.trim(); let img = null, col = null, url = '';
+  if (d.tile){ const o = TILES.find(x => x.id === d.tile); img = paintTiles(o, .9, .62, 2000).image.toDataURL('image/jpeg', .9); url = o.url; }
+  else if (d.floor){ const o = FLOORS.find(x => x.id === d.floor); img = o.orig ? floorOrig.image.toDataURL ? floorOrig.image.toDataURL('image/jpeg', .9) : null : paintFloor(o, 1.8, 1.25, 900).image.toDataURL('image/jpeg', .9); url = o.url; }
+  else { const i = b.querySelector('i'); const bg = i ? getComputedStyle(i).backgroundImage : 'none'; if (bg && bg.startsWith('url(')) img = bg.slice(5, -2); else if (i) col = i.style.background || getComputedStyle(i).backgroundColor;
+    const o = d.hw ? HW.find(x => x.id === d.hw) : d.hood ? HOODS.find(x => x.id === d.hood) : null; if (o) url = o.url; }
+  if (!img && !col) return false;
+  kbig.innerHTML = `<div class="bx">${img ? `<img src="${img}" alt="">` : `<div class="sw0" style="background:${col}"></div>`}<div><b>${esc(title)}</b>${txt.slice(1).map(x => `<p class="note" style="margin:4px 0 0">${esc(x)}</p>`).join('')}${url ? `<p>${link(url, 'Открыть в магазине')}</p>` : ''}${d.tile || d.floor ? '<p class="note">Рисунок по размеру и цвету товара. Настоящее фото: по ссылке на магазин.</p>' : ''}</div><button>Закрыть</button></div>`;
+  kbig.hidden = false; return true; }
+{ let last = null; body.addEventListener('click', e => { if (e.target.closest('a')) return; const b = e.target.closest('button'), now = e.timeStamp;
+    if (last && now - last.t < 500 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40){ const t = body.querySelector(last.sel); last = null; if (t && bigView(t)){ e.stopImmediatePropagation(); e.preventDefault(); } return; }
+    if (!b || !b.querySelector('i')) return;
+    last = { t: now, x: e.clientX, y: e.clientY, sel: 'button' + Object.entries(b.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${CSS.escape(v)}"]`).join('') }; }, true); }
 const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : '';
 const thumbs = {};
 const item = (attr, id, on, img, title, sub) => `<button data-${attr}="${id}" aria-pressed="${on}"><i style="background-image:url(${img})"></i><div><b>${esc(title)}</b><span>${esc(sub)}</span></div></button>`;
@@ -1365,6 +1425,8 @@ function render(){
   } else if (st.tab === 'tile'){
     const p = TILES.find(x => x.id === st.tile);
     h += `<div class="card" style="margin:0 0 4px"><b>${esc(p.name)}</b><p>${esc(p.spec)}${p.note ? '. ' + esc(p.note) : ''}</p>${p.id !== 'orig' ? `<p>${link(p.url || FD_URL, p.url ? 'Открыть на Floor & Decor' : 'Раздел «Backsplash» на Floor & Decor')}</p>` : ''}</div>
+      <h2>Высота фартука</h2><div class="chips">${BSH.map(([k, n]) => `<button data-bsh="${k}" aria-pressed="${(st.bsh || 'auto') === k}">${esc(n)}</button>`).join('')}</div>
+      <p class="note">Под верхними шкафами фартук всегда до шкафов. 24″ и выше меняют открытые места: у вытяжки и где нет шкафов. «До потолка» также кладёт плитку над верхними шкафами.</p>
       <h2>Плитка Floor &amp; Decor</h2><div class="list">${TILES.map(x => { thumbs[x.id] = thumbs[x.id] || tileThumb(x); return item('tile', x.id, x.id === st.tile, thumbs[x.id], x.name, x.spec); }).join('')}</div>
       <p class="note">Цвет и рисунок плитки переданы приблизительно (часть цветов угадана по названию). Цены с сайта Floor &amp; Decor, ноябрь 2026.</p>`;
   } else if (st.tab === 'floor'){
@@ -1441,6 +1503,7 @@ body.addEventListener('click', e => {
   else if (d.fin){ const t = hwTarget(); t.fin = d.fin; t.hw = HW.find(v => v.style === t.style && v.fin === t.fin)?.id || 'custom'; applyHWst(); }
   else if (d.hood){ st.hood = d.hood; buildHood(st.hood); go('wall'); }
   else if (d.tile){ st.tile = d.tile; applyTile(st.tile); go('wall'); }
+  else if (d.bsh){ st.bsh = d.bsh; applyTile(st.tile); go('wall'); }
   else if (d.panel){ st.panel = d.panel; applyPanel(); go('seats'); }
   else if (d.mw){ st.mw = d.mw; applyPanel(); go('seats'); }
   else if (d.mcol){ st.mcol = d.mcol; applyPanel(); go('seats'); }
@@ -1503,6 +1566,8 @@ function loop(t){
 renderer.setAnimationLoop(loop);
 document.getElementById('load').remove();
 window.__k = { scene, root, camera, controls, renderer, go, walls, THREE };
+window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2', lang: LANG }) : null;
+if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2', lang: LANG, onDone: hqDone });
 }
 </script>
 <script>
