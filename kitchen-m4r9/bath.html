@@ -36,7 +36,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 .chips i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.4)}
 .card{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);font-size:13.5px}
 .card b{display:block;font-size:15px}.card p{margin:6px 0 0;color:var(--mut)}
-.hbar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin:10px 0}.hbar button{min-height:38px;padding:0 8px}.hbar .rb{background:var(--acc);color:#241711;border-color:var(--acc);font-weight:600}.hbar button[aria-pressed=true]{background:var(--acc);color:#241711}.sum{display:grid;gap:6px}.est{display:grid;gap:6px}.er{display:grid;grid-template-columns:22px 1fr auto auto 64px;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer}.er.on{border-color:var(--acc)}.er small{display:block;color:var(--mut);font-size:12px}.er input[type=number]{width:62px;min-height:32px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 6px}.er em{font-style:normal;color:var(--mut);font-size:12px}.er b{text-align:right}.er i{grid-column:span 2}.etot{display:flex;justify-content:space-between;padding:12px 10px;margin-top:8px;border-top:2px solid var(--acc);font-size:16px}.sum div{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}.sum div span{color:var(--mut)}
+.hbar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin:10px 0}.hbar button{min-height:38px;padding:0 8px}.hbar .rb{background:var(--acc);color:#241711;border-color:var(--acc);font-weight:600}.hbar button[aria-pressed=true]{background:var(--acc);color:#241711}.subs{position:sticky;top:-1px;z-index:2;background:var(--panel);padding:6px 0 8px;margin:0 0 4px;border-bottom:1px solid var(--line)}.subs button{font-weight:600}.sum{display:grid;gap:6px}.est{display:grid;gap:6px}.er{display:grid;grid-template-columns:22px 1fr auto auto 64px;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer}.er.on{border-color:var(--acc)}.er small{display:block;color:var(--mut);font-size:12px}.er input[type=number]{width:62px;min-height:32px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 6px}.er em{font-style:normal;color:var(--mut);font-size:12px}.er b{text-align:right}.er i{grid-column:span 2}.etot{display:flex;justify-content:space-between;padding:12px 10px;margin-top:8px;border-top:2px solid var(--acc);font-size:16px}.sum div{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}.sum div span{color:var(--mut)}
 .sum a{color:var(--acc)}
 .note{font-size:12.5px;color:var(--mut);margin-top:12px}
 .views{position:fixed;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 404px);z-index:2}
@@ -68,12 +68,12 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <div class="body" id="body"></div>
 </aside>
 <div id="big" hidden><div class="bx"><canvas id="bigcv"></canvas><div class="bi" id="bigi"></div><button id="bigx" data-t="close">Close</button></div></div>
-<script src="rooms.js?v=15"></script>
-<script src="hq.js?v=15"></script>
-<script src="notes.js?v=15"></script>
-<script src="popular.js?v=15"></script>
-<script src="renders.js?v=15"></script>
-<script src="bath_data.js?v=15"></script>
+<script src="rooms.js?v=16"></script>
+<script src="hq.js?v=16"></script>
+<script src="notes.js?v=16"></script>
+<script src="popular.js?v=16"></script>
+<script src="renders.js?v=16"></script>
+<script src="bath_data.js?v=16"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -700,8 +700,13 @@ function loop() { requestAnimationFrame(loop);
   controls.update(); cutaway(); renderer.render(scene, camera); }
 
 /* ---------- UI ---------- */
-const TABS = [['shower', ['layout', 'glass', 'niche', 'npos', 'drain', 'dpos']], ['fix', ['faucet', 'svalve', 'shsys', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['floor', ['floor']], ['tile', ['tile', 'sfloor']], ['door', ['dtype', 'dstyle', 'dcol', 'trim', 'base']], ['paint', ['paint']], ['est', []], ['sum', []]];
+const TABS = [['shower', ['layout', 'glass', 'svalve', 'shsys', 'niche', 'npos', 'drain', 'dpos']], ['fix', ['faucet', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['floor', ['floor']], ['tile', ['tile', 'sfloor']], ['door', ['dtype', 'dstyle', 'dcol', 'trim', 'base']], ['paint', ['paint']], ['est', []], ['sum', []]];
 let tab = 'shower';
+// sub-buttons: [id, keys]; label = t('k_' + id)
+const SUBS = { shower: [['layout', ['layout']], ['glass', ['glass']], ['svalve', ['svalve', 'shsys']], ['niche', ['niche', 'npos']], ['drain', ['drain', 'dpos']]],
+  fix: [['faucet', ['faucet']], ['finish', ['finish']]], ml: [['mirror', ['mirror']], ['light', ['light']]], van: [['vpaint', ['vpaint']], ['top', ['top']]],
+  tile: [['tile', ['tile']], ['sfloor', ['sfloor']]], door: [['dtype', ['dtype', 'dstyle']], ['dcol', ['dcol']], ['trim', ['trim']], ['base', ['base']]] };
+const sub = {}; const SUBV = { svalve: 'tub', niche: 'tub', drain: 'tub', glass: 'tub', layout: 'tub', mirror: 'van', light: 'van', faucet: 'van', vpaint: 'van', top: 'van' };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function link(o) { if (o.q) return `<a href="${hdq(o.q)}" target="_blank" rel="noopener">${t('look')} ${t('hd')}</a>`; return ''; }
 function alink(o, q) { return q ? `<a href="${amq(q)}" target="_blank" rel="noopener">${t('look')} ${t('amz')}</a>` : ''; }
@@ -823,8 +828,11 @@ document.getElementById('hbar').onclick = e => { const b = e.target.closest('[da
   if (a === 'est') { tab = 'est'; renderBody(); } else if (a === 'hq') hqStart(); else if (window.__rend) a === 'r' ? window.__rend.render() : window.__rend.gallery(); };
 function renderBody() { renderHbar();
   document.getElementById('tabs').innerHTML = TABS.map(([id]) => `<button role="tab" data-tab="${id}" aria-pressed="${tab === id}">${t('t_' + id)}</button>`).join('');
-  const keys = TABS.find(x => x[0] === tab)[1].filter(k => !['sfloor', 'drain', 'dpos'].includes(k) || st.layout === 'shower');
-  let h = tab === 'est' ? estHTML() : tab === 'sum' ? sumHTML() : keys.map(k => `<h2>${t('h_' + k)}</h2>` + KIND[k](k) + (k === 'finish' ? `<p class="note">${t('fin_note')}</p>` : '')).join('');
+  const okK = k => !['sfloor', 'drain', 'dpos'].includes(k) || st.layout === 'shower';
+  const subs = (SUBS[tab] || []).filter(([, ks]) => ks.some(okK)); if (subs.length && !subs.some(([id]) => id === sub[tab])) sub[tab] = subs[0][0];
+  const keys = subs.length ? subs.find(([id]) => id === sub[tab])[1].filter(okK) : TABS.find(x => x[0] === tab)[1].filter(okK);
+  const subRow = subs.length > 1 ? `<div class="chips subs">${subs.map(([id]) => `<button data-sub="${id}" aria-pressed="${sub[tab] === id}">${t('k_' + id)}</button>`).join('')}</div>` : '';
+  let h = tab === 'est' ? estHTML() : tab === 'sum' ? sumHTML() : subRow + keys.map(k => `<h2>${t('h_' + k)}</h2>` + KIND[k](k) + (k === 'finish' ? `<p class="note">${t('fin_note')}</p>` : '')).join('');
   const bdy = document.getElementById('body'); bdy.innerHTML = h;
   if (window.nezerPop) nezerPop.decorate(bdy, () => { const y = bdy.scrollTop; renderBody(); bdy.scrollTop = y; });
   const hq = document.getElementById('hqsum'); if (hq) hq.onclick = hqStart;
@@ -832,6 +840,7 @@ function renderBody() { renderHbar();
 }
 document.getElementById('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; renderBody();
   const v = { est: null, door: 'over', shower: 'tub', fix: null, ml: 'van', van: 'van', floor: 'over', tile: 'tub', sum: null }[tab]; if (v && v !== curV) goView(v); };
+document.getElementById('body').addEventListener('click', e => { const sb = e.target.closest('[data-sub]'); if (!sb) return; e.stopImmediatePropagation(); sub[tab] = sb.dataset.sub; renderBody(); document.getElementById('body').scrollTop = 0; const v = SUBV[sub[tab]]; if (v && v !== curV) goView(v); }, true);
 document.getElementById('body').onclick = e => { if (e.target.closest('a')) return; const fg = e.target.closest('[data-fgrp]'); if (fg) { if (fg.dataset.fgrp === 'orig') { st.floor = 'orig'; floorGrp = null; apply(); } else floorGrp = fg.dataset.fgrp; const y = document.getElementById('body').scrollTop; renderBody(); document.getElementById('body').scrollTop = y; return; } const b = e.target.closest('[data-k]'); if (!b) return; st[b.dataset.k] = b.dataset.id;
   if (b.dataset.k === 'faucet' || b.dataset.k === 'finish' || b.dataset.k === 'svalve') { if (curV !== 'tub' && curV !== 'van') goView('van'); }
   apply(); const sy = document.getElementById('body').scrollTop; renderBody(); document.getElementById('body').scrollTop = sy; };
