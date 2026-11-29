@@ -117,6 +117,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="rooms.js"></script>
 <script src="hq.js"></script>
 <script src="notes.js"></script>
+<script src="popular.js"></script>
 <script>nezerRooms(document.getElementById("rooms"), "kitchen", "ru");</script>
 <script type="module">
 import * as THREE from 'three';
@@ -963,7 +964,7 @@ new MutationObserver(ms => { for (const m of ms){ if (m.type === 'characterData'
 window.trText = trText;
 const L = s => LANG === 'en' ? trText(s) : s;
 function setLang(l){ LANG = l === 'en' ? 'en' : 'ru'; try { localStorage.setItem('kitchen2Lang', LANG); } catch (e) {} document.documentElement.lang = LANG;
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); if (window.nezerRooms) nezerRooms(document.getElementById('rooms'), 'kitchen', LANG); if (window.nezerHQ) nezerHQ.setLang(LANG); if (window.__notes) window.__notes.setLang(LANG); document.title = L('Конструктор кухни'); trTree(document.body); }
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); if (window.nezerRooms) nezerRooms(document.getElementById('rooms'), 'kitchen', LANG); if (window.nezerHQ) nezerHQ.setLang(LANG); if (window.nezerPop) nezerPop.setLang(LANG); if (window.__notes) window.__notes.setLang(LANG); document.title = L('Конструктор кухни'); trTree(document.body); }
 window.setLang = setLang;
 document.getElementById('langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
 setLang(LANG);
@@ -1471,6 +1472,7 @@ function render(){
       <p class="note">Для кухни обычно берут ленту 2700–3000K в алюминиевом профиле с рассеивателем, под шкафами ближе к передней кромке.</p>`;
   }
   body.innerHTML = h;
+  if (window.nezerPop) nezerPop.decorate(body, () => { const y = body.scrollTop; render(); body.scrollTop = y; });
 }
 document.getElementById('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.t; st.secTab[st.sec] = st.tab; save(); render(); body.scrollTop = 0; });
 document.getElementById('secs').addEventListener('click', e => { const b = e.target.closest('button[data-sec]'); if (!b) return; st.sec = b.dataset.sec; st.tab = st.secTab[st.sec];
@@ -1568,6 +1570,7 @@ document.getElementById('load').remove();
 window.__k = { scene, root, camera, controls, renderer, go, walls, THREE };
 window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2', lang: LANG }) : null;
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2', lang: LANG, onDone: hqDone });
+if (window.nezerPop) nezerPop.load('kitchen2', LANG).then(() => { const y = body.scrollTop; render(); body.scrollTop = y; });
 }
 </script>
 <script>

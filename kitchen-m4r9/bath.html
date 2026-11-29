@@ -70,6 +70,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="rooms.js"></script>
 <script src="hq.js"></script>
 <script src="notes.js"></script>
+<script src="popular.js"></script>
 <script src="bath_data.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -721,7 +722,8 @@ function renderBody() {
   document.getElementById('tabs').innerHTML = TABS.map(([id]) => `<button role="tab" data-tab="${id}" aria-pressed="${tab === id}">${t('t_' + id)}</button>`).join('');
   const keys = TABS.find(x => x[0] === tab)[1].filter(k => !['sfloor', 'drain', 'dpos'].includes(k) || st.layout === 'shower');
   let h = tab === 'sum' ? sumHTML() : keys.map(k => `<h2>${t('h_' + k)}</h2>` + KIND[k](k) + (k === 'finish' ? `<p class="note">${t('fin_note')}</p>` : '')).join('');
-  document.getElementById('body').innerHTML = h;
+  const bdy = document.getElementById('body'); bdy.innerHTML = h;
+  if (window.nezerPop) nezerPop.decorate(bdy, () => { const y = bdy.scrollTop; renderBody(); bdy.scrollTop = y; });
   const hq = document.getElementById('hqsum'); if (hq) hq.onclick = hqStart;
   const cp = document.getElementById('copy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(code()); } catch (e) { prompt('', code()); } document.getElementById('copied').hidden = false; };
 }
@@ -741,12 +743,13 @@ function setLang(l) { LANG = l === 'ru' ? 'ru' : 'en'; try { localStorage.setIte
   document.documentElement.lang = LANG; document.title = t('title');
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
-  window.nezerRooms(document.getElementById('rooms'), 'bath', LANG); if (window.nezerHQ) nezerHQ.setLang(LANG); if (window.__notes) window.__notes.setLang(LANG); renderViews(); renderBody(); }
+  window.nezerRooms(document.getElementById('rooms'), 'bath', LANG); if (window.nezerHQ) nezerHQ.setLang(LANG); if (window.nezerPop) nezerPop.setLang(LANG); if (window.__notes) window.__notes.setLang(LANG); renderViews(); renderBody(); }
 document.getElementById('langs').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); };
 
 resize(); apply(); setLang(LANG); goView('over', true); document.getElementById('load').remove(); loop();
 window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2-bath', lang: LANG }) : null;
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG });
+if (window.nezerPop) nezerPop.load('kitchen2-bath', LANG).then(() => { const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; });
 window.__bath = { st, goView, apply, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
 </script>
 <script>
