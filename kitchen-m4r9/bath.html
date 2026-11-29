@@ -896,10 +896,13 @@ function estNow() { const a = estAuto(), e = st.est || {}, on = { ...a.on, ...(e
   return { rows, total: rows.reduce((s, r) => s + r.sum, 0) }; }
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
 /* ---------- materials (quantities from the design; prices only from prices.json = real store prices) ---------- */
+let SUP = {}; fetch('supplies.json?v=' + Math.floor(Date.now() / 6e5)).then(r => r.ok ? r.json() : {}).then(j => { SUP = j || {}; if (tab === 'est' || tab === 'sum') renderBody(); }).catch(() => {});
 let NZP = {}; fetch('prices.json?v=' + Math.floor(Date.now() / 6e5)).then(r => r.ok ? r.json() : {}).then(j => { NZP = j || {}; if (tab === 'est' || tab === 'sum') renderBody(); }).catch(() => {});
 const GRP = { tile: 'TILES', lvp: 'LVP', lvt: 'LVT' }, M2F = SQM, LEN_ = X1 - X0;
 function priceOf(key) { const v = NZP[key]; return v && v[0] != null ? { p: +v[0], u: String(v[1] || ''), cov: v[2] != null ? +v[2] : null } : null; }
 function covFromUrl(u) { const m = /Covers?-(\d+(?:\.\d+)?)-sq-ft/i.exec(u || ''); return m ? +m[1] : null; }
+function supRow(add, id, key, qty, unit, en, ru_, note) { const S = SUP[key]; if (!S || S.price == null) return add(id, en, ru_, qty, unit, null, '', note);
+  add(id, `${en}: ${S.name}`, `${ru_}: ${S.name}`, qty, unit, { each: +S.price, total: +S.price * qty, txt: `$${(+S.price).toFixed(2)} · ${S.store}` }, S.url, note); }
 function matNow() { const ru = LANG === 'ru', sh = st.layout === 'shower', th = sh ? 2.1 : 1.4, ch = k => st[k] !== DEF[k], E = estNow(), on = id => (E.rows.find(r => r.id === id) || {}).on, q = id => (E.rows.find(r => r.id === id) || {}).n || 0;
   const wallA = { L: WID_ * H, R: WID_ * H, B: LEN_ * H, F: LEN_ * H }, tileA = { L: WID_ * th, R: 0, B: DTUB * th, F: DTUB * th }, doorA = { B: .8 * 2.03 };
   const net = w => Math.max(0, (wallA[w] - tileA[w] - (doorA[w] || 0)) * M2F), rows = [];
@@ -913,11 +916,12 @@ function matNow() { const ru = LANG === 'ru', sh = st.layout === 'shower', th = 
   if (on('stile')) { const so = st.sfloor === 'auto' ? (fl.src === 'tile' ? fl : O.tile.find(o => o.id === 't-marble-art-hex')) : opt('sfloor'); tileSq += q('stile'); surf('m_stile', 'Shower floor tile', 'Плитка на пол душа', so, q('stile'), .15); }
   if (on('ftile')) { tileSq += q('ftile'); surf('m_ftile', 'Floor tile', 'Плитка на пол', fl, q('ftile'), .10); }
   if (on('lvp')) { surf('m_lvp', 'Floor', 'Пол', fl, q('lvp'), .10); add('m_ulay', 'Transition strip and trim for the floor', 'Порожек и планки для пола', 1, 'set', null); }
-  if (tileSq) { add('m_thin', 'Thinset mortar, 50 lb bag', 'Клей для плитки, мешок 50 lb', Math.ceil(tileSq / 45), 'bag', null, '', ru ? '1 мешок примерно на 45 кв. фт' : 'about 1 bag per 45 sq ft');
-    add('m_grout', 'Grout, 25 lb bag', 'Затирка, мешок 25 lb', Math.ceil(tileSq / 100), 'bag', null, '', ru ? '1 мешок примерно на 100 кв. фт' : 'about 1 bag per 100 sq ft'); }
-  if (on('wtile')) { const s = Math.ceil(q('wtile') * 1.1); add('m_board', 'Cement board, 3×5 ft', 'Цементная плита 3×5 фт', Math.ceil(s / 15), 'pc', null, '', `${s} ${ru ? 'кв. фт' : 'sq ft'}`);
-    add('m_wp', 'Waterproofing membrane', 'Гидроизоляция', s, 'sqft', null); }
-  if (on('pan') && sh) add('m_pan', 'Shower pan / curb kit', 'Душевой поддон / бортик', 1, 'pc', null);
+  if (tileSq) { supRow(add, 'm_thin', 'thinset', Math.ceil(tileSq / 45), 'bag', 'Thinset', 'Клей для плитки', ru ? '1 мешок 50 lb примерно на 45 кв. фт' : 'about one 50 lb bag per 45 sq ft');
+    supRow(add, 'm_grout', 'grout', Math.ceil(tileSq / 100), 'bag', 'Grout', 'Затирка', ru ? '1 мешок 25 lb примерно на 100 кв. фт' : 'about one 25 lb bag per 100 sq ft');
+    supRow(add, 'm_sil', 'silicone', on('wtile') || on('stile') ? 2 : 1, 'pc', 'Silicone', 'Силикон', ru ? 'углы и примыкания' : 'corners and joints'); }
+  if (on('wtile')) { const s = Math.ceil(q('wtile') * 1.1); supRow(add, 'm_board', 'board', Math.ceil(s / 15), 'pc', 'Cement board', 'Цементная плита', `${s} ${ru ? 'кв. фт, 15 кв. фт в листе' : 'sq ft, 15 sq ft per sheet'}`);
+    const MB = SUP.membrane; add('m_wp', 'Waterproofing membrane' + (MB ? ': ' + MB.name : ''), 'Гидроизоляция' + (MB ? ': ' + MB.name : ''), s, 'sqft', null, MB ? MB.url : '', MB ? `$${MB.price}/${ru ? 'галлон' : 'gal'}, ${ru ? 'расход на сайте не указан' : 'coverage not listed by the store'}` : ''); }
+  if (on('pan') && sh) supRow(add, 'm_pan', 'curb', 1, 'pc', 'Shower curb', 'Бортик душа', '');
   if (on('hfloor')) add('m_heat', 'Heated floor mat kit (average price, about $8.50 per sq ft)', 'Мат тёплого пола (средняя цена, около $8.50 за кв. фт)', q('hfloor'), 'sqft', { each: 8.5, total: 8.5 * q('hfloor'), txt: ru ? 'средняя цена по США' : 'US average' }, '', ru ? 'не под тумбой и унитазом' : 'not under the vanity and toilet');
   if (on('tstat')) add('m_tstat', 'Heated floor thermostat', 'Термостат тёплого пола', 1, 'pc', null);
   // walls: paint, wallpaper, plaster
@@ -928,9 +932,10 @@ function matNow() { const ru = LANG === 'ru', sh = st.layout === 'shower', th = 
       add('m_wp_' + w, `Wallpaper (${lab}): ${o.en}`, `Обои (${lab}): ${o.ru || o.en}`, rolls || Math.ceil(a), rolls ? 'roll' : 'sqft', P && rolls ? { each: P.p, total: P.p * rolls, txt: `$${P.p.toFixed(2)}/${ru ? 'рулон' : 'roll'}` } : null, o.url, `${Math.round(a)} ${ru ? 'кв. фт' : 'sq ft'}${cov ? `, ${cov} ${ru ? 'кв. фт в рулоне, +15% на подгонку рисунка' : 'sq ft per roll, +15% for pattern match'}` : ''}`); }
     else add('m_pl_' + w, `Decorative plaster (${lab}): ${o.en}`, `Декоративная штукатурка (${lab}): ${o.ru || o.en}`, Math.ceil(a), 'sqft', null, o.url || '', ru ? 'плюс грунт и воск' : 'plus primer and wax'); }
   if (on('paint')) { const coats = 2, wg = Math.max(1, Math.ceil(paintSq * coats / 350)), cg = Math.max(1, Math.ceil(LEN_ * WID_ * M2F * coats / 350));
-    add('m_paint', `Wall paint, gallon (${Math.round(paintSq)} sq ft, 2 coats)`, `Краска для стен, галлон (${Math.round(paintSq)} кв. фт, 2 слоя)`, wg, 'gal', null, '', ru ? '1 галлон примерно на 350 кв. фт за слой' : 'about 350 sq ft per gallon per coat');
-    add('m_ceil', 'Ceiling paint, gallon', 'Краска для потолка, галлон', cg, 'gal', null);
-    add('m_prep', 'Primer, caulk, patch, tape', 'Грунт, герметик, шпаклёвка, скотч', 1, 'set', null); }
+    supRow(add, 'm_paint', 'paint_wall', wg, 'gal', 'Wall paint', 'Краска для стен', `${Math.round(paintSq)} ${ru ? 'кв. фт, 2 слоя, примерно 350 кв. фт на галлон за слой' : 'sq ft, 2 coats, about 350 sq ft per gallon per coat'}`);
+    supRow(add, 'm_ceil', 'paint_ceil', cg, 'gal', 'Ceiling paint', 'Краска для потолка', '');
+    supRow(add, 'm_primer', 'primer', 1, 'gal', 'Primer', 'Грунт', '');
+    add('m_prep', 'Caulk, patch, tape', 'Герметик, шпаклёвка, скотч', 1, 'set', null); }
   // fixtures from the picked products
   const prod = (id, en, rus, key, o) => { if (!o) return; const P = priceOf(key + ':' + o.id); add(id, `${en}: ${o.en || o.name}`, `${rus}: ${o.ru || o.en || o.name}`, 1, 'pc', P ? { each: P.p, total: P.p, txt: '' } : null, o.url || ''); };
   if (ch('glass')) prod('m_glass', 'Shower glass', 'Стекло для душа', 'GLASS', opt('glass'));
@@ -941,7 +946,8 @@ function matNow() { const ru = LANG === 'ru', sh = st.layout === 'shower', th = 
   if (on('light') && st.light !== 'orig') { const o = opt('light'); add('m_light', `Light: ${o.en}`, `Светильник: ${o.ru}`, q('light'), 'pc', null); }
   if (on('acc')) add('m_acc', 'Accessories (towel bars, TP holder)', 'Держатели (полотенца, бумага)', q('acc'), 'pc', null);
   if (on('knob')) add('m_knob', 'Cabinet knobs / pulls', 'Ручки для шкафов', q('knob'), 'pc', null);
-  if (on('valve') || on('pan')) add('m_plumb', 'Plumbing parts (supply lines, fittings)', 'Сантехника (шланги, фитинги)', 1, 'set', null);
+  if (on('treset') || on('toilet') || on('bidet')) { supRow(add, 'm_wax', 'wax_ring', 1, 'pc', 'Toilet wax ring', 'Восковое кольцо для унитаза', ''); supRow(add, 'm_tline', 'toilet_line', 1, 'pc', 'Toilet supply line', 'Шланг для унитаза', ''); }
+  if (on('vanity')) { supRow(add, 'm_fline', 'faucet_lines', 2, 'pc', 'Faucet supply lines', 'Шланги для крана', ''); supRow(add, 'm_ptrap', 'ptrap', 1, 'pc', 'P-trap', 'Сифон', ''); }
   const priced = rows.filter(r => r.sum != null);
   return { rows, total: priced.reduce((s, r) => s + r.sum, 0), pending: rows.length - priced.length }; }
 function estHTML() { const E = estNow(), M = matNow(), ru = LANG === 'ru', U = { sqft: ru ? 'кв. фт' : 'sq ft', ft: ru ? 'фт' : 'ft', pc: ru ? 'шт' : 'pcs', box: ru ? 'кор.' : 'box', bag: ru ? 'меш.' : 'bag', gal: ru ? 'гал.' : 'gal', roll: ru ? 'рул.' : 'roll', set: ru ? 'компл.' : 'set' };
