@@ -30,7 +30,7 @@
     const bar = document.createElement('div'); bar.className = 'nzn-bar'; document.body.appendChild(bar);
     let notes = [], adding = false, pins = [], hint = null;
     const pinned = () => notes.filter(n => n.kind !== 'idea' && n.pos), ideasL = () => notes.filter(n => n.kind === 'idea');
-    const paint = () => { const iw = ideasL().filter(n => n.status !== 'ready').length, ir = ideasL().filter(n => n.status === 'ready').length; bar.innerHTML = `<button data-n="add" aria-pressed="${adding}">📍 ${t().btn}</button><button data-n="list">${t().list} (${pinned().filter(n => !n.done).length})</button>` + (o.areas ? `<button data-n="idea">💡 ${t().idea}</button><button data-n="ideas">${t().ideas} (${ideasL().length})${ir ? ' ✓' + ir : ''}${iw ? ' ⏳' + iw : ''}</button>` : ''); };
+    const paint = () => { const iw = ideasL().filter(n => n.status === 'new' || n.status === 'working').length, ir = ideasL().filter(n => n.status === 'ready').length; bar.innerHTML = `<button data-n="add" aria-pressed="${adding}">📍 ${t().btn}</button><button data-n="list">${t().list} (${pinned().filter(n => !n.done).length})</button>` + (o.areas ? `<button data-n="idea">💡 ${t().idea}</button><button data-n="ideas">${t().ideas} (${ideasL().length})${ir ? ' ✓' + ir : ''}${iw ? ' ⏳' + iw : ''}</button>` : ''); };
     const dlg = html => { const d = document.createElement('div'); d.className = 'nzn-dlg'; d.innerHTML = `<div class="nzn-box">${html}</div>`; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.remove(); }); return d; };
     const viewNow = () => ({ cam: camera.position.toArray(), tgt: controls ? controls.target.toArray() : null });
     const goView = v => { if (!v) return; camera.position.fromArray(v.cam); if (controls && v.tgt) { controls.target.fromArray(v.tgt); controls.update(); } if (o.onView) o.onView(); };
@@ -73,11 +73,11 @@
     const hm = d => d.toLocaleTimeString(lang === 'ru' ? 'ru-RU' : 'en-US', { hour: 'numeric', minute: '2-digit' });
     function stageHTML(n) { const L = t(); const I = ideasL(); let k = n.status === 'ready' ? 5 : Math.max(0, STG.indexOf(n.stage || (n.status === 'working' ? 'photo' : 'new')));
       if (k === 5) return `<span style="color:#7cc47c">✓ ${L.st[5]}</span>`;
+      if (n.status === 'error') return `<span style="color:#d9534f">⚠ ${lang === 'ru' ? 'Не получилось' : 'Failed'}${n.result && n.result.error ? ': ' + esc(n.result.error) : ''}</span>`;
       const D = I.filter(x => x.started_at && x.done_at).map(x => (new Date(x.done_at) - new Date(x.started_at)) / 6e4).filter(m => m > 0 && m < 600);
-      const avg = D.length ? D.reduce((a, b) => a + b, 0) / D.length : 20, guess = !D.length;
+      const avg = D.length ? D.reduce((a, b) => a + b, 0) / D.length : 5, guess = !D.length;
       let eta, txt;
-      if (k === 0) { const nx = new Date(); nx.setSeconds(0, 0); if (nx.getMinutes() >= 55) nx.setHours(nx.getHours() + 1); nx.setMinutes(55);
-        const ahead = I.filter(x => x.status !== 'ready' && new Date(x.at) < new Date(n.at)).length; eta = new Date(+nx + avg * (ahead + 1) * 6e4); }
+      if (k === 0) { const ahead = I.filter(x => x.status === 'working' || (x.status === 'new' && new Date(x.at) < new Date(n.at))).length; eta = new Date(Date.now() + avg * (ahead + 1) * 6e4); }
       else eta = new Date(+new Date(n.started_at || n.at) + avg * 6e4);
       txt = eta < new Date() ? L.soon : `${L.eta} ${hm(eta)}${guess ? ' ' + L.est : ''}`;
       const dots = [1, 2, 3, 4].map(i => `<i style="display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:2px;background:${i < k ? '#c9a35a' : i === k ? '#e8c98a' : 'rgba(255,255,255,.18)'}"></i>`).join('');
