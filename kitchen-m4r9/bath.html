@@ -867,6 +867,7 @@ const EST = [
   ['vanity', 'Install vanity with faucet', 'Установка тумбы с краном', 350, 'job'],
   ['toilet', 'Install toilet', 'Установка унитаза', 250, 'job'],
   ['bidet', 'Install toilet with bidet', 'Установка унитаза с биде', 350, 'job'],
+  ['treset', 'Remove and reinstall toilet (new floor)', 'Снять и поставить унитаз (новый пол)', 250, 'job'],
   ['paint', 'Paint the bathroom (small)', 'Покраска ванной (маленькой)', 500, 'job'],
   ['mirror', 'Install mirror', 'Установка зеркала', 150, 'job'],
   ['light', 'Install light fixture', 'Установка светильника', 35, 'pc'],
@@ -878,7 +879,7 @@ function estAuto() { const ch = k => st[k] !== DEF[k], fl = opt('floor'), sh = s
   const wallSq = Math.round((WID_ + 2 * DTUB) * (sh ? 2.1 : 1.4) * SQM), panSq = Math.round(WID_ * DTUB * SQM), floorSq = Math.round(((X1 - X0) * (Z1 - Z0) - WID_ * DTUB) * SQM);
   const paint = ['paint', 'wall', 'ceil', 'wL', 'wB', 'wF', 'wR', 'trim', 'base', 'dcol'].some(ch), floorNew = ch('floor') || ch('flay');
   const on = { pan: ch('layout'), valve: ch('kit') || ch('layout'), wtile: wallTile, stile: sh && (wallTile || ch('sfloor')), ftile: floorNew && fl.src === 'tile', lvp: floorNew && (fl.src === 'lvp' || fl.src === 'lvt'),
-    vanity: ch('faucet') || ch('top'), paint, mirror: ch('mirror'), light: ch('light') };
+    vanity: ch('faucet') || ch('top'), treset: floorNew && fl.src !== 'orig', paint, mirror: ch('mirror'), light: ch('light') };
   on.demo = Object.values(on).some(Boolean);
   return { on, q: { wtile: wallSq, stile: panSq, ftile: floorSq, lvp: floorSq, light: 1, acc: 3, knob: 6 } }; }
 function estNow() { const a = estAuto(), e = st.est || {}, on = { ...a.on, ...(e.on || {}) }, q = { ...a.q, ...(e.q || {}) };
