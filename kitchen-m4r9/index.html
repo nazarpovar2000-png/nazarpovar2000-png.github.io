@@ -86,6 +86,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 .lightbar button[aria-pressed=true]{background:var(--acc)}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);pointer-events:none}
 @media(max-width:760px){html,body{height:auto;overflow-x:hidden;overflow-y:auto}.lightbar{bottom:auto;top:calc(52svh - 46px)}.lightbar span{display:none}#c{width:100%;height:52svh}.side{position:relative;top:auto;right:auto;margin-top:52svh;width:100%;height:auto;min-height:48svh;z-index:3;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.35)}.side .body{overflow:visible;flex:none}.views{max-width:calc(100% - 24px);flex-wrap:nowrap;overflow-x:auto}.views button{flex:none}.hd{padding:10px 14px 8px}.sub{display:none}h1{font-size:17px}.tabs{margin-top:8px}.body{padding:12px 14px 20px}}
+.xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}.xg button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;text-align:left;min-height:0;font-size:12px}.xg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}.xg a{color:var(--acc,#c9a35a);font-size:11.5px;text-decoration:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.0/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.28/build/index.module.js"}}</script>
 </head>
@@ -118,6 +119,8 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="hq.js"></script>
 <script src="notes.js"></script>
 <script src="popular.js"></script>
+<script src="extras_data.js?v=21"></script>
+<script src="extras.js?v=21"></script>
 <script>nezerRooms(document.getElementById("rooms"), "kitchen", "ru");</script>
 <script type="module">
 import * as THREE from 'three';
@@ -816,7 +819,7 @@ const EN = {
 'Как сейчас (светло-серый)': 'Current (light gray)', 'Краска Sherwin-Williams. Цвета на экране приблизительные.': 'Sherwin-Williams paint. On-screen colors are approximate.',
 'Всё в один цвет': 'All one color', 'Остров': 'Island', 'шкафов': 'cabinets', 'Покраска шкафа внутри, за шкаф': 'Interior painting, per cabinet', 'Мойка': 'Sink', 'Полоска 4″ в цвет столешницы': '4″ strip matching the countertop', 'кварц как столешница, полоса над столешницей': 'quartz like the countertop, strip above the counter', 'Оригинал: полоска 4″, стеклянная мозаика': 'Original: 4″ glass mosaic strip', 'как сейчас, только полоса над столешницей': 'as now, strip above the counter only', 'Микроволновка над плитой и короткий шкаф над ней.': 'Over-the-range microwave with a short cabinet above.', 'Конструктор кухни 2': 'Kitchen designer 2', 'В цвет острова (как сейчас)': 'Island color (as now)',
 'Конструктор кухни': 'Kitchen Designer', 'Выберите образец, и он сразу появится на модели.': 'Pick a sample and it shows up on the model right away.',
-'Вернуть оригинал': 'Reset to original', 'Смета': 'Estimate', 'Рендеры': 'Renders', 'Ваш вид': 'Your view', 'Спереди': 'Front', 'Сбоку': 'Side', 'Рендер': 'Render', 'Рендер…': 'Rendering…',
+'Вернуть оригинал': 'Reset to original', 'Смета': 'Estimate', 'Рендеры': 'Renders', 'Ваш вид': 'Your view', 'Спереди': 'Front', 'Обои и штукатурка': 'Wallpaper & plaster', 'Все стены': 'All walls', 'Обои': 'Wallpaper', 'Декоративная штукатурка': 'Decorative plaster', 'Без обоев и штукатурки (краска)': 'No wallpaper or plaster (paint)', 'Магазин': 'Store', '1. Выберите стену. 2. Обои или штукатурка. 3. Образец. На каждой стене можно своё.': '1. Pick a wall. 2. Wallpaper or plaster. 3. A sample. Each wall can have its own.', 'Обои из Home Depot, ссылка ведёт на товар. Штукатурка показана примерно, цвет делается под заказ.': 'Wallpaper from Home Depot, the link opens the product. Plaster is shown roughly; the color is made to order.', 'Сбоку': 'Side', 'Рендер': 'Render', 'Рендер…': 'Rendering…',
 'Кухня': 'Kitchen', 'Остров': 'Island', 'Ниша': 'Nook', 'Шкафы': 'Cabinets', 'Ручки': 'Hardware', 'Вытяжка': 'Hood', 'Фартук': 'Backsplash', 'Пол': 'Floor', 'Свет': 'Light',
 'Цвет': 'Color', 'Панель': 'Panel', 'Цвет и стол': 'Color & desk', '↑ Модель': '↑ Model',
 'Общий вид': 'Overview', 'Плита и шкафы': 'Range & cabinets', 'Со стороны стульев': 'Seating side', 'Сверху': 'Top view', 'Стены': 'Walls', 'Свет:': 'Light:',
@@ -1280,6 +1283,7 @@ function matList(c){ const P = id => { const q = PAINTS.find(x => x.id === id); 
   rows.push(['Столешница', 'Белый кварц с искрой (как сейчас)'], ['Фартук', (tl.name || '') + (bs ? ' · ' + bs[1] : '')], ['Вытяжка', (HOODS.find(x => x.id === c.hood) || {}).name], ['Пол', (FLOORS.find(x => x.id === c.floor) || {}).name]);
   if ((c.rpaint || 'all') === 'all') rows.push(['Стены и потолок', W(c.rwall)]);
   else { if (c.rpaint === 'each') for (const [k, label] of RWALLS) rows.push([label, W((c.rw || {})[k] || c.rwall)]); else rows.push(['Стены', W(c.rwall)]); rows.push(['Потолок', W(c.rceil)]); }
+  for (const [k, label] of RWALLS){ const it = xItem((c.xw || {})[k]); if (it) rows.push([label + (it.kind === 'wp' ? ': обои' : ': штукатурка'), it.en + (it.url ? ' (' + it.url + ')' : '')]); }
   if (c.nook !== false){ rows.push(['Ниша: шкафы', P(c.desk)], ['Ниша: столешница', (DTOPS[c.dtop] || {}).name]); if (c.hwD && c.hwD.own) rows.push(['Ручки, ниша', H(c.hwD)]); }
   rows.push(['Панель острова', (PANELS.find(x => x.id === c.panel) || {}).name]);
   const on = LEDS.filter(x => (c.leds || {})[x.id]); if (on.length) rows.push(['Подсветка', on.map(x => x.name).join(', ') + ' · ' + ((TEMPS[c.temp] || {}).name || '')]);
@@ -1325,7 +1329,7 @@ function galleryHTML(){
 
 
 // --- state + UI ---
-const DEF = { bsh: 'auto', rpaint: 'all', rwall: 'orig', rceil: '7007', rw: {}, light: 'bright', desk: 'orig', dtop: 'quartz', nook: true, wall: 'orig', up: 'orig', isl: 'orig', zone: 'all', hw: 'orig', style: 'bar', fin: 'nickel', hood: 'orig', tile: 'orig', floor: 'orig', panel: 'flat', pfin: 'orig', mw: 'mid', mcol: 'same', leds: {}, temp: 3000, night: false, tab: 'paint', sec: 'kit', secTab: { kit: 'paint', isl: 'ipaint', desk: 'nook' }, hwI: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, hwD: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, est: null };
+const DEF = { bsh: 'auto', rpaint: 'all', rwall: 'orig', rceil: '7007', rw: {}, light: 'bright', desk: 'orig', dtop: 'quartz', nook: true, wall: 'orig', up: 'orig', isl: 'orig', zone: 'all', hw: 'orig', style: 'bar', fin: 'nickel', hood: 'orig', tile: 'orig', floor: 'orig', panel: 'flat', pfin: 'orig', mw: 'mid', mcol: 'same', leds: {}, temp: 3000, night: false, tab: 'paint', sec: 'kit', secTab: { kit: 'paint', isl: 'ipaint', desk: 'nook' }, hwI: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, hwD: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, est: null, xw: {} };
 let st = structuredClone(DEF);
 try { const sv = JSON.parse(localStorage.getItem('kitchen2-cfg') || '{}'); if (sv.wall && !sv.up) sv.up = sv.wall; Object.assign(st, sv); } catch (e) {}
 const save = () => { try { localStorage.setItem('kitchen2-cfg', JSON.stringify(st)); } catch (e) {} };
@@ -1334,7 +1338,21 @@ const RWALLS = [['back', 'Стена с плитой', () => [bw]], ['sink', 'С
 const whex = id => (WALLP.find(x => x.id === id) || WALLP[0]).hex;
 function applyWalls(){ st.rw = st.rw || {}; const main = whex(st.rwall); M.wall.color.set(main);
   for (const [k, , f] of RWALLS) for (const m of f()) m.material.color.set(st.rpaint === 'each' ? whex(st.rw[k] || st.rwall) : main);
-  ceil.material.color.set(st.rpaint === 'all' ? main : whex(st.rceil)); }
+  ceil.material.color.set(st.rpaint === 'all' ? main : whex(st.rceil));
+  st.xw = st.xw || {}; for (const [k, , f] of RWALLS){ const it = xItem(st.xw[k]); for (const m of f()){ const M_ = m.material;
+    if (it && window.nezerExtras){ const tx = xTex(it); M_.map = tx.map; M_.color.set('#ffffff'); M_.roughness = tx.rough; M_.metalness = tx.metal; }
+    else { M_.map = null; M_.roughness = 1; M_.metalness = 0; } M_.needsUpdate = true; } } }
+const XD = window.EXTRAS_DATA || { WALLPAPER: [], PLASTER: [] }, XCACHE = {};
+const xItem = v => { if (!v || v === 'none') return null; const [kd, id] = v.split(':'); const o = (kd === 'wp' ? XD.WALLPAPER : XD.PLASTER).find(x => x.id === id); return o ? { ...o, kind: kd } : null; };
+const xTex = it => XCACHE[it.kind + it.id] || (XCACHE[it.kind + it.id] = window.nezerExtras.texture(THREE, it, it.kind));
+let xWall = 'back', xKind = 'wp';
+function extraHTML(){ st.xw = st.xw || {}; const W = [...RWALLS.map(([k, t]) => [k, t]), ['all', 'Все стены']], list = xKind === 'wp' ? XD.WALLPAPER : XD.PLASTER, cur = xWall === 'all' ? null : (st.xw[xWall] || 'none');
+  return `<p class="note" style="margin-top:0">1. Выберите стену. 2. Обои или штукатурка. 3. Образец. На каждой стене можно своё.</p>
+  <div class="chips">${W.map(([k, t]) => `<button data-xw="${k}" aria-pressed="${xWall === k}"><span>${t}</span>${k !== 'all' && st.xw[k] && st.xw[k] !== 'none' ? '<span> ✓</span>' : ''}</button>`).join('')}</div>
+  <div class="chips" style="margin-top:8px">${[['wp', 'Обои'], ['pl', 'Декоративная штукатурка']].map(([k, t]) => `<button data-xkind="${k}" aria-pressed="${xKind === k}">${t}</button>`).join('')}</div>
+  <div class="list" style="margin-top:8px"><button data-xset="none" aria-pressed="${cur === 'none'}" style="grid-template-columns:1fr;min-height:44px"><div><b>Без обоев и штукатурки (краска)</b></div></button></div>
+  <div class="xg">${list.map(o => { const v = xKind + ':' + o.id; return `<button data-xset="${v}" aria-pressed="${cur === v}"><img alt="" loading="lazy" src="${window.nezerExtras ? nezerExtras.thumb({ ...o, kind: xKind }, xKind) : ''}"><span>${esc(o.en)}</span>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener" data-xlink="1"><span>Магазин</span><span> ↗</span></a>` : ''}</button>`; }).join('')}</div>
+  <p class="note">Обои из Home Depot, ссылка ведёт на товар. Штукатурка показана примерно, цвет делается под заказ.</p>`; }
 function wswatch(attr, cur, extra = ''){ return `<div class="sw">${WALLP.map(x => `<button data-${attr}="${x.id}" ${extra} aria-pressed="${x.id === cur}"><i style="background:${x.hex}"></i>${esc(x.name)}<small>${esc(x.code)}</small></button>`).join('')}</div>`; }
 function applyAll(){ applyWalls(); applyPaint('run', st.wall); applyPaint('up', st.up); applyPaint('isl', st.isl); applyHWst(); buildHood(st.hood); applyTile(st.tile); applyFloor(st.floor); applyPanel(); applyLED(); applyPaint('desk', st.desk); applyDeskTop(st.dtop); nook.visible = st.nook !== false; }
 
@@ -1370,7 +1388,7 @@ function estHTML(){ const e = st.est, { rows, total } = estCalc();
 function estUpdate(){ const { rows, total } = estCalc(); for (const r of rows){ const el = body.querySelector(`[data-es="${r.k}"]`); if (el) el.textContent = money(r.sum); } const t = document.getElementById('estTot'); if (t) t.textContent = money(total); }
 
 // ---------- sections ----------
-const SECS = { kit: [['paint', 'Шкафы'], ['walls', 'Стены'], ['hw', 'Ручки'], ['hood', 'Вытяжка'], ['tile', 'Фартук'], ['floor', 'Пол'], ['led', 'Свет']],
+const SECS = { kit: [['paint', 'Шкафы'], ['walls', 'Стены'], ['hw', 'Ручки'], ['hood', 'Вытяжка'], ['tile', 'Фартук'], ['floor', 'Пол'], ['led', 'Свет'], ['extra', 'Обои и штукатурка']],
   isl: [['ipaint', 'Цвет'], ['hw', 'Ручки'], ['panel', 'Панель']], desk: [['nook', 'Цвет и стол'], ['hw', 'Ручки']] };
 const SEC_VIEW = { kit: 'overview', isl: 'island', desk: 'overview' };
 const hwOf = sec => sec === 'isl' ? (st.hwI.own ? st.hwI : st) : sec === 'desk' ? (st.hwD.own ? st.hwD : st) : st;
@@ -1466,6 +1484,8 @@ function render(){
     else if (st.rpaint === 'split') h += `<h2>Стены</h2>` + wswatch('rwall', st.rwall) + `<h2>Потолок</h2>` + wswatch('rceil', st.rceil);
     else { for (const [k, t] of RWALLS) h += `<h2>${t}</h2>` + wswatch('rwid', st.rw[k] || st.rwall, `data-rwk="${k}"`); h += `<h2>Потолок</h2>` + wswatch('rceil', st.rceil); }
     h += `<p class="note">Краска Sherwin-Williams. Цвета на экране приблизительные.</p>`;
+  } else if (st.tab === 'extra'){
+    h += extraHTML();
   } else if (st.tab === 'est'){
     h += estHTML();
   } else if (st.tab === 'renders'){
@@ -1493,6 +1513,10 @@ body.addEventListener('click', e => {
   if (d.desk){ st.desk = d.desk; applyPaint('desk', d.desk); if (!nook.visible){ st.nook = true; nook.visible = true; } go('nook'); save(); const y = body.scrollTop; render(); body.scrollTop = y; return; }
   if (d.dtop){ st.dtop = d.dtop; applyDeskTop(d.dtop); go('nook'); save(); const y = body.scrollTop; render(); body.scrollTop = y; return; }
   if (d.nook){ st.nook = d.nook === '1'; nook.visible = st.nook; if (st.nook) go('nook'); save(); render(); return; }
+  if (e.target.closest('[data-xlink]')) return;
+  if (d.xw){ xWall = d.xw; const y = body.scrollTop; render(); body.scrollTop = y; return; }
+  if (d.xkind){ xKind = d.xkind; const y = body.scrollTop; render(); body.scrollTop = y; return; }
+  if (d.xset){ st.xw = st.xw || {}; if (xWall === 'all') for (const [k] of RWALLS) st.xw[k] = d.xset; else st.xw[xWall] = d.xset; applyWalls(); go(xWall === 'back' || xWall === 'sink' ? 'wall' : 'overview'); save(); const y = body.scrollTop; render(); body.scrollTop = y; return; }
   if (d.rpaint){ st.rpaint = d.rpaint; applyWalls(); }
   else if (d.rwall){ st.rwall = d.rwall; applyWalls(); go('overview'); }
   else if (d.rceil){ st.rceil = d.rceil; applyWalls(); go('overview'); }
