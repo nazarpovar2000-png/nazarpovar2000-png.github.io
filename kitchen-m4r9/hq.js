@@ -10,17 +10,18 @@
     en: { title: 'High quality photo', ask: 'We turn the current view into a realistic photo. It takes about 1–3 minutes, and you can keep working meanwhile.', left: (u, m) => `Photos used: ${u} of ${m}.`, owner: 'Owner device: no limit.',
       send: 'Make the photo', cancel: 'Cancel', close: 'Close', sending: 'Sending…', queued: n => n > 0 ? `In line, ${n} ahead of you…` : 'In line, starting soon…', working: 'Making the photo, about 1–3 minutes…',
       done: 'Your photo is ready.', failed: 'The photo did not work this time. Please try again or contact NEZER.', limit: m => `This link has used all ${m} photo renders. Contact NEZER to get more.`,
-      busy: 'Too many photos in line right now. Please try again in a few minutes.', err: 'Could not send. Check the internet connection and try again.', dl: 'Download', note: 'AI photo from your design: small details can differ from the 3D model.', toast: 'Your HQ photo is ready', open: 'Open' },
+      busy: 'Too many photos in line right now. Please try again in a few minutes.', err: 'Could not send. Check the internet connection and try again.', dl: 'Download', note: 'AI photo from your design: small details can differ from the 3D model.', toast: 'Your HQ photo is ready', open: 'Open', left2: (m, s, at) => `About ${m}:${String(s).padStart(2, '0')} left · ready around ${at}`, almost: 'Almost ready…', stuck: 'Waiting for the render computer to pick it up…' },
     ru: { title: 'Фото высокого качества', ask: 'Превратим текущий вид в реалистичное фото. Это займёт 1–3 минуты, можно продолжать работать.', left: (u, m) => `Использовано фото: ${u} из ${m}.`, owner: 'Ваше устройство: без лимита.',
       send: 'Сделать фото', cancel: 'Отмена', close: 'Закрыть', sending: 'Отправляю…', queued: n => n > 0 ? `В очереди, перед вами ${n}…` : 'В очереди, скоро начнём…', working: 'Делаю фото, примерно 1–3 минуты…',
       done: 'Фото готово.', failed: 'Фото не получилось. Попробуйте ещё раз или напишите NEZER.', limit: m => `По этой ссылке использованы все ${m} фото. Напишите NEZER, чтобы добавить.`,
-      busy: 'Сейчас слишком много фото в очереди. Попробуйте через несколько минут.', err: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.', dl: 'Скачать', note: 'Фото сделано ИИ по вашему дизайну: мелкие детали могут отличаться от 3D.', toast: 'HQ фото готово', open: 'Открыть' } };
+      busy: 'Сейчас слишком много фото в очереди. Попробуйте через несколько минут.', err: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.', dl: 'Скачать', note: 'Фото сделано ИИ по вашему дизайну: мелкие детали могут отличаться от 3D.', toast: 'HQ фото готово', open: 'Открыть', left2: (m, s, at) => `Осталось примерно ${m}:${String(s).padStart(2, '0')} · готово около ${at}`, almost: 'Почти готово…', stuck: 'Ждём, когда компьютер для рендера возьмёт фото…' } };
   const css = document.createElement('style');
   css.textContent = `#hqov{position:fixed;inset:0;background:rgba(15,10,7,.6);display:grid;place-items:center;z-index:40;padding:16px;font:14px/1.45 system-ui,-apple-system,sans-serif;color:#f3ece4}
 #hqov[hidden]{display:none}#hqov .hb{background:#24170f;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px;width:min(420px,100%);max-height:100%;overflow:auto}
 #hqov .hb.wide{width:min(1100px,100%)}#hqov h3{margin:0 0 8px;font-size:17px}#hqov p{margin:6px 0;color:#d9cfc4}#hqov img{width:100%;max-height:72vh;object-fit:contain;background:#000;border-radius:8px;display:block;margin:6px 0}
 #hqov .hr{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#hqov button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#3a281c;color:#f3ece4;font:inherit;cursor:pointer}
 #hqov button.pri{background:#c9a35a;border-color:#c9a35a;color:#241711;font-weight:600}#hqov .sp{display:inline-block;width:14px;height:14px;border:2px solid #c9a35a;border-right-color:transparent;border-radius:50%;animation:hqs 1s linear infinite;vertical-align:-2px;margin-right:8px}
+#hqov .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 4px}#hqov .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a35a,#e7c98a);border-radius:5px;transition:width 1s linear}#hqov .eta{font-size:13px;color:#e7c98a;margin:2px 0 6px}
 @keyframes hqs{to{transform:rotate(360deg)}}#hqtoast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:41;background:#c9a35a;color:#241711;border-radius:999px;padding:10px 18px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}`;
   document.head.appendChild(css);
   const ov = document.createElement('div'); ov.id = 'hqov'; ov.hidden = true; document.body.appendChild(ov);
@@ -34,12 +35,21 @@
   ov.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === ov || (b && b.dataset.hq === 'close')) { ov.hidden = true; ov.innerHTML = ''; } });
   function showDone(url, id) { const L = t(); show(`<h3>${L.done}</h3><img src="${url}" alt=""><p style="font-size:12.5px">${L.note}</p><div class="hr"><button class="pri" data-hq="dl">${L.dl}</button><button data-hq="close">${L.close}</button></div>`, true);
     ov.querySelector('[data-hq="dl"]').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = `nezer-photo-${String(id).slice(0, 8)}.jpg`; document.body.appendChild(a); a.click(); a.remove(); }; }
-  const watching = new Set();
+  const watching = new Set(), info = {};
+  // progress bar + countdown: estimate from server timing (avg of recent renders, queue position)
+  function eta(id) { const i = info[id]; if (!i) return null; const run = Math.max(i.avg || 60, 20), since = (Date.now() - i.at) / 1000;
+    const total = i.status === 'working' ? run : (i.ahead + 1) * run + 10, spent = i.elapsed + since;
+    const rem = i.status === 'working' ? total - spent : total - (i.status === 'queued' ? since : 0);
+    return { rem: Math.max(0, rem), frac: Math.min(.97, (Date.now() - i.t0) / 1000 / ((Date.now() - i.t0) / 1000 + Math.max(rem, 3))), stuck: i.status === 'queued' && i.elapsed + since > (i.ahead + 1) * run + 90 }; }
+  setInterval(() => { const id = ov.dataset.job; if (ov.hidden || !id) return; const bar = ov.querySelector('.bar i'), el = ov.querySelector('.eta'), e = eta(id); if (!bar || !el || !e) return; const L = t();
+    bar.style.width = (e.frac * 100).toFixed(1) + '%';
+    if (e.stuck) el.textContent = L.stuck; else if (e.rem < 4) el.textContent = L.almost; else { const r = Math.ceil(e.rem), at = new Date(Date.now() + r * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); el.textContent = L.left2(Math.floor(r / 60), r % 60, at); } }, 1000);
   async function watch(job, visible) {
     if (watching.has(job.id)) return; watching.add(job.id);
     for (let i = 0; i < 400; i++) {
       let s = null; try { s = await rpc('render_status', { p_id: job.id }); } catch (e) {}
       const L = t(), open = visible && !ov.hidden && ov.dataset.job === job.id;
+      if (s && (s.status === 'queued' || s.status === 'working')) info[job.id] = { status: s.status, ahead: s.ahead || 0, avg: s.avg, elapsed: s.elapsed || 0, at: Date.now(), t0: (info[job.id] && info[job.id].t0) || job.t };
       if (s && s.status === 'done' && s.result) { saveJobs(jobs().filter(x => x.id !== job.id)); watching.delete(job.id);
         if (cfg.onDone) try { await cfg.onDone(s.result, job); } catch (e) {}
         if (open) showDone(s.result, job.id); else toast(s.result, job.id); return; }
@@ -64,7 +74,7 @@
         const r = await rpc('request_render', { p_page: o.page, p_visitor: vid, p_code: o.getCode(), p_materials: o.getMaterials ? o.getMaterials() : '', p_snapshot: snap, p_owner_key: ownerKey() });
         if (r && r.error) { show(`<h3>${L.title}</h3><p>${r.error === 'limit' ? L.limit(r.max) : L.busy}</p><div class="hr"><button data-hq="close">${L.close}</button></div>`); return; }
         const job = { id: r.id, page: o.page, t: Date.now(), meta: o.meta || null }; saveJobs([...jobs(), job]);
-        show(`<h3>${L.title}</h3><p class="st"><span class="sp"></span>${L.queued(0)}</p><p style="font-size:12.5px">${own ? L.owner : L.left(r.used, r.max)}</p><div class="hr"><button data-hq="close">${L.close}</button></div>`);
+        show(`<h3>${L.title}</h3><p class="st"><span class="sp"></span>${L.queued(0)}</p><div class="bar"><i></i></div><p class="eta"></p><p style="font-size:12.5px">${own ? L.owner : L.left(r.used, r.max)}</p><div class="hr"><button data-hq="close">${L.close}</button></div>`);
         ov.dataset.job = r.id; watch(job, true);
       } catch (e) { show(`<h3>${L.title}</h3><p>${L.err}</p><p style="font-size:12px;opacity:.7">${esc(e.message || e)}</p><div class="hr"><button data-hq="close">${L.close}</button></div>`); }
     };
