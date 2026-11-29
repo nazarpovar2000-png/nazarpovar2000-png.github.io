@@ -233,6 +233,9 @@ const O = {
   ],
 };
 O.ceil = O.wB = O.wF = O.wL = O.wR = O.wall; O.trim = O.base = O.dcol;
+try { const ac = new AbortController(); setTimeout(() => ac.abort(), 3500);
+  const xr = await fetch('https://lbamryztsbmmprhcfsdg.supabase.co/rest/v1/catalog_extra?select=list,item&page=eq.kitchen2-bath&order=id', { headers: { apikey: 'sb_publishable_BxrxaE95_p7IXEEfwZmYhA_G9mDDQ_H' }, signal: ac.signal }).then(r => r.ok ? r.json() : []);
+  for (const { list, item } of xr || []) { const L = list === 'KITS' ? (window.BATH_KITS = window.BATH_KITS || []) : (list === 'WALLPAPER' || list === 'PLASTER') ? (window.EXTRAS_DATA && window.EXTRAS_DATA[list]) : (window.BATH_DATA[list]); if (!L || !item || !item.id) continue; const i = L.findIndex(o => o.id === item.id); if (i >= 0) L[i] = { ...item, added: true }; else L.push({ ...item, added: true }); } } catch (e) {}
 const BD = window.BATH_DATA;
 const FLOOR_ORIG = { id: 'orig', src: 'orig', name: 'Current: warm gray porcelain 12×24', ru: 'Сейчас: тёплая серая плитка 12×24', look: 'plain', w: 12, l: 24, c: '#5a5249', gr: '#6e665b', pat: 'rect' };
 const TILE_ORIG = { id: 'orig', src: 'otile', name: 'Current: white 6×6', ru: 'Сейчас: белая 6×6', look: 'plain', w: 6, l: 6, c: '#f2f1ec', pat: 'rect' };
