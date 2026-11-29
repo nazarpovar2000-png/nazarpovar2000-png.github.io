@@ -68,21 +68,22 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <div class="body" id="body"></div>
 </aside>
 <div id="big" hidden><div class="bx"><canvas id="bigcv"></canvas><div class="bi" id="bigi"></div><button id="bigx" data-t="close">Close</button></div></div>
-<script src="rooms.js?v=17"></script>
-<script src="hq.js?v=17"></script>
-<script src="notes.js?v=17"></script>
-<script src="popular.js?v=17"></script>
-<script src="renders.js?v=17"></script>
-<script src="bath_data.js?v=17"></script>
+<script src="rooms.js?v=19"></script>
+<script src="hq.js?v=19"></script>
+<script src="notes.js?v=19"></script>
+<script src="popular.js?v=19"></script>
+<script src="renders.js?v=19"></script>
+<script src="bath_data.js?v=19"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /* ---------- text ---------- */
 const RU = {
   title: 'Конструктор ванной', sub: 'Выберите вариант, и он сразу появится на модели.', reset: 'Вернуть оригинал', load: 'Загружаю 3D…',
-  t_shower: 'Ванна / душ', t_fix: 'Смесители', t_ml: 'Зеркало и свет', t_van: 'Тумба', t_surf: 'Плитка и пол', t_paint: 'Покраска', t_sum: 'Итог', t_est: 'Смета', t_door: 'Дверь', h_drain: 'Трап (Home Depot)', h_dpos: 'Где трап', h_niche: 'Ниша в душе', k_niche: 'Ниша', h_nichew: 'Ниши в душе', k_nE: 'Ниша: дальняя стена', k_nR: 'Ниша: правая стена', k_nL: 'Ниша: левая стена', k_pE: 'Ниша на дальней: где', k_pR: 'Ниша на правой: где', k_pL: 'Ниша на левой: где', h_npos: 'Где ниша', k_npos: 'Место ниши', npos_note: 'Право и лево, если стоять лицом к душу. Если ниша не помещается на стене, она уменьшится сама.', k_drain: 'Трап', k_dpos: 'Место трапа', h_dtype: 'Тип двери', h_dstyle: 'Полотно', h_dcol: 'Цвет двери', h_trim: 'Наличники', h_base: 'Плинтус', k_dtype: 'Тип двери', k_dstyle: 'Полотно', k_dcol: 'Цвет двери', k_trim: 'Наличники', k_base: 'Плинтус', barn_note: 'Амбарная дверь вешается со стороны коридора: внутри мешают унитаз и тумба.', dlin_note: 'Линейный трап ставят у стены или у входа, точечный в любом месте.',
+  t_shower: 'Ванна / душ', t_fix: 'Смесители', t_ml: 'Зеркало и свет', t_van: 'Тумба', t_surf: 'Плитка и пол', t_paint: 'Покраска', t_sum: 'Итог', t_est: 'Смета', t_door: 'Дверь', h_drain: 'Трап (Home Depot)', h_dpos: 'Где трап', h_niche: 'Ниша в душе', k_niche: 'Ниша', h_nichew: 'Ниши в душе', k_nE: 'Ниша: дальняя стена', k_nR: 'Ниша: правая стена', k_nL: 'Ниша: левая стена', k_pE: 'Ниша на дальней: где', k_pR: 'Ниша на правой: где', k_pL: 'Ниша на левой: где', h_npos: 'Где ниша', k_npos: 'Место ниши', npos_note: 'Право и лево, если стоять лицом к душу. Если ниша не помещается на стене, она уменьшится сама.', k_drain: 'Трап', k_dpos: 'Место трапа', h_dtype: 'Тип двери', h_dstyle: 'Полотно', h_dcol: 'Цвет двери', h_trim: 'Наличники', h_base: 'Плинтус', k_dtype: 'Тип двери', k_dstyle: 'Полотно', k_dcol: 'Цвет двери', k_trim: 'Наличники', k_base: 'Плинтус', barn_note: 'Амбарная дверь вешается со стороны коридора: внутри мешают унитаз и тумба.', dlin_note: 'Лево и право, если стоять лицом к душу. Линейный трап идёт вдоль выбранной стены, по всей её ширине.',
   v_over: 'Общий вид', v_van: 'Тумба', v_tub: 'Ванна', v_top: 'Сверху',
   h_layout: 'Ванна или душ', h_glass: 'Шторка или стекло (Home Depot)', h_faucet: 'Смесители (Home Depot)', h_finish: 'Цвет металла', h_mirror: 'Зеркало (Amazon)', h_light: 'Светильник (Amazon)',
   h_paint: 'Покраска стен и потолка', h_ceil: 'Потолок', h_wL: 'Стена за ванной', h_wB: 'Стена с дверью', h_wF: 'Стена с полотенцем', h_wR: 'Стена с зеркалом', h_wall2: 'Стены', k_paint: 'Покраска', k_ceil: 'Потолок', k_wL: 'Стена за ванной', k_wB: 'Стена с дверью', k_wF: 'Стена с полотенцем', k_wR: 'Стена с зеркалом',
@@ -96,7 +97,7 @@ const RU = {
 };
 const EN = {
   title: 'Bathroom designer', sub: 'Pick an option and it appears on the model.', reset: 'Back to original', load: 'Loading 3D…',
-  t_shower: 'Tub / shower', t_fix: 'Faucets', t_ml: 'Mirror & light', t_van: 'Vanity', t_surf: 'Tile & floor', t_paint: 'Paint', t_sum: 'Summary', t_est: 'Estimate', t_door: 'Door', h_drain: 'Shower drain (Home Depot)', h_dpos: 'Drain position', h_niche: 'Shower niche', k_niche: 'Niche', h_nichew: 'Shower niches', k_nE: 'Niche: back wall', k_nR: 'Niche: right wall', k_nL: 'Niche: left wall', k_pE: 'Back niche: where', k_pR: 'Right niche: where', k_pL: 'Left niche: where', h_npos: 'Niche placement', k_npos: 'Niche placement', npos_note: 'Right and left as you face the shower. If a niche does not fit a wall, it shrinks to fit.', k_drain: 'Drain', k_dpos: 'Drain position', h_dtype: 'Door type', h_dstyle: 'Door style', h_dcol: 'Door color', h_trim: 'Door trim (casing)', h_base: 'Baseboards', k_dtype: 'Door type', k_dstyle: 'Door style', k_dcol: 'Door color', k_trim: 'Trim', k_base: 'Baseboards', barn_note: 'The barn door hangs on the hallway side: the toilet and vanity leave no room inside.', dlin_note: 'Linear drains go along a wall or at the entry; square and round drains fit anywhere.',
+  t_shower: 'Tub / shower', t_fix: 'Faucets', t_ml: 'Mirror & light', t_van: 'Vanity', t_surf: 'Tile & floor', t_paint: 'Paint', t_sum: 'Summary', t_est: 'Estimate', t_door: 'Door', h_drain: 'Shower drain (Home Depot)', h_dpos: 'Drain position', h_niche: 'Shower niche', k_niche: 'Niche', h_nichew: 'Shower niches', k_nE: 'Niche: back wall', k_nR: 'Niche: right wall', k_nL: 'Niche: left wall', k_pE: 'Back niche: where', k_pR: 'Right niche: where', k_pL: 'Left niche: where', h_npos: 'Niche placement', k_npos: 'Niche placement', npos_note: 'Right and left as you face the shower. If a niche does not fit a wall, it shrinks to fit.', k_drain: 'Drain', k_dpos: 'Drain position', h_dtype: 'Door type', h_dstyle: 'Door style', h_dcol: 'Door color', h_trim: 'Door trim (casing)', h_base: 'Baseboards', k_dtype: 'Door type', k_dstyle: 'Door style', k_dcol: 'Door color', k_trim: 'Trim', k_base: 'Baseboards', barn_note: 'The barn door hangs on the hallway side: the toilet and vanity leave no room inside.', dlin_note: 'Left and right as you face the shower. A linear drain runs along the chosen wall.',
   v_over: 'Overview', v_van: 'Vanity', v_tub: 'Tub', v_top: 'Top',
   h_layout: 'Tub or shower', h_glass: 'Curtain or glass (Home Depot)', h_faucet: 'Faucets (Home Depot)', h_finish: 'Metal finish', h_mirror: 'Mirror (Amazon)', h_light: 'Light fixture (Amazon)',
   h_paint: 'Wall and ceiling paint', h_ceil: 'Ceiling', h_wL: 'Wall behind the tub', h_wB: 'Door wall', h_wF: 'Towel bar wall', h_wR: 'Mirror wall', h_wall2: 'Walls', k_paint: 'Paint', k_ceil: 'Ceiling', k_wL: 'Wall behind the tub', k_wB: 'Door wall', k_wF: 'Towel bar wall', k_wR: 'Mirror wall',
@@ -193,8 +194,11 @@ const O = {
     { id: 'right', en: 'Right wall', ru: 'Правая стена' }, { id: 'left', en: 'Left wall', ru: 'Левая стена' }, { id: 'sides', en: 'Both side walls', ru: 'Обе боковые стены' },
   ],
   dpos: [
-    { id: 'center', en: 'Center', ru: 'По центру' }, { id: 'back', en: 'At the end wall', ru: 'У дальней стены' },
-    { id: 'entry', en: 'At the entry (curb)', ru: 'У входа (бортик)' }, { id: 'side', en: 'Along the long wall', ru: 'Вдоль длинной стены' }, { id: 'corner', en: 'In the corner', ru: 'В углу' },
+    { id: 'center', en: 'Center of the floor', ru: 'По центру пола' },
+    { id: 'back_c', en: 'Back wall, center', ru: 'У дальней стены, по центру' }, { id: 'back_l', en: 'Back wall, left', ru: 'У дальней стены, слева' }, { id: 'back_r', en: 'Back wall, right', ru: 'У дальней стены, справа' },
+    { id: 'entry_c', en: 'Entry (curb), center', ru: 'У входа, по центру' }, { id: 'entry_l', en: 'Entry, left', ru: 'У входа, слева' }, { id: 'entry_r', en: 'Entry, right', ru: 'У входа, справа' },
+    { id: 'left_c', en: 'Left wall, middle', ru: 'У левой стены, посередине' }, { id: 'right_c', en: 'Right wall, middle', ru: 'У правой стены, посередине' },
+    { id: 'c_bl', en: 'Back-left corner', ru: 'Дальний левый угол' }, { id: 'c_br', en: 'Back-right corner', ru: 'Дальний правый угол' }, { id: 'c_el', en: 'Front-left corner', ru: 'Ближний левый угол' }, { id: 'c_er', en: 'Front-right corner', ru: 'Ближний правый угол' },
   ],
   dtype: [
     { id: 'swing', en: 'Swing door (current)', ru: 'Распашная (сейчас)', d: { en: 'Single hinged door', ru: 'Обычная дверь на петлях' } },
@@ -235,10 +239,11 @@ O.pE = [{ id: 'c', en: 'Center', ru: 'По центру' }, { id: 'a', en: 'Left
 O.pR = O.pL = [{ id: 'c', en: 'Center', ru: 'По центру' }, { id: 'a', en: 'Toward the back', ru: 'Ближе к дальней стене' }, { id: 'b', en: 'Toward the entry', ru: 'Ближе ко входу' }];
 O.glass = BD.GLASS; O.shsys = BD.SHOWERS; O.svalve = BD.SVALVE; O.drain = BD.DRAINS;
 O.flay = O.tlay = ['auto', 'straight', 'half', 'third', 'random', 'herring'].map(id => ({ id })); O.fdir = ['along', 'across', 'diag'].map(id => ({ id })); O.tdir = ['horiz', 'vert', 'diag'].map(id => ({ id }));
-const DEF = { flay: 'auto', fdir: 'along', tlay: 'auto', tdir: 'horiz', layout: 'tub', glass: 'curtain', shsys: 'match', svalve: 'match', drain: 'orig', dpos: 'center', nE: 'auto', pE: 'c', nR: 'none', pR: 'c', nL: 'none', pL: 'c', dtype: 'swing', dstyle: 'panel2', dcol: 'orig', trim: 'orig', base: 'orig', sfloor: 'auto', faucet: 'orig', finish: 'chrome', mirror: 'orig', light: 'orig', vpaint: 'orig', top: 'orig', floor: 'orig', tile: 'orig', paint: 'all', wall: 'orig', ceil: '7007', wL: 'orig', wB: 'orig', wF: 'orig', wR: 'orig' };
+const DEF = { flay: 'auto', fdir: 'along', tlay: 'auto', tdir: 'horiz', layout: 'tub', glass: 'curtain', shsys: 'match', svalve: 'match', drain: 'orig', dpos: 'back_c', nE: 'auto', pE: 'c', nR: 'none', pR: 'c', nL: 'none', pL: 'c', dtype: 'swing', dstyle: 'panel2', dcol: 'orig', trim: 'orig', base: 'orig', sfloor: 'auto', faucet: 'orig', finish: 'chrome', mirror: 'orig', light: 'orig', vpaint: 'orig', top: 'orig', floor: 'orig', tile: 'orig', paint: 'all', wall: 'orig', ceil: '7007', wL: 'orig', wB: 'orig', wF: 'orig', wR: 'orig' };
 const PAINT_KEYS = () => st.paint === 'all' ? ['wall'] : st.paint === 'split' ? ['wall', 'ceil'] : ['wL', 'wB', 'wF', 'wR', 'ceil'];
 let st = { ...DEF }; try { Object.assign(st, JSON.parse(localStorage.getItem('bath2-cfg') || '{}')); } catch (e) {}
 // older saves had one niche + placement
+{ const od = { back: 'back_c', entry: 'entry_c', side: 'right_c', corner: 'c_br' }; if (od[st.dpos]) st.dpos = od[st.dpos]; }
 if (st.niche) { const n = st.niche, q = st.npos; if (q === 'right' || q === 'sides') st.nR = n === 'auto' ? 'std' : n; if (q === 'left' || q === 'sides') st.nL = n === 'auto' ? 'std' : n; if (q === 'right' || q === 'left' || q === 'sides') st.nE = 'none'; else { st.nE = n; if (q === 'endc') st.pE = 'b'; } delete st.niche; delete st.npos; }
 for (const k in DEF) if (!O[k].some(o => o.id === st[k])) st[k] = DEF[k];
 const opt = k => O[k].find(o => o.id === st[k]);
@@ -271,7 +276,7 @@ const cLight = new THREE.PointLight(0xfff5e8, 2.2, 5, 1.6); cLight.position.set(
 const M = (c, r = .6, m = 0, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...extra });
 const mat = {
   wall: M(0xd9d8d3, .92), ceil: M(0xf3f2ee, .95), base: M(0xf4f3ef, .5), trim: M(0xf4f3ef, .5), door: M(0xf2f1ec, .45), white: M(0xf7f7f4, .18),
-  porcelain: M(0xfbfbf9, .12), metal: M(0xd8dde2, .1, 1), vanity: M(0x2b1d17, .55), top: M(0xcdbfa8, .35), mirror: M(0xcfd8de, .03, 1),
+  porcelain: M(0xfbfbf9, .12), metal: M(0xd8dde2, .1, 1, { side: THREE.DoubleSide, envMapIntensity: 1.6 }), vanity: M(0x2b1d17, .55), top: M(0xcdbfa8, .35), mirror: M(0xcfd8de, .03, 1),
   glass: new THREE.MeshPhysicalMaterial({ color: 0xe8f2f2, roughness: .03, metalness: 0, transmission: .92, transparent: true, opacity: .28, thickness: .01 }),
   curtain: M(0xf3f1ea, .85, 0, { side: THREE.DoubleSide }), glow: new THREE.MeshBasicMaterial({ color: 0xfff6e6 }), shade: M(0xf6f3ec, .3, 0, { emissive: 0xfff2dc, emissiveIntensity: .8 }),
   dark: M(0x111111, .6), floor: M(0x7c7a76, .5), tile: M(0xf2f1ec, .25), sfloor: M(0xebe9e4, .4), carpet: M(0x40506a, 1),
@@ -429,13 +434,22 @@ function drainTex(cover, color, wm, hm, shape) { const k = 'dr' + cover + color 
   else if (cover === 'squares') { const s0 = mm * .22, st = mm * .42; for (let y = st * .6; y < Hh - st * .4; y += st) for (let x = st * .6; x < W - st * .4; x += st) g.fillRect(x, y, s0, s0); }
   else { const r = mm * .07, st = mm * .3; for (let y = st * .6; y < Hh - st * .4; y += st) for (let x = st * .6; x < W - st * .4; x += st) { if (shape === 'round' && Math.hypot(x - W / 2, y - Hh / 2) > W * .42) continue; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
   const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; return (texCache[k] = T); }
-function buildDrain() { drainG.clear(); const d = opt('drain'), D = TX - X0, cx = (X0 + TX) / 2; let pos = st.dpos;
+function buildDrain() { drainG.clear(); const d = opt('drain'), D = TX - X0, pos = st.dpos || 'center';
   const m = new THREE.MeshStandardMaterial({ map: null, metalness: .55, roughness: .35 });
-  if (d.shape === 'linear') { if (pos === 'corner') pos = 'back'; const wd = .07; let L = d.size * IN, x, z, along = 'z';
-    if (pos === 'side') { along = 'x'; L = Math.min(L, D - .06); x = cx; z = Z0 + .06; } else { L = Math.min(L, WID - .06); z = 0; x = pos === 'back' ? X0 + .06 : pos === 'entry' ? TX - .16 : cx; }
+  // facing the shower: back wall at X0, entry at TX, left = Z1, right = Z0
+  const [wall, side] = pos === 'center' ? ['center', 'c'] : pos.startsWith('c_') ? ['corner', pos.slice(2)] : pos.split('_');
+  if (d.shape === 'linear') { const wd = .07, inset = .06; let L, x, z, along;
+    const w2 = wall === 'corner' ? (side[0] === 'b' ? 'back' : 'entry') : wall;
+    if (w2 === 'left' || w2 === 'right') { along = 'x'; L = Math.min(d.size * IN, D - .08); x = (X0 + TX) / 2; z = w2 === 'left' ? Z1 - inset : Z0 + inset; }
+    else { along = 'z'; L = Math.min(d.size * IN, WID - .08); z = 0; x = w2 === 'entry' ? TX - .15 : w2 === 'center' ? (X0 + TX) / 2 : X0 + inset; }
     const w = along === 'x' ? L : wd, l = along === 'x' ? wd : L; m.map = drainTex(d.cover, d.color, w, l, 'sq');
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, l), m); p.rotation.x = -Math.PI / 2; p.position.set(x, .0065, z); drainG.add(p); return; }
-  const sz = d.size * IN; const x = pos === 'back' || pos === 'corner' ? X0 + .14 : pos === 'entry' ? TX - .2 : cx, z = pos === 'side' || pos === 'corner' ? Z0 + .14 : 0;
+  const sz = d.size * IN, e = Math.max(.12, sz / 2 + .07), xb = X0 + e, xe = TX - .1 - sz / 2 - .04, xc = (X0 + TX) / 2, zl = Z1 - e, zr = Z0 + e;
+  let x = xc, z = 0;
+  if (wall === 'back') { x = xb; z = side === 'l' ? zl : side === 'r' ? zr : 0; }
+  else if (wall === 'entry') { x = xe; z = side === 'l' ? zl : side === 'r' ? zr : 0; }
+  else if (wall === 'left') { z = zl; } else if (wall === 'right') { z = zr; }
+  else if (wall === 'corner') { x = side[0] === 'b' ? xb : xe; z = side[1] === 'l' ? zl : zr; }
   m.map = drainTex(d.cover, d.color, sz, sz, d.shape); const geo = d.shape === 'round' ? new THREE.CircleGeometry(sz / 2, 40) : new THREE.PlaneGeometry(sz, sz);
   const p = new THREE.Mesh(geo, m); p.rotation.x = -Math.PI / 2; p.position.set(x, .0065, z); drainG.add(p); }
 // shower wall tile on the three walls of the alcove (rebuilt when layout or tile changes)
@@ -487,7 +501,7 @@ function buildNiches(tmat, S, dirA) { nicheG.forEach(g => { g.children.slice().f
 const encG = new THREE.Group(); scene.add(encG);
 const glassMats = {};
 function glassMat(kind) { if (glassMats[kind]) return glassMats[kind];
-  const base = { color: 0xe8f2f2, roughness: .03, metalness: 0, transmission: .9, transparent: true, opacity: .28, thickness: .01 };
+  const base = { color: 0xdcecea, roughness: .03, metalness: 0, transmission: .85, transparent: true, opacity: .34, thickness: .01 };
   if (kind === 'rain') Object.assign(base, { roughness: .5, opacity: .6, transmission: .5, color: 0xeef3f3 });
   if (kind === 'tint') Object.assign(base, { color: 0x2c3036, opacity: .62, transmission: .3 });
   if (kind === 'fluted') { const c = document.createElement('canvas'); c.width = 64; c.height = 4; const g = c.getContext('2d'); for (let x = 0; x < 64; x++) { const v = 200 + 55 * Math.sin(x / 64 * Math.PI * 2); g.fillStyle = `rgb(${v},${v + 4},${v + 4})`; g.fillRect(x, 0, 1, 4); }
@@ -506,7 +520,9 @@ function buildEnclosure() {
   const base = shower ? .06 : .5, tall = G.h ? Math.min(G.h * .0254, shower ? 2 : 1.6) : G.type === 'panel' ? 1.88 : shower ? 1.98 : G.id === 'sterling' ? 1.42 : G.id === 'crestfield' ? 1.48 : 1.52;
   const top = Math.min(base + tall, H - .04), gm = glassMat(G.glass || 'clear');
   const frameRect = (px, z0, z1, y0, y1, t = .022) => { box(.026, t, z1 - z0, fin, px, y1 - t / 2, (z0 + z1) / 2, encG); box(.026, t, z1 - z0, fin, px, y0 + t / 2, (z0 + z1) / 2, encG); box(.026, y1 - y0, t, fin, px, (y0 + y1) / 2, z0 + t / 2, encG); box(.026, y1 - y0, t, fin, px, (y0 + y1) / 2, z1 - t / 2, encG); };
-  const pane = (px, z0, z1, y0 = base, y1 = top) => { const p = box(.01, y1 - y0, z1 - z0, gm, px, (y0 + y1) / 2, (z0 + z1) / 2, encG); p.castShadow = false; if (G.frame === 'full') frameRect(px, z0, z1, y0, y1); return p; };
+  const edgeM = M(0xb9d8d2, .08, 0, { transparent: true, opacity: .85 });
+  const pane = (px, z0, z1, y0 = base, y1 = top) => { const p = box(.01, y1 - y0, z1 - z0, gm, px, (y0 + y1) / 2, (z0 + z1) / 2, encG); p.castShadow = false; if (G.frame === 'full') frameRect(px, z0, z1, y0, y1);
+    else { [[y0 + .002], [y1 - .002]].forEach(([y]) => box(.0102, .004, z1 - z0, edgeM, px, y, (z0 + z1) / 2, encG)); [z0 + .002, z1 - .002].forEach(z => box(.0102, y1 - y0, .004, edgeM, px, (y0 + y1) / 2, z, encG)); } return p; };
   const handle = (px, z, len = .3, y = 1.15) => { cyl(.011, .011, len, fin, px - .05, y, z, encG); [-1, 1].forEach(sg => { const l = cyl(.006, .006, .05, fin, px - .025, y + sg * (len / 2 - .03), z, encG, 8); l.rotation.z = Math.PI / 2; }); };
   const hinge = (px, z, y) => box(.03, .07, .05, fin, px, y, z, encG);
   if (G.type === 'slide') { const w = WID / 2 + .06; pane(x, Z0, Z0 + w); pane(x - .035, Z1 - w, Z1);
@@ -565,31 +581,90 @@ const pulls = [];
 
 /* ---------- fixtures: faucets, shower set ---------- */
 const fixG = new THREE.Group(); scene.add(fixG);
+/* ---------- fixture geometry helpers (v18: real profiles instead of flat discs) ---------- */
+const V2 = (r, h) => new THREE.Vector2(r, h);
+function lathe(pts, m, x, y, z, dir = 'z', par = fixG, seg = 48) { const o = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => V2(Math.max(0, p[0]), p[1])), seg), m); o.position.set(x, y, z);
+  if (dir === 'z') o.rotation.x = Math.PI / 2; else if (dir === '-y') o.rotation.x = Math.PI; else if (dir === '-x') o.rotation.z = Math.PI / 2; else if (dir === 'x') o.rotation.z = -Math.PI / 2; o.castShadow = true; par.add(o); return o; }
+function tube(pts, r, m, par = fixG, seg = 48, rs = 14) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); const o = new THREE.Mesh(new THREE.TubeGeometry(c, seg, r, rs, false), m); o.castShadow = true; par.add(o); return o; }
+function rbox(w, h, d, rad, m, x, y, z, par = fixG) { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.max(.0004, Math.min(rad, w / 2 - .0005, h / 2 - .0005, d / 2 - .0005))), m); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; }
+function ball(r, m, x, y, z, par = fixG) { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); s.position.set(x, y, z); s.castShadow = true; par.add(s); return s; }
+// round escutcheon: dome of radius R and height t, out of the wall (+z)
+const escu = (R, t, m, x, y, z, par) => lathe([[0, t], [R * .4, t * .97], [R * .78, t * .78], [R * .96, t * .35], [R, .002], [R, 0], [0, 0]], m, x, y, z, 'z', par);
+function nozzleTex(sq) { const k = 'noz' + sq; if (texCache[k]) return texCache[k]; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#b9bcc0'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#3a3d42';
+  if (sq) { for (let y = 28; y < 240; y += 20) for (let x = 28; x < 240; x += 20) { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); } }
+  else for (let r = 18; r < 118; r += 17) { const n = Math.round(r * .42); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 3.2, 0, 7); g.fill(); } }
+  const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; return (texCache[k] = T); }
+// shower head facing down, centered at x,y,z (y = face height)
+function headRound(R, m, x, y, z, slim = true) { lathe(slim ? [[0, .016], [R * .9, .014], [R, .009], [R * .99, .002], [R * .9, 0], [0, 0]] : [[0, .05], [.02, .05], [R * .5, .03], [R * .9, .012], [R, .006], [R, 0], [0, 0]], m, x, y, z, 'y');
+  const f = new THREE.Mesh(new THREE.CircleGeometry(R * .88, 48), M(0xffffff, .4, .2, { map: nozzleTex(false) })); f.rotation.x = Math.PI / 2; f.position.set(x, y - .0008, z); fixG.add(f); ball(.015, m, x, y + (slim ? .02 : .055), z); }
+function headSq(W, m, x, y, z) { rbox(W, .012, W, .005, m, x, y + .006, z); const f = new THREE.Mesh(new THREE.PlaneGeometry(W * .9, W * .9), M(0xffffff, .4, .2, { map: nozzleTex(true) })); f.rotation.x = Math.PI / 2; f.position.set(x, y - .0008, z); fixG.add(f); rbox(.03, .02, .03, .006, m, x, y + .02, z); }
+// wall arm: flange at the wall, tube out with a gentle drop; returns the tip
+function wallArm(x, y, z, len, drop, m, sq) { if (sq) { rbox(.06, .06, .012, .004, m, x, y, z + .006); rbox(.022, .022, len, .004, m, x, y, z + len / 2); return [x, y, z + len]; }
+  escu(.03, .014, m, x, y, z); tube([[x, y, z + .005], [x, y, z + len * .55], [x, y - drop * .4, z + len * .85], [x, y - drop, z + len]], .0105, m); return [x, y - drop, z + len]; }
+// hand shower on a wall holder with a hose to an outlet elbow below
+function handheld(x, y, z, m, outY, sq) { rbox(.03, .05, .036, .008, m, x, y, z + .018);
+  const g = new THREE.Group(); g.position.set(x, y - .02, z + .05); g.rotation.x = -.28; fixG.add(g);
+  if (sq) { rbox(.026, .17, .022, .008, m, 0, .085, 0, g); rbox(.07, .02, .1, .008, m, 0, .19, .035, g); }
+  else { lathe([[.012, 0], [.013, .1], [.015, .15], [.02, .175], [.036, .2], [.04, .212], [.04, .222], [0, .224], [0, 0]], m, 0, 0, 0, 'y', g);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(.034, 32), M(0xffffff, .4, .2, { map: nozzleTex(false) })); f.position.set(0, .2235, 0); f.rotation.x = -Math.PI / 2; f.rotation.y = 0; g.add(f); f.rotation.set(-Math.PI / 2 + Math.PI, 0, 0); f.position.y = .2245; }
+  const oy = outY ?? y - .45; escu(.025, .014, m, x - .07, oy, z); lathe([[.012, 0], [.012, .03], [0, .032]], m, x - .07, oy, z + .01, 'z');
+  tube([[x, y - .03, z + .07], [x + .03, y - .2, z + .13], [x - .01, oy - .12, z + .12], [x - .06, oy - .06, z + .07], [x - .07, oy, z + .04]], .0065, m, fixG, 64, 10); }
+function slideBar(x, y0, y1, z, m) { [y0, y1].forEach(y => { escu(.022, .012, m, x, y, z); tube([[x, y, z + .01], [x, y, z + .045]], .007, m); });
+  tube([[x, y0, z + .045], [x, y1, z + .045]], .0115, m); }
+function sinkFaucet(f, sx, y, m) {
+  if (f === 'sq') { rbox(.05, .012, .05, .004, m, sx, y + .006, 0); rbox(.042, .2, .042, .008, m, sx, y + .11, 0); rbox(.15, .022, .042, .006, m, sx - .07, y + .2, 0); rbox(.02, .006, .032, .002, M(0x222222, .5), sx - .135, y + .188, 0);
+    rbox(.016, .06, .014, .004, m, sx + .02, y + .225, 0).rotation.z = -.35; return; }
+  if (f === 'trad') { lathe([[.032, 0], [.032, .01], [.02, .02], [.018, .09], [0, .092]], m, sx, y, 0, 'y');
+    tube([[sx, y + .09, 0], [sx, y + .2, 0], [sx - .03, y + .26, 0], [sx - .09, y + .25, 0], [sx - .12, y + .2, 0], [sx - .125, y + .16, 0]], .011, m); lathe([[.014, 0], [.014, .02], [0, .02]], m, sx - .125, y + .16, 0, '-y');
+    [-.1, .1].forEach(dz => { lathe([[.03, 0], [.03, .01], [.02, .02], [.015, .06], [0, .061]], m, sx, y, dz, 'y'); ball(.012, m, sx, y + .075, dz);
+      [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2 + Math.PI / 4, ex = Math.cos(a) * .04, ez = Math.sin(a) * .04; tube([[sx, y + .075, dz], [sx + ex, y + .078, dz + ez]], .0055, m, fixG, 4, 8); ball(.009, m, sx + ex, y + .078, dz + ez); }); });
+    return; }
+  const tall = f !== 'orig', H = tall ? .19 : .1;
+  lathe([[.03, 0], [.03, .006], [.022, .014], [.02, H - .02], [.022, H - .006], [.016, H], [0, H]], m, sx, y, 0, 'y');
+  if (tall) { tube([[sx, y + H - .01, 0], [sx - .05, y + H + .02, 0], [sx - .11, y + H, 0], [sx - .14, y + H - .05, 0]], .0105, m); lathe([[.013, 0], [.013, .018], [0, .018]], m, sx - .142, y + H - .05, 0, '-y'); }
+  else { tube([[sx - .012, y + .075, 0], [sx - .07, y + .074, 0], [sx - .12, y + .065, 0]], .011, m); lathe([[.013, 0], [.013, .015], [0, .015]], m, sx - .122, y + .066, 0, '-y'); }
+  const lv = rbox(.075, .012, .02, .005, m, sx + .03, y + H + .012, 0); lv.rotation.z = .35; }
+function valveTrim(sv, wx, z, vy, m, shower) {
+  if (sv === 'sq') { rbox(.16, .16, .014, .006, m, wx, vy, z + .007); rbox(.036, .036, .03, .006, m, wx, vy, z + .028); rbox(.13, .014, .02, .004, m, wx + .055, vy, z + .045); }
+  else if (sv === 'round') { escu(.087, .014, m, wx, vy, z); lathe([[.032, 0], [.03, .012], [.026, .035], [.024, .045], [0, .047]], m, wx, vy, z + .012, 'z');
+    const lv = rbox(.115, .016, .016, .007, m, wx + .06, vy - .006, z + .05); lv.rotation.z = -.12; }
+  else if (sv === 'trad') { lathe([[.095, 0], [.095, .004], [.085, .008], [.062, .013], [.05, .017], [0, .018]], m, wx, vy, z, 'z');
+    lathe([[.036, 0], [.033, .01], [.022, .025], [.016, .045], [.02, .055], [0, .057]], m, wx, vy, z + .016, 'z');
+    tube([[wx, vy, z + .065], [wx + .05, vy - .004, z + .07], [wx + .1, vy - .03, z + .066]], .0075, m); ball(.012, m, wx + .1, vy - .03, z + .066); }
+  else if (sv === 'cross') { [-.1, .1].forEach(dx => { escu(.045, .012, m, wx + dx, vy, z); lathe([[.018, 0], [.014, .02], [.012, .04], [0, .041]], m, wx + dx, vy, z + .01, 'z');
+      [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2 + Math.PI / 4, ex = Math.cos(a) * .045, ey = Math.sin(a) * .045; tube([[wx + dx, vy, z + .05], [wx + dx + ex, vy + ey, z + .054]], .006, m, fixG, 4, 8); ball(.01, m, wx + dx + ex, vy + ey, z + .054); });
+      ball(.014, m, wx + dx, vy, z + .052); });
+    escu(.03, .01, m, wx, vy + .11, z); lathe([[.014, 0], [.012, .03], [0, .031]], m, wx, vy + .11, z + .008, 'z'); }
+  else if (sv === 'thermo') { rbox(.13, .32, .014, .012, m, wx, vy, z + .007);
+    [vy + .085, vy - .085].forEach((y, i) => { lathe([[.036, 0], [.036, .006], [.031, .01], [.031, .04], [.026, .046], [0, .047]], m, wx, y, z + .012, 'z'); rbox(.008, .028, .006, .002, i ? m : M(0xc0392b, .4), wx, y + .014, z + .06); }); }
+  if (!shower) { if (sv === 'sq') rbox(.05, .035, .16, .006, m, wx, .62, z + .08); else { escu(.03, .012, m, wx, .62, z); tube([[wx, .62, z + .005], [wx, .62, z + .1], [wx, .605, z + .15]], .017, m); } }
+}
+function showerSystem(k, wx, z, vy, m) {
+  const sq = k === 'rainSq' || k === 'dualSq';
+  if (k === 'rain' || k === 'rainSq') { const top = 1.97, rx = wx, outY = vy + .14;
+    escu(.028, .014, m, rx, outY, z); lathe([[.016, 0], [.016, .04], [0, .041]], m, rx, outY, z + .01, 'z');
+    if (sq) { rbox(.024, top - outY, .024, .005, m, rx, (outY + top) / 2, z + .045); rbox(.024, .024, .36, .005, m, rx, top, z + .045 + .17); headSq(.254, m, rx, top - .03, z + .34); }
+    else { tube([[rx, outY, z + .045], [rx, top - .06, z + .045], [rx, top, z + .07], [rx, top, z + .12], [rx, top, z + .3]], .0115, m, fixG, 80); headRound(.127, m, rx, top - .035, z + .33); }
+    escu(.02, .01, m, rx, 1.55, z); tube([[rx, 1.55, z + .008], [rx, 1.55, z + .045]], .006, m);
+    rbox(.034, .05, .04, .008, m, rx, 1.28, z + .07); handheld(rx + .001, 1.27, z + .04, m, outY - .02, sq); }
+  else if (k === 'dual' || k === 'dualSq') { const tip = wallArm(wx, 1.97, z, .3, .05, m, sq); if (sq) headSq(.3, m, tip[0], tip[1] - .03, tip[2]); else headRound(.1, m, tip[0], tip[1] - .03, tip[2]);
+    handheld(wx + .2, 1.32, z, m, 1.0, sq); escu(.03, .012, m, wx + .2, 1.62, z); lathe([[.014, 0], [.012, .03], [0, .032]], m, wx + .2, 1.62, z + .01, 'z'); }
+  else if (k === 'bar') { const bx = wx + .18; slideBar(bx, 1.0, 1.68, z, m); rbox(.034, .05, .04, .008, m, bx, 1.45, z + .06); handheld(bx, 1.44, z + .03, m, .95);
+    const tip = wallArm(wx, 1.97, z, .28, .04, m); headRound(.1, m, tip[0], tip[1] - .03, tip[2]); }
+}
+
 function buildFixtures() {
   fixG.clear(); const f = opt('faucet').shape, m = mat.metal, shower = st.layout === 'shower';
   // sink faucet, on the counter behind the sink
   const sx = X1 - .1, y = VH;
-  if (f === 'sq') { box(.05, .22, .05, m, sx, y + .11, 0, fixG); box(.16, .025, .05, m, sx - .08, y + .21, 0, fixG); box(.012, .09, .025, m, sx + .01, y + .19, .045, fixG); }
-  else if (f === 'trad') { const n = cyl(.017, .02, .2, m, sx, y + .1, 0, fixG); const arc = new THREE.Mesh(new THREE.TorusGeometry(.08, .015, 10, 24, Math.PI), m); arc.position.set(sx - .08, y + .2, 0); fixG.add(arc);
-    [-.1, .1].forEach(z => { cyl(.022, .025, .06, m, sx, y + .03, z, fixG); const a = box(.09, .012, .012, m, sx, y + .07, z, fixG); const b = box(.012, .012, .09, m, sx, y + .07, z, fixG); }); }
-  else { cyl(.02, .024, f === 'orig' ? .1 : .2, m, sx, y + (f === 'orig' ? .05 : .1), 0, fixG); const sp = cyl(.014, .014, .15, m, sx - .07, y + (f === 'orig' ? .085 : .19), 0, fixG); sp.rotation.z = Math.PI / 2 - (f === 'orig' ? .15 : 0);
-    const h = cyl(.008, .008, .09, m, sx + .005, y + (f === 'orig' ? .13 : .22), 0, fixG); h.rotation.z = -.9; }
+  sinkFaucet(f, sx, y, m);
   // shower: on the back (Z0) wall of the alcove
   const wx = X0 + .38, z = Z0 + .005, vy = shower ? 1.1 : .85, sv = opt('svalve').style;
-  if (sv !== 'match') { valveTrim(sv, wx, z, vy, m, shower); }
-  else {
-  const trim = f === 'sq' ? box(.17, .17, .012, m, wx, vy, z, fixG) : cyl(.09, .09, .012, m, wx, vy, z, fixG, 32); if (f !== 'sq') trim.rotation.x = Math.PI / 2;
-  if (f === 'trad') { [-1, 1].forEach(s => box(.1, .012, .012, m, wx, vy, z + .03, fixG).rotation.z = s * Math.PI / 4); cyl(.02, .02, .03, m, wx, vy, z + .02, fixG).rotation.x = Math.PI / 2; }
-  else { const lv = box(f === 'sq' ? .1 : .11, .014, .014, m, wx + .03, vy, z + .04, fixG); lv.rotation.z = f === 'sq' ? 0 : -.3; }
-  }
-  if (!shower && sv === 'match') { const sp = f === 'sq' ? box(.05, .04, .16, m, wx, .62, z + .08, fixG) : cyl(.022, .022, .16, m, wx, .62, z + .08, fixG); if (f !== 'sq') sp.rotation.x = Math.PI / 2; }
+  valveTrim(sv !== 'match' ? sv : f === 'sq' ? 'sq' : f === 'trad' ? 'cross' : 'round', wx, z, vy, m, shower);
   const sk = opt('shsys').kind;
   if (sk !== 'match') { showerSystem(sk, wx, z, vy, m); }
-  else {
-  const arm = cyl(.011, .011, .22, m, wx, 1.95, z + .11, fixG); arm.rotation.x = Math.PI / 2 - .25;
-  const head = f === 'sq' ? box(.2, .015, .2, m, wx, 1.91, z + .25, fixG) : cyl(f === 'orig' ? .06 : .11, f === 'orig' ? .04 : .11, .02, m, wx, 1.91, z + .25, fixG, 32);
-  if (f === 'orig') head.rotation.x = .5;
-  }
+  else { const tip = wallArm(wx, 1.97, z, .24, .06, m, f === 'sq'); if (f === 'sq') headSq(.2, m, tip[0], tip[1] - .03, tip[2]); else headRound(f === 'orig' ? .05 : f === 'trad' ? .075 : .1, m, tip[0], tip[1] - .03, tip[2], f === 'mod'); }
   // towel bar (front wall) and paper holder (front wall near the toilet)
   const fG = new THREE.Group(); fixG.add(fG); fixG.userData.front = fG;
   const tb = cyl(.01, .01, .62, m, -.05, 1.22, Z1 - .06, fG); tb.rotation.z = Math.PI / 2; [-.31, .31].forEach(d => box(.03, .03, .06, m, -.05 + d, 1.22, Z1 - .03, fG));
@@ -597,31 +672,6 @@ function buildFixtures() {
   cyl(.055, .055, .1, M(0xffffff, .9), -.75, .68, Z1 - .07, fG, 20).rotation.z = Math.PI / 2;
 }
 
-function valveTrim(sv, wx, z, vy, m, shower) {
-  const plate = (w, h, y, sq) => { const p = sq ? box(w, h, .012, m, wx, y, z, fixG) : cyl(w / 2, w / 2, .012, m, wx, y, z, fixG, 32); if (!sq) p.rotation.x = Math.PI / 2; return p; };
-  if (sv === 'sq') { plate(.165, .165, vy, true); box(.1, .016, .016, m, wx + .03, vy, z + .04, fixG); box(.03, .03, .03, m, wx, vy, z + .02, fixG); }
-  else if (sv === 'round') { plate(.175, 0, vy); const c = cyl(.028, .028, .035, m, wx, vy, z + .02, fixG, 20); c.rotation.x = Math.PI / 2; box(.1, .014, .014, m, wx + .045, vy, z + .04, fixG); }
-  else if (sv === 'trad') { plate(.19, 0, vy); const c = cyl(.035, .025, .04, m, wx, vy, z + .02, fixG, 20); c.rotation.x = Math.PI / 2; const lv = box(.12, .016, .012, m, wx + .05, vy - .02, z + .045, fixG); lv.rotation.z = -.35; const b = cyl(.012, .012, .02, m, wx + .1, vy - .04, z + .045, fixG, 12); b.rotation.x = Math.PI / 2; }
-  else if (sv === 'cross') { [-.11, .11].forEach(dx => { const e = cyl(.04, .04, .012, m, wx + dx, vy, z, fixG, 24); e.rotation.x = Math.PI / 2; const c = cyl(.016, .016, .04, m, wx + dx, vy, z + .02, fixG, 12); c.rotation.x = Math.PI / 2;
-      [0, Math.PI / 2].forEach(a => { const arm = box(.09, .012, .012, m, wx + dx, vy, z + .045, fixG); arm.rotation.z = a + Math.PI / 4; }); });
-    const d = cyl(.02, .02, .03, m, wx, vy + .09, z + .015, fixG, 12); d.rotation.x = Math.PI / 2; }
-  else if (sv === 'thermo') { box(.13, .3, .012, m, wx, vy, z, fixG); [vy + .08, vy - .08].forEach(y => { const k = cyl(.032, .032, .045, m, wx, y, z + .025, fixG, 24); k.rotation.x = Math.PI / 2; box(.008, .03, .008, m, wx, y + .012, z + .05, fixG); }); }
-  if (!shower) { const sp = sv === 'sq' ? box(.05, .04, .16, m, wx, .62, z + .08, fixG) : cyl(.022, .022, .16, m, wx, .62, z + .08, fixG); if (sv !== 'sq') sp.rotation.x = Math.PI / 2; }
-}
-function showerSystem(k, wx, z, vy, m) {
-  const sq = k === 'rainSq' || k === 'dualSq';
-  const handheld = (x, y, ang = .35) => { box(.04, .05, .04, m, x, y, z + .02, fixG); const h = cyl(.02, .016, .24, m, x, y + .05, z + .06, fixG); h.rotation.x = -ang; const hd = cyl(.035, .03, .03, m, x, y + .17, z + .1, fixG); hd.rotation.x = Math.PI / 2 - ang;
-    const hose = new THREE.Mesh(new THREE.TorusGeometry(.12, .006, 6, 24, Math.PI), m); hose.position.set(x, y - .1, z + .05); hose.rotation.y = Math.PI / 2; fixG.add(hose); };
-  if (k === 'rain' || k === 'rainSq') { const rx = wx; const riser = sq ? box(.025, 1.95 - vy, .025, m, rx, (vy + 1.95) / 2, z + .04, fixG) : cyl(.012, .012, 1.95 - vy, m, rx, (vy + 1.95) / 2, z + .04, fixG);
-    const arm = sq ? box(.025, .025, .34, m, rx, 1.95, z + .2, fixG) : cyl(.011, .011, .34, m, rx, 1.95, z + .2, fixG); if (!sq) arm.rotation.x = Math.PI / 2;
-    if (sq) box(.254, .012, .254, m, rx, 1.93, z + .34, fixG); else cyl(.127, .127, .012, m, rx, 1.93, z + .34, fixG, 40);
-    handheld(rx + .16, 1.2); }
-  else if (k === 'dual' || k === 'dualSq') { const arm = cyl(.011, .011, .3, m, wx, 1.97, z + .14, fixG); arm.rotation.x = Math.PI / 2 - .15;
-    if (sq) box(.3, .012, .3, m, wx, 1.93, z + .3, fixG); else { const h = cyl(.1, .1, .02, m, wx, 1.93, z + .28, fixG, 32); }
-    handheld(wx + .2, 1.3); const dv = cyl(.025, .025, .05, m, wx + .2, 1.6, z + .02, fixG); dv.rotation.x = Math.PI / 2; }
-  else if (k === 'bar') { const bx = wx + .18; cyl(.012, .012, .66, m, bx, 1.33, z + .04, fixG); [1.0, 1.66].forEach(y => box(.03, .03, .05, m, bx, y, z + .02, fixG)); handheld(bx, 1.48, .25);
-    const arm = cyl(.011, .011, .28, m, wx, 1.97, z + .13, fixG); arm.rotation.x = Math.PI / 2 - .2; cyl(.1, .1, .015, m, wx, 1.93, z + .27, fixG, 32); }
-}
 /* ---------- mirror + light ---------- */
 const mlG = new THREE.Group(); wRight.add(mlG); // local x = worldZ - Z0, local z out from the end wall
 function buildMirrorLight() {
@@ -710,7 +760,7 @@ function loop() { requestAnimationFrame(loop);
 const TABS = [['shower', ['layout', 'glass', 'svalve', 'shsys', 'niche', 'npos', 'drain', 'dpos']], ['fix', ['faucet', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['floor', ['floor']], ['tile', ['tile', 'sfloor']], ['door', ['dtype', 'dstyle', 'dcol', 'trim', 'base']], ['paint', ['paint']], ['est', []], ['sum', []]];
 let tab = 'shower';
 // sub-buttons: [id, keys]; label = t('k_' + id)
-const SUBS = { shower: [['layout', ['layout']], ['glass', ['glass']], ['svalve', ['svalve', 'shsys']], ['niche', ['nichew']], ['drain', ['drain', 'dpos']]],
+const SUBS = { shower: [['layout', ['layout']], ['glass', ['glass']], ['svalve', ['svalve', 'shsys']], ['niche', ['nichew']], ['drain', ['dpos', 'drain']]],
   fix: [['faucet', ['faucet']], ['finish', ['finish']]], ml: [['mirror', ['mirror']], ['light', ['light']]], van: [['vpaint', ['vpaint']], ['top', ['top']]],
   tile: [['tile', ['tile']], ['sfloor', ['sfloor']]], door: [['dtype', ['dtype', 'dstyle']], ['dcol', ['dcol']], ['trim', ['trim']], ['base', ['base']]] };
 const sub = {}; const SUBV = { svalve: 'tub', niche: 'tub', drain: 'tub', glass: 'tub', layout: 'tub', mirror: 'van', light: 'van', faucet: 'van', vpaint: 'van', top: 'van' };
@@ -749,8 +799,8 @@ function glassHTML() { const shower = st.layout === 'shower', vis = O.glass.filt
   return `<div class="list">${btn(O.glass[0])}</div>` + grp('g_single', o => o.type === 'slide1') + grp('g_double', o => o.type === 'slide') + grp('g_other', o => o.type !== 'slide1' && o.type !== 'slide' && o.type !== 'curtain') + (shower ? '' : `<p class="note">${t('glass_tub')}</p>`); }
 function shsysHTML() { return `<div class="list">` + O.shsys.map(o => { const d = o.d ? (LANG === 'ru' ? o.d.ru : o.d.en) : ''; return `<button data-k="shsys" data-id="${o.id}" aria-pressed="${st.shsys === o.id}"><b>${esc(nm(o))}</b>${d ? `<span>${esc(d)}</span>` : ''}${o.url ? `<span>${storeLink(o)}</span>` : ''}</button>`; }).join('') + `</div>`; }
 function prodHTML(k) { return `<div class="list">` + O[k].map(o => { const d = o.d ? (LANG === 'ru' ? o.d.ru : o.d.en) : ''; return `<button data-k="${k}" data-id="${o.id}" aria-pressed="${st[k] === o.id}"><b>${esc(nm(o))}</b>${d ? `<span>${esc(d)}</span>` : ''}${o.url ? `<span>${storeLink(o)}</span>` : ''}</button>`; }).join('') + `</div>`; }
-function chipsHTML0(k) { const v = k === 'dpos' && opt('drain').shape === 'linear' ? O[k].filter(o => o.id !== 'corner') : O[k];
-  return `<div class="chips">` + v.map(o => `<button data-k="${k}" data-id="${o.id}" aria-pressed="${st[k] === o.id || (k === 'dpos' && st[k] === 'corner' && o.id === 'back' && opt('drain').shape === 'linear')}">${esc(nm(o))}</button>`).join('') + `</div>` + (k === 'dpos' ? `<p class="note">${t('dlin_note')}</p>` : k === 'dstyle' && st.dtype === 'barn' ? `<p class="note">${t('barn_note')}</p>` : ''); }
+function chipsHTML0(k) { const v = O[k];
+  return `<div class="chips">` + v.map(o => `<button data-k="${k}" data-id="${o.id}" aria-pressed="${st[k] === o.id || false}">${esc(nm(o))}</button>`).join('') + `</div>` + (k === 'dpos' ? `<p class="note">${t('dlin_note')}</p>` : k === 'dstyle' && st.dtype === 'barn' ? `<p class="note">${t('barn_note')}</p>` : ''); }
 function svalveHTML() { return `<div class="list">` + O.svalve.map(o => { const d = o.d ? (LANG === 'ru' ? o.d.ru : o.d.en) : ''; return `<button data-k="svalve" data-id="${o.id}" aria-pressed="${st.svalve === o.id}"><b>${esc(nm(o))}</b>${d ? `<span>${esc(d)}</span>` : ''}${o.url ? `<span>${storeLink(o)}</span>` : ''}</button>`; }).join('') + `</div>`; }
 function showBig(k, id) {
   const o = (O[k] || []).find(x => x.id === id); if (!o) return; const cv = document.getElementById('bigcv'), g = cv.getContext('2d');
@@ -882,7 +932,7 @@ window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom
 window.__rend = window.nezerRenders ? nezerRenders.init({ page: 'kitchen2-bath', lang: LANG, mount: document.getElementById('views'), snap: async () => snapNow(), getCode: code, getMaterials: matText, hq: () => hqStart() }) : null;
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG, onDone: hqDone });
 if (window.nezerPop) nezerPop.load('kitchen2-bath', LANG).then(() => { const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; });
-window.__bath = { st, goView, apply, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
+window.__bath = { camera, controls, st, goView, apply, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
 </script>
 <script>
 // Visit log -> Supabase (same table and phone notification as the closet page). Owner devices are skipped: open once with ?owner=1.
