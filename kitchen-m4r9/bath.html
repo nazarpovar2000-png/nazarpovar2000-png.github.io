@@ -68,12 +68,14 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <div class="body" id="body"></div>
 </aside>
 <div id="big" hidden><div class="bx"><canvas id="bigcv"></canvas><div class="bi" id="bigi"></div><button id="bigx" data-t="close">Close</button></div></div>
-<script src="rooms.js?v=19"></script>
-<script src="hq.js?v=19"></script>
-<script src="notes.js?v=19"></script>
-<script src="popular.js?v=19"></script>
-<script src="renders.js?v=19"></script>
-<script src="bath_data.js?v=19"></script>
+<script src="rooms.js?v=20"></script>
+<script src="hq.js?v=20"></script>
+<script src="notes.js?v=20"></script>
+<script src="popular.js?v=20"></script>
+<script src="extras_data.js?v=20"></script>
+<script src="extras.js?v=20"></script>
+<script src="renders.js?v=20"></script>
+<script src="bath_data.js?v=20"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -83,10 +85,10 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 /* ---------- text ---------- */
 const RU = {
   title: 'Конструктор ванной', sub: 'Выберите вариант, и он сразу появится на модели.', reset: 'Вернуть оригинал', load: 'Загружаю 3D…',
-  t_shower: 'Ванна / душ', t_fix: 'Смесители', t_ml: 'Зеркало и свет', t_van: 'Тумба', t_surf: 'Плитка и пол', t_paint: 'Покраска', t_sum: 'Итог', t_est: 'Смета', t_door: 'Дверь', h_drain: 'Трап (Home Depot)', h_dpos: 'Где трап', h_niche: 'Ниша в душе', k_niche: 'Ниша', h_nichew: 'Ниши в душе', k_nE: 'Ниша: дальняя стена', k_nR: 'Ниша: правая стена', k_nL: 'Ниша: левая стена', k_pE: 'Ниша на дальней: где', k_pR: 'Ниша на правой: где', k_pL: 'Ниша на левой: где', h_npos: 'Где ниша', k_npos: 'Место ниши', npos_note: 'Право и лево, если стоять лицом к душу. Если ниша не помещается на стене, она уменьшится сама.', k_drain: 'Трап', k_dpos: 'Место трапа', h_dtype: 'Тип двери', h_dstyle: 'Полотно', h_dcol: 'Цвет двери', h_trim: 'Наличники', h_base: 'Плинтус', k_dtype: 'Тип двери', k_dstyle: 'Полотно', k_dcol: 'Цвет двери', k_trim: 'Наличники', k_base: 'Плинтус', barn_note: 'Амбарная дверь вешается со стороны коридора: внутри мешают унитаз и тумба.', dlin_note: 'Лево и право, если стоять лицом к душу. Линейный трап идёт вдоль выбранной стены, по всей её ширине.',
+  t_shower: 'Ванна / душ', t_fix: 'Смесители', t_ml: 'Зеркало и свет', t_van: 'Тумба', t_surf: 'Плитка и пол', t_paint: 'Покраска', t_extra: 'Дополнительно', h_xwall: 'Обои и декоративная штукатурка', t_sum: 'Итог', t_est: 'Смета', t_door: 'Дверь', h_drain: 'Трап (Home Depot)', h_dpos: 'Где трап', h_niche: 'Ниша в душе', k_niche: 'Ниша', h_nichew: 'Ниши в душе', k_nE: 'Ниша: дальняя стена', k_nR: 'Ниша: правая стена', k_nL: 'Ниша: левая стена', k_pE: 'Ниша на дальней: где', k_pR: 'Ниша на правой: где', k_pL: 'Ниша на левой: где', h_npos: 'Где ниша', k_npos: 'Место ниши', npos_note: 'Право и лево, если стоять лицом к душу. Если ниша не помещается на стене, она уменьшится сама.', k_drain: 'Трап', k_dpos: 'Место трапа', h_dtype: 'Тип двери', h_dstyle: 'Полотно', h_dcol: 'Цвет двери', h_trim: 'Наличники', h_base: 'Плинтус', k_dtype: 'Тип двери', k_dstyle: 'Полотно', k_dcol: 'Цвет двери', k_trim: 'Наличники', k_base: 'Плинтус', barn_note: 'Амбарная дверь вешается со стороны коридора: внутри мешают унитаз и тумба.', dlin_note: 'Лево и право, если стоять лицом к душу. Линейный трап идёт вдоль выбранной стены, по всей её ширине.',
   v_over: 'Общий вид', v_van: 'Тумба', v_tub: 'Ванна', v_top: 'Сверху',
   h_layout: 'Ванна или душ', h_glass: 'Шторка или стекло (Home Depot)', h_faucet: 'Смесители (Home Depot)', h_finish: 'Цвет металла', h_mirror: 'Зеркало (Amazon)', h_light: 'Светильник (Amazon)',
-  h_paint: 'Покраска стен и потолка', h_ceil: 'Потолок', h_wL: 'Стена за ванной', h_wB: 'Стена с дверью', h_wF: 'Стена с полотенцем', h_wR: 'Стена с зеркалом', h_wall2: 'Стены', k_paint: 'Покраска', k_ceil: 'Потолок', k_wL: 'Стена за ванной', k_wB: 'Стена с дверью', k_wF: 'Стена с полотенцем', k_wR: 'Стена с зеркалом',
+  h_paint: 'Покраска стен и потолка', h_ceil: 'Потолок', h_wL: 'Стена за ванной', h_wB: 'Стена с дверью', h_wF: 'Стена с полотенцем', h_wR: 'Стена с зеркалом', h_wall2: 'Стены', k_paint: 'Покраска', k_ceil: 'Потолок', k_wL: 'Стена за ванной', k_wB: 'Стена с дверью', k_wF: 'Стена с полотенцем', k_wR: 'Стена с зеркалом', k_xL: 'Обои/штукатурка: стена за ванной', k_xB: 'Обои/штукатурка: стена с дверью', k_xF: 'Обои/штукатурка: стена с полотенцем', k_xR: 'Обои/штукатурка: стена с зеркалом',
   h_shsys: 'Душевая система (Home Depot)', h_svalve: 'Смеситель для душа (Home Depot)', k_svalve: 'Смеситель душа', g_single: 'Одинарные раздвижные', g_double: 'Двойные раздвижные', g_other: 'Распашные и панели', h_sfloor: 'Пол в душе', t_floor: 'Пол', t_tile: 'Плитка в душе', f_tile: 'Плитка', f_lvp: 'LVT (винил)', f_orig: 'Как сейчас', f_lvt: 'LVT (виниловая плитка)', h_lay: 'Раскладка', h_dir: 'Направление', l_straight: 'Прямая', l_half: 'Вразбежку ½', l_third: 'Вразбежку ⅓', l_random: 'Случайная', l_herring: 'Ёлочка', l_checker: 'Шахматка', d_along: 'Вдоль комнаты', d_across: 'Поперёк', d_diag: 'По диагонали 45°', d_horiz: 'Горизонтально', d_vert: 'Вертикально', k_flay: 'Раскладка пола', k_tlay: 'Раскладка в душе', fd: 'на Floor & Decor', approx: 'Цвета на экране приблизительные, смотрите образцы в магазине. Двойной клик (или удержание) по образцу открывает его крупно.', close: 'Закрыть', hq_btn: 'HQ фото', hq_sum: 'Фото высокого качества (HQ)', dbl: 'Двойной клик по образцу: открыть крупно.', big_note: 'Рисунок по размеру и цвету товара. Настоящее фото: по ссылке на магазин.', glass_tub: 'Для ванны подходят раздвижные двери и панели. Распашные двери и 3 панели — для душа без ванны.', k_shsys: 'Душ', k_sfloor: 'Пол в душе',
   h_vpaint: 'Цвет тумбы (покраска)', h_top: 'Столешница', h_floor: 'Пол', h_wall: 'Стены и потолок', h_tile: 'Плитка в душе', h_sum: 'Ваш выбор',
   fin_note: 'Ручки тумбы, полотенцедержатель и рама зеркала берут этот же цвет. Доступные цвета зависят от модели смесителя.',
@@ -97,10 +99,10 @@ const RU = {
 };
 const EN = {
   title: 'Bathroom designer', sub: 'Pick an option and it appears on the model.', reset: 'Back to original', load: 'Loading 3D…',
-  t_shower: 'Tub / shower', t_fix: 'Faucets', t_ml: 'Mirror & light', t_van: 'Vanity', t_surf: 'Tile & floor', t_paint: 'Paint', t_sum: 'Summary', t_est: 'Estimate', t_door: 'Door', h_drain: 'Shower drain (Home Depot)', h_dpos: 'Drain position', h_niche: 'Shower niche', k_niche: 'Niche', h_nichew: 'Shower niches', k_nE: 'Niche: back wall', k_nR: 'Niche: right wall', k_nL: 'Niche: left wall', k_pE: 'Back niche: where', k_pR: 'Right niche: where', k_pL: 'Left niche: where', h_npos: 'Niche placement', k_npos: 'Niche placement', npos_note: 'Right and left as you face the shower. If a niche does not fit a wall, it shrinks to fit.', k_drain: 'Drain', k_dpos: 'Drain position', h_dtype: 'Door type', h_dstyle: 'Door style', h_dcol: 'Door color', h_trim: 'Door trim (casing)', h_base: 'Baseboards', k_dtype: 'Door type', k_dstyle: 'Door style', k_dcol: 'Door color', k_trim: 'Trim', k_base: 'Baseboards', barn_note: 'The barn door hangs on the hallway side: the toilet and vanity leave no room inside.', dlin_note: 'Left and right as you face the shower. A linear drain runs along the chosen wall.',
+  t_shower: 'Tub / shower', t_fix: 'Faucets', t_ml: 'Mirror & light', t_van: 'Vanity', t_surf: 'Tile & floor', t_paint: 'Paint', t_extra: 'Extras', h_xwall: 'Wallpaper and decorative plaster', t_sum: 'Summary', t_est: 'Estimate', t_door: 'Door', h_drain: 'Shower drain (Home Depot)', h_dpos: 'Drain position', h_niche: 'Shower niche', k_niche: 'Niche', h_nichew: 'Shower niches', k_nE: 'Niche: back wall', k_nR: 'Niche: right wall', k_nL: 'Niche: left wall', k_pE: 'Back niche: where', k_pR: 'Right niche: where', k_pL: 'Left niche: where', h_npos: 'Niche placement', k_npos: 'Niche placement', npos_note: 'Right and left as you face the shower. If a niche does not fit a wall, it shrinks to fit.', k_drain: 'Drain', k_dpos: 'Drain position', h_dtype: 'Door type', h_dstyle: 'Door style', h_dcol: 'Door color', h_trim: 'Door trim (casing)', h_base: 'Baseboards', k_dtype: 'Door type', k_dstyle: 'Door style', k_dcol: 'Door color', k_trim: 'Trim', k_base: 'Baseboards', barn_note: 'The barn door hangs on the hallway side: the toilet and vanity leave no room inside.', dlin_note: 'Left and right as you face the shower. A linear drain runs along the chosen wall.',
   v_over: 'Overview', v_van: 'Vanity', v_tub: 'Tub', v_top: 'Top',
   h_layout: 'Tub or shower', h_glass: 'Curtain or glass (Home Depot)', h_faucet: 'Faucets (Home Depot)', h_finish: 'Metal finish', h_mirror: 'Mirror (Amazon)', h_light: 'Light fixture (Amazon)',
-  h_paint: 'Wall and ceiling paint', h_ceil: 'Ceiling', h_wL: 'Wall behind the tub', h_wB: 'Door wall', h_wF: 'Towel bar wall', h_wR: 'Mirror wall', h_wall2: 'Walls', k_paint: 'Paint', k_ceil: 'Ceiling', k_wL: 'Wall behind the tub', k_wB: 'Door wall', k_wF: 'Towel bar wall', k_wR: 'Mirror wall',
+  h_paint: 'Wall and ceiling paint', h_ceil: 'Ceiling', h_wL: 'Wall behind the tub', h_wB: 'Door wall', h_wF: 'Towel bar wall', h_wR: 'Mirror wall', h_wall2: 'Walls', k_paint: 'Paint', k_ceil: 'Ceiling', k_wL: 'Wall behind the tub', k_wB: 'Door wall', k_wF: 'Towel bar wall', k_wR: 'Mirror wall', k_xL: 'Wall finish: behind the tub', k_xB: 'Wall finish: door wall', k_xF: 'Wall finish: towel bar wall', k_xR: 'Wall finish: mirror wall',
   h_shsys: 'Shower system (Home Depot)', h_svalve: 'Shower faucet (Home Depot)', k_svalve: 'Shower faucet', g_single: 'Single sliding', g_double: 'Double sliding (bypass)', g_other: 'Hinged and panels', h_sfloor: 'Shower floor', t_floor: 'Floor', t_tile: 'Shower tile', f_tile: 'Tile', f_lvp: 'LVP (vinyl)', f_orig: 'Current', f_lvt: 'LVT (vinyl tile)', h_lay: 'Layout', h_dir: 'Direction', l_straight: 'Straight', l_half: '½ offset', l_third: '⅓ offset', l_random: 'Random', l_herring: 'Herringbone', l_checker: 'Checkerboard', d_along: 'Along the room', d_across: 'Across', d_diag: 'Diagonal 45°', d_horiz: 'Horizontal', d_vert: 'Vertical', k_flay: 'Floor layout', k_tlay: 'Shower layout', fd: 'at Floor & Decor', approx: 'On-screen colors are approximate; check real samples in the store. Double-click (or press and hold) a sample to see it large.', close: 'Close', hq_btn: 'HQ photo', hq_sum: 'High quality photo (HQ)', dbl: 'Double-click a sample to see it large.', big_note: 'Drawn from the product size and color. Real photo: open the store link.', glass_tub: 'With the tub, sliding doors and panels fit. Hinged and 3-panel doors are for the walk-in shower.', k_shsys: 'Shower', k_sfloor: 'Shower floor',
   h_vpaint: 'Vanity color (painted)', h_top: 'Countertop', h_floor: 'Floor', h_wall: 'Walls and ceiling', h_tile: 'Shower tile', h_sum: 'Your selection',
   fin_note: 'Vanity pulls, towel bar and mirror frame follow this finish. Available finishes depend on the faucet model.',
@@ -237,9 +239,11 @@ O.sfloor = [{ id: 'auto', src: 'auto', name: 'Same as the floor (mosaic if the f
 O.nE = O.niche; O.nR = O.nL = O.niche.filter(o => o.id !== 'auto');
 O.pE = [{ id: 'c', en: 'Center', ru: 'По центру' }, { id: 'a', en: 'Left', ru: 'Слева' }, { id: 'b', en: 'Right', ru: 'Справа' }];
 O.pR = O.pL = [{ id: 'c', en: 'Center', ru: 'По центру' }, { id: 'a', en: 'Toward the back', ru: 'Ближе к дальней стене' }, { id: 'b', en: 'Toward the entry', ru: 'Ближе ко входу' }];
+const XD = window.EXTRAS_DATA || { WALLPAPER: [], PLASTER: [] };
+O.xL = O.xB = O.xF = O.xR = [{ id: 'none', en: 'Paint (no wallpaper or plaster)', ru: 'Краска (без обоев и штукатурки)' }, ...XD.WALLPAPER.map(o => ({ ...o, id: 'wp:' + o.id, kind: 'wp' })), ...XD.PLASTER.map(o => ({ ...o, id: 'pl:' + o.id, kind: 'pl' }))];
 O.glass = BD.GLASS; O.shsys = BD.SHOWERS; O.svalve = BD.SVALVE; O.drain = BD.DRAINS;
 O.flay = O.tlay = ['auto', 'straight', 'half', 'third', 'random', 'herring'].map(id => ({ id })); O.fdir = ['along', 'across', 'diag'].map(id => ({ id })); O.tdir = ['horiz', 'vert', 'diag'].map(id => ({ id }));
-const DEF = { flay: 'auto', fdir: 'along', tlay: 'auto', tdir: 'horiz', layout: 'tub', glass: 'curtain', shsys: 'match', svalve: 'match', drain: 'orig', dpos: 'back_c', nE: 'auto', pE: 'c', nR: 'none', pR: 'c', nL: 'none', pL: 'c', dtype: 'swing', dstyle: 'panel2', dcol: 'orig', trim: 'orig', base: 'orig', sfloor: 'auto', faucet: 'orig', finish: 'chrome', mirror: 'orig', light: 'orig', vpaint: 'orig', top: 'orig', floor: 'orig', tile: 'orig', paint: 'all', wall: 'orig', ceil: '7007', wL: 'orig', wB: 'orig', wF: 'orig', wR: 'orig' };
+const DEF = { flay: 'auto', fdir: 'along', tlay: 'auto', tdir: 'horiz', layout: 'tub', glass: 'curtain', shsys: 'match', svalve: 'match', drain: 'orig', dpos: 'back_c', xL: 'none', xB: 'none', xF: 'none', xR: 'none', nE: 'auto', pE: 'c', nR: 'none', pR: 'c', nL: 'none', pL: 'c', dtype: 'swing', dstyle: 'panel2', dcol: 'orig', trim: 'orig', base: 'orig', sfloor: 'auto', faucet: 'orig', finish: 'chrome', mirror: 'orig', light: 'orig', vpaint: 'orig', top: 'orig', floor: 'orig', tile: 'orig', paint: 'all', wall: 'orig', ceil: '7007', wL: 'orig', wB: 'orig', wF: 'orig', wR: 'orig' };
 const PAINT_KEYS = () => st.paint === 'all' ? ['wall'] : st.paint === 'split' ? ['wall', 'ceil'] : ['wL', 'wB', 'wF', 'wR', 'ceil'];
 let st = { ...DEF }; try { Object.assign(st, JSON.parse(localStorage.getItem('bath2-cfg') || '{}')); } catch (e) {}
 // older saves had one niche + placement
@@ -714,6 +718,9 @@ function apply() {
   // walls, floor
   const wc = k => O.wall.find(o => o.id === st[k]).c;
   ['wL', 'wB', 'wF', 'wR'].forEach(k => mat[k].color.set(wc(st.paint === 'each' ? k : 'wall')));
+  // extras: wallpaper or decorative plaster on a wall (texture repeats in real size: wall UVs are in meters)
+  ['wL', 'wB', 'wF', 'wR'].forEach(k => { const o = opt('x' + k[1]), m = mat[k], T = o && o.id !== 'none' && window.nezerExtras ? nezerExtras.texture(THREE, o, o.kind) : null;
+    if (T) { m.map = T.map; m.color.set(0xffffff); m.roughness = T.rough; m.metalness = T.metal; } else { m.map = null; m.roughness = .92; m.metalness = 0; } m.needsUpdate = true; });
   mat.ceil.color.set(wc(st.paint === 'all' ? 'wall' : 'ceil'));
   const fl = opt('floor'), fT = catTex(fl, resolveLay(fl, st.flay)); setTile(fT, mat.floor); planarUV(floor.geometry, fT.userData.S, DIRA[st.fdir] || 0);
   const tl = opt('tile');
@@ -757,7 +764,7 @@ function loop() { requestAnimationFrame(loop);
   controls.update(); cutaway(); renderer.render(scene, camera); }
 
 /* ---------- UI ---------- */
-const TABS = [['shower', ['layout', 'glass', 'svalve', 'shsys', 'niche', 'npos', 'drain', 'dpos']], ['fix', ['faucet', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['floor', ['floor']], ['tile', ['tile', 'sfloor']], ['door', ['dtype', 'dstyle', 'dcol', 'trim', 'base']], ['paint', ['paint']], ['est', []], ['sum', []]];
+const TABS = [['shower', ['layout', 'glass', 'svalve', 'shsys', 'niche', 'npos', 'drain', 'dpos']], ['fix', ['faucet', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['floor', ['floor']], ['tile', ['tile', 'sfloor']], ['door', ['dtype', 'dstyle', 'dcol', 'trim', 'base']], ['paint', ['paint']], ['extra', ['xwall']], ['est', []], ['sum', []]];
 let tab = 'shower';
 // sub-buttons: [id, keys]; label = t('k_' + id)
 const SUBS = { shower: [['layout', ['layout']], ['glass', ['glass']], ['svalve', ['svalve', 'shsys']], ['niche', ['nichew']], ['drain', ['dpos', 'drain']]],
@@ -830,7 +837,7 @@ function nicheUI() { const W = [['E', LANG === 'ru' ? 'Дальняя стена
   <div class="chips">${W.map(([w, l]) => `<button data-nw="${w}" aria-pressed="${nWall === w}">${l}${nicheSpec(w) ? ' ✓' : ''}</button>`).join('')}</div>
   <h2 style="margin-top:10px">${LANG === 'ru' ? 'Где на стене' : 'Where on the wall'}</h2>${chipsHTML0('p' + nWall)}<p class="note">${t('npos_note')}</p>
   <h2>${LANG === 'ru' ? 'Ниша' : 'Niche'}</h2>${listHTML('n' + nWall)}`; }
-const KIND = { nichew: nicheUI, nE: listHTML, nR: listHTML, nL: listHTML, pE: chipsHTML0, pR: chipsHTML0, pL: chipsHTML0, niche: listHTML, npos: k => chipsHTML0(k) + `<p class="note">${t('npos_note')}</p>`, drain: prodHTML, dpos: chipsHTML0, dtype: listHTML, dstyle: chipsHTML0, dcol: swHTML, trim: swHTML, base: swHTML, svalve: svalveHTML, floor: floorHTML, tile: tileHTML, sfloor: tileHTML, glass: glassHTML, shsys: shsysHTML, paint: paintHTML, layout: listHTML, faucet: listHTML, finish: chipsHTML, mirror: listHTML, light: listHTML, vpaint: swHTML, top: texSwHTML, wall: swHTML };
+const KIND = { xwall: extrasUI, nichew: nicheUI, nE: listHTML, nR: listHTML, nL: listHTML, pE: chipsHTML0, pR: chipsHTML0, pL: chipsHTML0, niche: listHTML, npos: k => chipsHTML0(k) + `<p class="note">${t('npos_note')}</p>`, drain: prodHTML, dpos: chipsHTML0, dtype: listHTML, dstyle: chipsHTML0, dcol: swHTML, trim: swHTML, base: swHTML, svalve: svalveHTML, floor: floorHTML, tile: tileHTML, sfloor: tileHTML, glass: glassHTML, shsys: shsysHTML, paint: paintHTML, layout: listHTML, faucet: listHTML, finish: chipsHTML, mirror: listHTML, light: listHTML, vpaint: swHTML, top: texSwHTML, wall: swHTML };
 /* ---------- estimate (labor prices from Nazar, 2026-11-29) ---------- */
 const SQM = 10.7639, WID_ = Z1 - Z0, DTUB = TX - X0;
 const EST = [
@@ -876,7 +883,7 @@ function code() { return 'BATH:' + JSON.stringify(st); }
 function sumHTML() {
   const rows = Object.keys(DEF).filter(k => !['wall', 'ceil', 'wL', 'wB', 'wF', 'wR'].includes(k) || PAINT_KEYS().includes(k)).map(k => { const o = opt(k); let lk = '';
     if (k === 'glass') { const g = curGlass(); return `<div><span>${t('k_glass')}</span><b style="font-weight:600">${esc(nm(g))}${g.url ? ' · ' + storeLink(g) : ''}</b></div>`; }
-    if (['sfloor', 'drain', 'dpos'].includes(k) && st.layout !== 'shower') return ''; if (/^p[ERL]$/.test(k) && !nicheSpec(k[1])) return ''; if (/^n[ERL]$/.test(k) && !nicheSpec(k[1]) && st[k] !== DEF[k]) {} else if (/^n[RL]$/.test(k) && st[k] === 'none') return '';
+    if (['sfloor', 'drain', 'dpos'].includes(k) && st.layout !== 'shower') return ''; if (/^p[ERL]$/.test(k) && !nicheSpec(k[1])) return ''; if (/^x[LBFR]$/.test(k) && st[k] === 'none') return ''; if (/^n[ERL]$/.test(k) && !nicheSpec(k[1]) && st[k] !== DEF[k]) {} else if (/^n[RL]$/.test(k) && st[k] === 'none') return '';
     if (k === 'flay' || k === 'tlay') { const ob = opt(k === 'flay' ? 'floor' : 'tile'), l = resolveLay(ob, st[k]); return l === 'auto' ? '' : `<div><span>${t('k_' + k)}</span><b style="font-weight:600">${t('l_' + l)} · ${t('d_' + st[k === 'flay' ? 'fdir' : 'tdir'])}</b></div>`; }
     if (k === 'fdir' || k === 'tdir') return '';
     if (o.url) lk = ` · ${storeLink(o)}`; else if (k === 'faucet' && o.q) lk = ` · ${link(o)}`; else if ((o.q || o.amz) && k !== 'faucet') lk = ` · ${alink(o, o.q || o.amz)}`;
@@ -888,6 +895,19 @@ function renderHbar() { const ru = LANG === 'ru', hb = document.getElementById('
   hb.innerHTML = `<button data-hb="est" aria-pressed="${tab === 'est'}">${ru ? 'Смета' : 'Estimate'}</button><button data-hb="g">${ru ? 'Рендеры' : 'Renders'}</button><button data-hb="r" class="rb">${ru ? 'Рендер' : 'Render'}</button><button data-hb="hq" class="rb">${ru ? 'HQ фото' : 'HQ photo'}</button>`; }
 document.getElementById('hbar').onclick = e => { const b = e.target.closest('[data-hb]'); if (!b) return; const a = b.dataset.hb;
   if (a === 'est') { tab = 'est'; renderBody(); } else if (a === 'hq') hqStart(); else if (window.__rend) a === 'r' ? window.__rend.render() : window.__rend.gallery(); };
+let xWall = 'B', xKind = 'wp';
+function extrasUI() { const ru = LANG === 'ru', W = [['B', t('k_wB')], ['F', t('k_wF')], ['L', t('k_wL')], ['R', t('k_wR')], ['A', ru ? 'Все стены' : 'All walls']];
+  const key = xWall === 'A' ? 'xA' : 'x' + xWall, cur = xWall === 'A' ? null : st[key], list = O.xL.filter(o => o.kind === xKind);
+  const has = w => st['x' + w] && st['x' + w] !== 'none';
+  return `<p class="note" style="margin-top:0">${ru ? '1. Выберите стену. 2. Обои или штукатурка. 3. Образец. На каждой стене можно своё.' : '1. Pick a wall. 2. Wallpaper or plaster. 3. A sample. Each wall can have its own.'}</p>
+  <div class="chips">${W.map(([w, l]) => `<button data-xw="${w}" aria-pressed="${xWall === w}">${esc(l)}${w !== 'A' && has(w) ? ' ✓' : ''}</button>`).join('')}</div>
+  <div class="chips" style="margin-top:8px"><button data-xkind="wp" aria-pressed="${xKind === 'wp'}">${ru ? 'Обои' : 'Wallpaper'} (${XD.WALLPAPER.length})</button><button data-xkind="pl" aria-pressed="${xKind === 'pl'}">${ru ? 'Декоративная штукатурка' : 'Decorative plaster'} (${XD.PLASTER.length})</button><button data-k="${key}" data-id="none" aria-pressed="${cur === 'none'}">${ru ? 'Убрать, оставить краску' : 'Remove, keep paint'}</button></div>
+  <div class="sw" style="margin-top:10px">${list.map(o => `<button data-k="${key}" data-id="${o.id}" aria-pressed="${cur === o.id}"><i style="background-image:url(${nezerExtras.thumb(o, o.kind)})"></i>${esc(nm(o))}${o.url ? `<a href="${o.url}" target="_blank" rel="noopener" style="font-size:11px;color:var(--acc)">${ru ? 'магазин' : 'store'}</a>` : ''}</button>`).join('')}</div>
+  <p class="note">${ru ? 'Рисунок на модели примерный, точный вид по ссылке на магазин. Обои кладём на сухие стены, в душевой зоне остаётся плитка.' : 'The pattern on the model is approximate; see the store link for the real look. Wallpaper goes on dry walls; the shower area stays tiled.'}</p>`; }
+document.getElementById('body').addEventListener('click', e => { const xw = e.target.closest('[data-xw]'), xk = e.target.closest('[data-xkind]'), xa = e.target.closest('[data-k="xA"]');
+  if (!xw && !xk && !xa) return; e.stopImmediatePropagation(); if (e.target.closest('a')) return;
+  if (xw) xWall = xw.dataset.xw; if (xk) xKind = xk.dataset.xkind; if (xa) { ['xL', 'xB', 'xF', 'xR'].forEach(k => st[k] = xa.dataset.id); apply(); }
+  const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; if (xw && curV !== 'over') goView('over'); }, true);
 function renderBody() { renderHbar();
   document.getElementById('tabs').innerHTML = TABS.map(([id]) => `<button role="tab" data-tab="${id}" aria-pressed="${tab === id}">${t('t_' + id)}</button>`).join('');
   const okK = k => !['sfloor', 'drain', 'dpos'].includes(k) || st.layout === 'shower';
