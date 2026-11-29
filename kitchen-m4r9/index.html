@@ -816,7 +816,7 @@ const EN = {
 'Как сейчас (светло-серый)': 'Current (light gray)', 'Краска Sherwin-Williams. Цвета на экране приблизительные.': 'Sherwin-Williams paint. On-screen colors are approximate.',
 'Всё в один цвет': 'All one color', 'Остров': 'Island', 'шкафов': 'cabinets', 'Покраска шкафа внутри, за шкаф': 'Interior painting, per cabinet', 'Мойка': 'Sink', 'Полоска 4″ в цвет столешницы': '4″ strip matching the countertop', 'кварц как столешница, полоса над столешницей': 'quartz like the countertop, strip above the counter', 'Оригинал: полоска 4″, стеклянная мозаика': 'Original: 4″ glass mosaic strip', 'как сейчас, только полоса над столешницей': 'as now, strip above the counter only', 'Микроволновка над плитой и короткий шкаф над ней.': 'Over-the-range microwave with a short cabinet above.', 'Конструктор кухни 2': 'Kitchen designer 2', 'В цвет острова (как сейчас)': 'Island color (as now)',
 'Конструктор кухни': 'Kitchen Designer', 'Выберите образец, и он сразу появится на модели.': 'Pick a sample and it shows up on the model right away.',
-'Вернуть оригинал': 'Reset to original', 'Смета': 'Estimate', 'Рендеры': 'Renders', 'Рендер': 'Render', 'Рендер…': 'Rendering…',
+'Вернуть оригинал': 'Reset to original', 'Смета': 'Estimate', 'Рендеры': 'Renders', 'Ваш вид': 'Your view', 'Спереди': 'Front', 'Сбоку': 'Side', 'Рендер': 'Render', 'Рендер…': 'Rendering…',
 'Кухня': 'Kitchen', 'Остров': 'Island', 'Ниша': 'Nook', 'Шкафы': 'Cabinets', 'Ручки': 'Hardware', 'Вытяжка': 'Hood', 'Фартук': 'Backsplash', 'Пол': 'Floor', 'Свет': 'Light',
 'Цвет': 'Color', 'Панель': 'Panel', 'Цвет и стол': 'Color & desk', '↑ Модель': '↑ Model',
 'Общий вид': 'Overview', 'Плита и шкафы': 'Range & cabinets', 'Со стороны стульев': 'Seating side', 'Сверху': 'Top view', 'Стены': 'Walls', 'Свет:': 'Light:',
@@ -1210,7 +1210,7 @@ function renderRig(){
   set(renderer, 'toneMappingExposure', { bright: 1.12, day: .97, evening: 1.08, lamps: 1.15 }[st.light] || .97);
   return () => { for (const f of undo.reverse()) f(); };
 }
-async function doRender(){
+async function doRender(opt){
   if (rendering) return; rendering = true;
   rov.hidden = false; rov.innerHTML = '<div class="rbox"><b>Рендер…</b><p id="rprog">Готовлю картинку, несколько секунд</p></div>';
   await new Promise(r => setTimeout(r, 50));
@@ -1236,13 +1236,14 @@ async function doRender(){
   }
   if (composer){ composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); }
   if (unrig) unrig(); renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); resize(); controls.enabled = true; renderer.setAnimationLoop(loop);
+  if (opt && opt.quiet){ rendering = false; rov.hidden = true; rov.innerHTML = ''; return url; }
   const rec = { id: Date.now(), url, thumb: await thumbOf(url), cfg: { ...st, tab: undefined } };
   await gallery.put(rec); rendering = false; window.__renderDone = true;
   if (st.tab === 'renders') render();
   showRender(rec.id, 'Сохранено во вкладке «Рендеры».');
 }
 document.getElementById('renderBtn').addEventListener('click', doRender);
-document.getElementById('hqBtn').addEventListener('click', async () => { await doRender(); const r = gallery.list[0]; if (r) hqStart(r); });
+document.getElementById('hqBtn').addEventListener('click', async () => { await doRender(); const r = gallery.list[0]; if (r) hqStart(r, true); });
 
 // --- saved renders: Claude cloud storage (assets + db, same on every device) -> IndexedDB -> memory ---
 const capUse = n => { try { return window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null); } catch (e){ return Promise.resolve(null); } };
@@ -1285,7 +1286,11 @@ function matList(c){ const P = id => { const q = PAINTS.find(x => x.id === id); 
   return rows.filter(r => r[1]); }
 const matText = c => matList(c).map(([a, b]) => L(a) + ': ' + L(b)).join('\n');
 const matHTML = c => `<details open><summary style="cursor:pointer;font-weight:600;margin-top:8px">Материалы</summary><table class="mats">${matList(c).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></details>`;
-function hqStart(r){ if (!window.nezerHQ) return; nezerHQ.start({ page: 'kitchen2', lang: LANG, getSnapshot: async () => r.url, getCode: () => 'KITCHEN:' + JSON.stringify(r.cfg), getMaterials: () => matText(r.cfg), meta: { cfg: r.cfg }, onDone: hqDone }); }
+// HQ from the main button: the current view plus two more angles of the same design
+async function hqShots(r){ const p0 = camera.position.clone(), t0 = controls.target.clone(), out = [{ label: L('Ваш вид'), url: r.url }];
+  for (const [v, lab] of [['wall', 'Спереди'], ['island', 'Сбоку']]){ anim = null; go(v, true); const u = await doRender({ quiet: true }); if (u) out.push({ label: L(lab), url: u }); }
+  anim = null; camera.position.copy(p0); controls.target.copy(t0); controls.update(); document.querySelectorAll('#views button[data-v]').forEach(b => b.setAttribute('aria-pressed', false)); return out; }
+function hqStart(r, multi){ if (!window.nezerHQ) return; nezerHQ.start({ page: 'kitchen2', lang: LANG, getSnapshot: async () => r.url, getSnapshots: multi ? () => hqShots(r) : null, getCode: () => 'KITCHEN:' + JSON.stringify(r.cfg), getMaterials: () => matText(r.cfg), meta: { cfg: r.cfg }, onDone: hqDone }); }
 async function hqDone(url, job){ await gallery.put({ id: Date.now(), url, thumb: await thumbOf(url), cfg: (job && job.meta && job.meta.cfg) || { ...st, tab: undefined }, hq: true }); if (st.tab === 'renders') render(); }
 const when = id => new Date(id).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 function showRender(id, msg){

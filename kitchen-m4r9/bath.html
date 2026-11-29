@@ -71,6 +71,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="hq.js"></script>
 <script src="notes.js"></script>
 <script src="popular.js"></script>
+<script src="renders.js"></script>
 <script src="bath_data.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -735,20 +736,27 @@ document.getElementById('body').onclick = e => { if (e.target.closest('a')) retu
 document.getElementById('reset').onclick = () => { st = { ...DEF }; apply(); renderBody(); };
 function matText() { const d = document.createElement('div'); d.innerHTML = sumHTML(); d.querySelectorAll('a').forEach(a => a.remove());
   return [...d.querySelectorAll('.sum > div')].map(r => { const sp = r.querySelector('span'), b = r.querySelector('b'); return sp && b ? sp.textContent + ': ' + b.textContent.replace(/\s*·\s*$/, '').trim() : ''; }).filter(Boolean).join('\n'); }
-function hqStart() { if (!window.nezerHQ) return; nezerHQ.start({ page: 'kitchen2-bath', lang: LANG, getSnapshot: async () => { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', .92); }, getCode: code, getMaterials: matText }); }
-function renderViews() { document.getElementById('views').innerHTML = [['over', 'v_over'], ['van', 'v_van'], ['tub', 'v_tub'], ['top', 'v_top']].map(([v, k]) => `<button data-v="${v}" aria-pressed="${curV === v}">${t(k)}</button>`).join('') + `<button data-hq="1" style="background:#c9a35a;color:#241711;font-weight:600">${t('hq_btn')}</button>`; }
+function snapNow() { controls.update(); cutaway(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', .92); }
+// HQ = the current view plus two more angles of the same design
+async function hqShots() { const p0 = camera.position.clone(), t0 = controls.target.clone(), v0 = curV, out = [{ label: LANG === 'ru' ? 'Ваш вид' : 'Your view', url: snapNow() }];
+  for (const v of ['van', 'tub']) { goView(v, true); controls.update(); out.push({ label: t('v_' + v), url: snapNow() }); }
+  camera.position.copy(p0); controls.target.copy(t0); controls.update(); curV = v0; anim.t = 1; document.querySelectorAll('#views [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v0)); return out; }
+const hqDone = url => { if (window.__rend) window.__rend.addHQ(url); };
+function hqStart() { if (!window.nezerHQ) return; nezerHQ.start({ page: 'kitchen2-bath', lang: LANG, getSnapshot: async () => snapNow(), getSnapshots: hqShots, getCode: code, getMaterials: matText, onDone: hqDone }); }
+function renderViews() { document.getElementById('views').innerHTML = [['over', 'v_over'], ['van', 'v_van'], ['tub', 'v_tub'], ['top', 'v_top']].map(([v, k]) => `<button data-v="${v}" aria-pressed="${curV === v}">${t(k)}</button>`).join('') + `<button data-hq="1" style="background:#c9a35a;color:#241711;font-weight:600">${t('hq_btn')}</button>`; if (window.__rend) window.__rend.paint(); }
 document.getElementById('views').addEventListener('click', e => { if (e.target.closest('[data-hq]')) hqStart(); });
 document.getElementById('views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) goView(b.dataset.v); };
 function setLang(l) { LANG = l === 'ru' ? 'ru' : 'en'; try { localStorage.setItem('kitchen2Lang', LANG); } catch (e) {}
   document.documentElement.lang = LANG; document.title = t('title');
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
-  window.nezerRooms(document.getElementById('rooms'), 'bath', LANG); if (window.nezerHQ) nezerHQ.setLang(LANG); if (window.nezerPop) nezerPop.setLang(LANG); if (window.__notes) window.__notes.setLang(LANG); renderViews(); renderBody(); }
+  window.nezerRooms(document.getElementById('rooms'), 'bath', LANG); if (window.nezerHQ) nezerHQ.setLang(LANG); if (window.__rend) window.__rend.setLang(LANG); if (window.nezerPop) nezerPop.setLang(LANG); if (window.__notes) window.__notes.setLang(LANG); renderViews(); renderBody(); }
 document.getElementById('langs').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); };
 
 resize(); apply(); setLang(LANG); goView('over', true); document.getElementById('load').remove(); loop();
 window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom: renderer.domElement, controls, page: 'kitchen2-bath', lang: LANG }) : null;
-if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG });
+window.__rend = window.nezerRenders ? nezerRenders.init({ page: 'kitchen2-bath', lang: LANG, mount: document.getElementById('views'), snap: async () => snapNow(), getCode: code, getMaterials: matText, hq: () => hqStart() }) : null;
+if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG, onDone: hqDone });
 if (window.nezerPop) nezerPop.load('kitchen2-bath', LANG).then(() => { const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; });
 window.__bath = { st, goView, apply, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
 </script>
