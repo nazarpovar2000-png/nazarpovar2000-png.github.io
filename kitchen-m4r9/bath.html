@@ -36,7 +36,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 .chips i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.4)}
 .card{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);font-size:13.5px}
 .card b{display:block;font-size:15px}.card p{margin:6px 0 0;color:var(--mut)}
-.hbar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin:10px 0}.hbar button{min-height:38px;padding:0 8px}.hbar .rb{background:var(--acc);color:#241711;border-color:var(--acc);font-weight:600}.hbar button[aria-pressed=true]{background:var(--acc);color:#241711}.subs{position:sticky;top:-1px;z-index:2;background:var(--panel);padding:6px 0 8px;margin:0 0 4px;border-bottom:1px solid var(--line)}.subs button{font-weight:600}.sum{display:grid;gap:6px}.est{display:grid;gap:6px}.er{display:grid;grid-template-columns:22px 1fr auto auto 64px;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer}.er.on{border-color:var(--acc)}.er small{display:block;color:var(--mut);font-size:12px}.er input[type=number]{width:62px;min-height:32px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 6px}.er em{font-style:normal;color:var(--mut);font-size:12px}.er b{text-align:right}.er i{grid-column:span 2}.etot{display:flex;justify-content:space-between;padding:12px 10px;margin-top:8px;border-top:2px solid var(--acc);font-size:16px}.sum div{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}.sum div span{color:var(--mut)}
+.hbar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin:10px 0}.hbar button{min-height:38px;padding:0 8px}.hbar .rb{background:var(--acc);color:#241711;border-color:var(--acc);font-weight:600}.hbar button[aria-pressed=true]{background:var(--acc);color:#241711}.subs{position:sticky;top:-1px;z-index:2;background:var(--panel);padding:6px 0 8px;margin:0 0 4px;border-bottom:1px solid var(--line)}.subs button{font-weight:600}.sum{display:grid;gap:6px}.est{display:grid;gap:6px}.er{display:grid;grid-template-columns:22px 1fr auto auto 64px;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer}.er.on{border-color:var(--acc)}.er small{display:block;color:var(--mut);font-size:12px}.er input[type=number]{width:62px;min-height:32px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 6px}.er em{font-style:normal;color:var(--mut);font-size:12px}.er b{text-align:right}.er.mr{cursor:default}.er i{grid-column:span 2}.etot{display:flex;justify-content:space-between;padding:12px 10px;margin-top:8px;border-top:2px solid var(--acc);font-size:16px}.sum div{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}.sum div span{color:var(--mut)}
 .sum a{color:var(--acc)}
 .note{font-size:12.5px;color:var(--mut);margin-top:12px}
 .views{position:fixed;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 404px);z-index:2}
@@ -68,14 +68,14 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <div class="body" id="body"></div>
 </aside>
 <div id="big" hidden><div class="bx"><canvas id="bigcv"></canvas><div class="bi" id="bigi"></div><button id="bigx" data-t="close">Close</button></div></div>
-<script src="rooms.js?v=20"></script>
-<script src="hq.js?v=20"></script>
-<script src="notes.js?v=20"></script>
-<script src="popular.js?v=20"></script>
-<script src="extras_data.js?v=20"></script>
-<script src="extras.js?v=20"></script>
-<script src="renders.js?v=20"></script>
-<script src="bath_data.js?v=20"></script>
+<script src="rooms.js?v=21"></script>
+<script src="hq.js?v=21"></script>
+<script src="notes.js?v=21"></script>
+<script src="popular.js?v=21"></script>
+<script src="extras_data.js?v=21"></script>
+<script src="extras.js?v=21"></script>
+<script src="renders.js?v=21"></script>
+<script src="bath_data.js?v=21"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -869,11 +869,63 @@ function estNow() { const a = estAuto(), e = st.est || {}, on = { ...a.on, ...(e
   const rows = EST.map(([id, en, ru, pr, u]) => { const n = u === 'job' ? 1 : +q[id] || 0; return { id, name: LANG === 'ru' ? ru : en, pr, u, n, on: !!on[id], sum: on[id] ? pr * n : 0 }; });
   return { rows, total: rows.reduce((s, r) => s + r.sum, 0) }; }
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
-function estHTML() { const E = estNow(), ru = LANG === 'ru', U = { sqft: ru ? 'кв. фт' : 'sq ft', pc: ru ? 'шт' : 'pcs' };
-  return `<h2>${ru ? 'Смета работ' : 'Labor estimate'}</h2><p class="note">${ru ? 'Галочки ставятся сами по тому, что вы выбрали. Можно включить, выключить и поменять количество.' : 'Items turn on by themselves from what you picked. You can switch them and change amounts.'}</p>
+/* ---------- materials (quantities from the design; prices only from prices.json = real store prices) ---------- */
+let NZP = {}; fetch('prices.json?v=' + Math.floor(Date.now() / 6e5)).then(r => r.ok ? r.json() : {}).then(j => { NZP = j || {}; if (tab === 'est' || tab === 'sum') renderBody(); }).catch(() => {});
+const GRP = { tile: 'TILES', lvp: 'LVP', lvt: 'LVT' }, M2F = SQM, LEN_ = X1 - X0;
+function priceOf(key) { const v = NZP[key]; return v && v[0] != null ? { p: +v[0], u: String(v[1] || ''), cov: v[2] != null ? +v[2] : null } : null; }
+function covFromUrl(u) { const m = /Covers?-(\d+(?:\.\d+)?)-sq-ft/i.exec(u || ''); return m ? +m[1] : null; }
+function matNow() { const ru = LANG === 'ru', sh = st.layout === 'shower', th = sh ? 2.1 : 1.4, ch = k => st[k] !== DEF[k], E = estNow(), on = id => (E.rows.find(r => r.id === id) || {}).on, q = id => (E.rows.find(r => r.id === id) || {}).n || 0;
+  const wallA = { L: WID_ * H, R: WID_ * H, B: LEN_ * H, F: LEN_ * H }, tileA = { L: WID_ * th, R: 0, B: DTUB * th, F: DTUB * th }, doorA = { B: .8 * 2.03 };
+  const net = w => Math.max(0, (wallA[w] - tileA[w] - (doorA[w] || 0)) * M2F), rows = [];
+  const add = (id, en, rus, qty, unit, pr, url, note) => rows.push({ id, name: ru ? rus : en, qty, unit, pr, url, note, sum: pr ? pr.total : null });
+  const surf = (id, en, rus, o, sqft, waste) => { if (!o || !sqft) return; const need = Math.ceil(sqft * (1 + waste)), key = (GRP[o.src] || '') + ':' + String(o.id).replace(/^[tlv]-/, ''), P = priceOf(key);
+    let pr = null, qty = need, unit = 'sqft'; if (P) { if (P.cov) { const box = Math.ceil(need / P.cov); qty = box; unit = 'box'; pr = { each: P.p * P.cov, total: P.p * P.cov * box, txt: `$${P.p.toFixed(2)}/${ru ? 'кв. фт' : 'sq ft'} · ${P.cov} ${ru ? 'кв. фт в коробке' : 'sq ft/box'}` }; } else pr = { each: P.p, total: P.p * need, txt: `$${P.p.toFixed(2)}/${ru ? 'кв. фт' : 'sq ft'}` }; }
+    add(id, `${en}: ${o.name}`, `${rus}: ${o.ru || o.name}`, qty, unit, pr, o.url, `${need} ${ru ? 'кв. фт с запасом' : 'sq ft incl. waste'} ${Math.round(waste * 100)}%`); };
+  // tile and floors
+  const tl = opt('tile'), fl = opt('floor'); let tileSq = 0;
+  if (on('wtile') && tl && tl.src === 'tile') { tileSq += q('wtile'); surf('m_wtile', 'Wall tile', 'Плитка на стены', tl, q('wtile'), .10); }
+  if (on('stile')) { const so = st.sfloor === 'auto' ? (fl.src === 'tile' ? fl : O.tile.find(o => o.id === 't-marble-art-hex')) : opt('sfloor'); tileSq += q('stile'); surf('m_stile', 'Shower floor tile', 'Плитка на пол душа', so, q('stile'), .15); }
+  if (on('ftile')) { tileSq += q('ftile'); surf('m_ftile', 'Floor tile', 'Плитка на пол', fl, q('ftile'), .10); }
+  if (on('lvp')) { surf('m_lvp', 'Floor', 'Пол', fl, q('lvp'), .10); add('m_ulay', 'Transition strip and trim for the floor', 'Порожек и планки для пола', 1, 'set', null); }
+  if (tileSq) { add('m_thin', 'Thinset mortar, 50 lb bag', 'Клей для плитки, мешок 50 lb', Math.ceil(tileSq / 45), 'bag', null, '', ru ? '1 мешок примерно на 45 кв. фт' : 'about 1 bag per 45 sq ft');
+    add('m_grout', 'Grout, 25 lb bag', 'Затирка, мешок 25 lb', Math.ceil(tileSq / 100), 'bag', null, '', ru ? '1 мешок примерно на 100 кв. фт' : 'about 1 bag per 100 sq ft'); }
+  if (on('wtile')) { const s = Math.ceil(q('wtile') * 1.1); add('m_board', 'Cement board, 3×5 ft', 'Цементная плита 3×5 фт', Math.ceil(s / 15), 'pc', null, '', `${s} ${ru ? 'кв. фт' : 'sq ft'}`);
+    add('m_wp', 'Waterproofing membrane', 'Гидроизоляция', s, 'sqft', null); }
+  if (on('pan') && sh) add('m_pan', 'Shower pan / curb kit', 'Душевой поддон / бортик', 1, 'pc', null);
+  // walls: paint, wallpaper, plaster
+  const wx = { L: st.xL, B: st.xB, F: st.xF, R: st.xR }; let paintSq = 0;
+  for (const w of ['L', 'B', 'F', 'R']) { const v = wx[w] || 'none', o = O.xL.find(x => x.id === v), a = net(w), lab = t('k_w' + w);
+    if (v === 'none' || !o) { paintSq += a; continue; }
+    if (o.kind === 'wp') { const P = priceOf('WALLPAPER:' + v.slice(3)), cov = (P && P.cov) || covFromUrl(o.url), rolls = cov ? Math.ceil(a * 1.15 / cov) : null;
+      add('m_wp_' + w, `Wallpaper (${lab}): ${o.en}`, `Обои (${lab}): ${o.ru || o.en}`, rolls || Math.ceil(a), rolls ? 'roll' : 'sqft', P && rolls ? { each: P.p, total: P.p * rolls, txt: `$${P.p.toFixed(2)}/${ru ? 'рулон' : 'roll'}` } : null, o.url, `${Math.round(a)} ${ru ? 'кв. фт' : 'sq ft'}${cov ? `, ${cov} ${ru ? 'кв. фт в рулоне, +15% на подгонку рисунка' : 'sq ft per roll, +15% for pattern match'}` : ''}`); }
+    else add('m_pl_' + w, `Decorative plaster (${lab}): ${o.en}`, `Декоративная штукатурка (${lab}): ${o.ru || o.en}`, Math.ceil(a), 'sqft', null, o.url || '', ru ? 'плюс грунт и воск' : 'plus primer and wax'); }
+  if (on('paint')) { const coats = 2, wg = Math.max(1, Math.ceil(paintSq * coats / 350)), cg = Math.max(1, Math.ceil(LEN_ * WID_ * M2F * coats / 350));
+    add('m_paint', `Wall paint, gallon (${Math.round(paintSq)} sq ft, 2 coats)`, `Краска для стен, галлон (${Math.round(paintSq)} кв. фт, 2 слоя)`, wg, 'gal', null, '', ru ? '1 галлон примерно на 350 кв. фт за слой' : 'about 350 sq ft per gallon per coat');
+    add('m_ceil', 'Ceiling paint, gallon', 'Краска для потолка, галлон', cg, 'gal', null);
+    add('m_prep', 'Primer, caulk, patch, tape', 'Грунт, герметик, шпаклёвка, скотч', 1, 'set', null); }
+  // fixtures from the picked products
+  const prod = (id, en, rus, key, o) => { if (!o) return; const P = priceOf(key + ':' + o.id); add(id, `${en}: ${o.en || o.name}`, `${rus}: ${o.ru || o.en || o.name}`, 1, 'pc', P ? { each: P.p, total: P.p, txt: '' } : null, o.url || ''); };
+  if (ch('glass')) prod('m_glass', 'Shower glass', 'Стекло для душа', 'GLASS', opt('glass'));
+  if (ch('shsys') && st.shsys !== 'match') prod('m_shsys', 'Shower system', 'Душевая система', 'SHOWERS', opt('shsys'));
+  if (ch('svalve') && st.svalve !== 'match') prod('m_valve', 'Shower valve trim', 'Смеситель для душа', 'SVALVE', opt('svalve'));
+  if (ch('drain') || on('pan')) prod('m_drain', 'Drain', 'Трап', 'DRAINS', opt('drain'));
+  if (ch('faucet')) { const f = opt('faucet'); add('m_faucet', `Faucet set: ${f.en}`, `Смесители: ${f.ru}`, 1, 'set', null, '', ru ? 'раковина + душ, модель уточняется' : 'sink + shower, exact model to confirm'); }
+  if (on('mirror') && st.mirror !== 'orig') { const o = opt('mirror'); add('m_mirror', `Mirror: ${o.en}`, `Зеркало: ${o.ru}`, 1, 'pc', null); }
+  if (on('light') && st.light !== 'orig') { const o = opt('light'); add('m_light', `Light: ${o.en}`, `Светильник: ${o.ru}`, q('light'), 'pc', null); }
+  if (on('acc')) add('m_acc', 'Accessories (towel bars, TP holder)', 'Держатели (полотенца, бумага)', q('acc'), 'pc', null);
+  if (on('knob')) add('m_knob', 'Cabinet knobs / pulls', 'Ручки для шкафов', q('knob'), 'pc', null);
+  if (on('valve') || on('pan')) add('m_plumb', 'Plumbing parts (valve body, supply lines, fittings)', 'Сантехника (корпус смесителя, шланги, фитинги)', 1, 'set', null);
+  const priced = rows.filter(r => r.sum != null);
+  return { rows, total: priced.reduce((s, r) => s + r.sum, 0), pending: rows.length - priced.length }; }
+function estHTML() { const E = estNow(), M = matNow(), ru = LANG === 'ru', U = { sqft: ru ? 'кв. фт' : 'sq ft', pc: ru ? 'шт' : 'pcs', box: ru ? 'кор.' : 'box', bag: ru ? 'меш.' : 'bag', gal: ru ? 'гал.' : 'gal', roll: ru ? 'рул.' : 'roll', set: ru ? 'компл.' : 'set' };
+  return `<h2>${ru ? '1. Работа' : '1. Labor'}</h2><p class="note">${ru ? 'Галочки ставятся сами по тому, что вы выбрали. Можно включить, выключить и поменять количество.' : 'Items turn on by themselves from what you picked. You can switch them and change amounts.'}</p>
   <div class="est">${E.rows.map(r => `<label class="er${r.on ? ' on' : ''}"><input type="checkbox" data-e="${r.id}" ${r.on ? 'checked' : ''}><span>${esc(r.name)}<small>${money(r.pr)}${r.u === 'job' ? '' : ' / ' + (r.u === 'sqft' ? (ru ? 'кв. фт' : 'sq ft') : (ru ? 'шт' : 'pc'))}</small></span>${r.u === 'job' ? '<i></i>' : `<input type="number" min="0" step="1" value="${r.n}" data-q="${r.id}" aria-label="${U[r.u]}"><em>${U[r.u]}</em>`}<b>${r.on ? money(r.sum) : '—'}</b></label>`).join('')}</div>
   <div class="etot"><span>${ru ? 'Итого за работу' : 'Labor total'}</span><b>${money(E.total)}</b></div>
-  <p class="note">${ru ? 'Только работа, материалы не включены. Стекло, двери и другие пункты без цены сюда пока не входят.' : 'Labor only, materials not included. Glass, doors and other items without a price are not included yet.'}</p>
+  <h2 style="margin-top:14px">${ru ? '2. Материалы' : '2. Materials'}</h2><p class="note">${ru ? 'Количество считается само по размерам ванной и вашему выбору. Цены берутся из магазинов по ссылкам.' : 'Amounts are worked out from the room size and your picks. Prices come from the store links.'}</p>
+  ${M.rows.length ? `<div class="est">${M.rows.map(r => `<div class="er mr${r.sum != null ? ' on' : ''}"><span style="grid-column:1/3">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(r.name)} ↗</a>` : esc(r.name)}<small>${[r.pr && r.pr.txt, r.note].filter(Boolean).map(esc).join(' · ')}</small></span><em style="grid-column:span 2;text-align:right">${r.qty} ${U[r.unit] || r.unit}</em><b>${r.sum != null ? money(r.sum) : `<small style="font-weight:400">${ru ? 'цена уточняется' : 'price pending'}</small>`}</b></div>`).join('')}</div>
+  <div class="etot"><span>${ru ? 'Итого за материалы' : 'Materials total'}${M.pending ? `<small style="display:block;color:var(--mut);font-size:12px">${ru ? `без ${M.pending} поз. с ценой «уточняется»` : `${M.pending} item(s) with price pending not included`}</small>` : ''}</span><b>${money(M.total)}</b></div>` : `<p class="note">${ru ? 'Выберите что-нибудь новое, и здесь появится список материалов.' : 'Pick something new and the material list shows up here.'}</p>`}
+  <div class="etot" style="font-size:18px"><span>${ru ? 'Всего' : 'Total'}</span><b>${money(E.total + M.total)}</b></div>
+  <p class="note">${ru ? 'Это примерная смета. Точная цена после замера.' : 'This is an approximate estimate. Final price after measuring on site.'}</p>
   <button id="estReset" style="width:100%;margin-top:6px">${ru ? 'Сбросить галочки' : 'Reset checkmarks'}</button>`; }
 document.addEventListener('change', e => { const c = e.target.closest('#body [data-e], #body [data-q]'); if (!c) return; st.est = st.est || { on: {}, q: {} }; st.est.on = st.est.on || {}; st.est.q = st.est.q || {};
   if (c.dataset.e) st.est.on[c.dataset.e] = c.checked; else st.est.q[c.dataset.q] = Math.max(0, Math.round(+c.value || 0));
@@ -889,7 +941,7 @@ function sumHTML() {
     if (o.url) lk = ` · ${storeLink(o)}`; else if (k === 'faucet' && o.q) lk = ` · ${link(o)}`; else if ((o.q || o.amz) && k !== 'faucet') lk = ` · ${alink(o, o.q || o.amz)}`;
     if (k === 'glass' && st.layout === 'shower' && o.id === 'curtain') {}
     return `<div><span>${t('k_' + k)}</span><b style="font-weight:600">${esc(nm(o))}${o.code ? ' ' + o.code : ''}${lk}</b></div>`; }).join('');
-  const et = estNow().total; return `<h2>${t('h_sum')}</h2><div class="sum">${rows}${et ? `<div><span>${LANG === 'ru' ? 'Смета (работа)' : 'Estimate (labor)'}</span><b style="font-weight:600">${money(et)}</b></div>` : ''}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><button id="hqsum" style="width:100%;margin-top:6px;background:#c9a35a;color:#241711;font-weight:600">${t('hq_sum')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
+  const et = estNow().total, mt = matNow().total, ru_ = LANG === 'ru'; return `<h2>${t('h_sum')}</h2><div class="sum">${rows}${et ? `<div><span>${ru_ ? 'Работа' : 'Labor'}</span><b style="font-weight:600">${money(et)}</b></div>` : ''}${mt ? `<div><span>${ru_ ? 'Материалы' : 'Materials'}</span><b style="font-weight:600">${money(mt)}</b></div>` : ''}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><button id="hqsum" style="width:100%;margin-top:6px;background:#c9a35a;color:#241711;font-weight:600">${t('hq_sum')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
 }
 function renderHbar() { const ru = LANG === 'ru', hb = document.getElementById('hbar'); if (!hb) return;
   hb.innerHTML = `<button data-hb="est" aria-pressed="${tab === 'est'}">${ru ? 'Смета' : 'Estimate'}</button><button data-hb="g">${ru ? 'Рендеры' : 'Renders'}</button><button data-hb="r" class="rb">${ru ? 'Рендер' : 'Render'}</button><button data-hb="hq" class="rb">${ru ? 'HQ фото' : 'HQ photo'}</button>`; }
