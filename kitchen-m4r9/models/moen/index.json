@@ -1,0 +1,160 @@
+{
+ "units": "meters",
+ "bbox": "[width, height, depth]",
+ "models": [
+  {
+   "file": "eva_valve.glb",
+   "preview": "eva_valve.png",
+   "moen_sku": "T2132",
+   "part": "valve",
+   "bbox_m": [
+    0.191,
+    0.191,
+    0.086
+   ],
+   "tris": 51422,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "eva_head.glb",
+   "preview": "eva_head.png",
+   "moen_sku": "T2132",
+   "part": "head",
+   "bbox_m": [
+    0.089,
+    0.136,
+    0.201
+   ],
+   "tris": 58200,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "align_valve.glb",
+   "preview": "align_valve.png",
+   "moen_sku": "T3293",
+   "part": "valve",
+   "bbox_m": [
+    0.177,
+    0.177,
+    0.106
+   ],
+   "tris": 29510,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "align_head.glb",
+   "preview": "align_head.png",
+   "moen_sku": "T3293",
+   "part": "head",
+   "bbox_m": [
+    0.173,
+    0.18,
+    0.279
+   ],
+   "tris": 58199,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "align_spout.glb",
+   "preview": "align_spout.png",
+   "moen_sku": "T3293",
+   "part": "spout",
+   "bbox_m": [
+    0.072,
+    0.077,
+    0.188
+   ],
+   "tris": 10846,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "brantford_valve.glb",
+   "preview": "brantford_valve.png",
+   "moen_sku": "T2152",
+   "part": "valve",
+   "bbox_m": [
+    0.177,
+    0.177,
+    0.078
+   ],
+   "tris": 25310,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "brantford_head.glb",
+   "preview": "brantford_head.png",
+   "moen_sku": "T2152",
+   "part": "head",
+   "bbox_m": [
+    0.089,
+    0.136,
+    0.201
+   ],
+   "tris": 58200,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "dartmoor_valve.glb",
+   "preview": "dartmoor_valve.png",
+   "moen_sku": "T2182",
+   "part": "valve",
+   "bbox_m": [
+    0.173,
+    0.173,
+    0.11
+   ],
+   "tris": 15830,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "dartmoor_head.glb",
+   "preview": "dartmoor_head.png",
+   "moen_sku": "T2182",
+   "part": "head",
+   "bbox_m": [
+    0.101,
+    0.143,
+    0.201
+   ],
+   "tris": 47616,
+   "origin": "wall mount point (back face center), faces -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "align6190_sink.glb",
+   "preview": "align6190_sink.png",
+   "moen_sku": "6190",
+   "part": "sink",
+   "bbox_m": [
+    0.051,
+    0.161,
+    0.164
+   ],
+   "tris": 38718,
+   "origin": "base bottom center, spout toward -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  },
+  {
+   "file": "genta_sink.glb",
+   "preview": "genta_sink.png",
+   "moen_sku": "6702",
+   "part": "sink",
+   "bbox_m": [
+    0.148,
+    0.188,
+    0.167
+   ],
+   "tris": 58200,
+   "origin": "base bottom center, spout toward -Y",
+   "source": "https://assets.moen.com/shared/docs/cad-drawings/"
+  }
+ ]
+}
