@@ -61,6 +61,15 @@ const TILES = [
   ['equilibrio', 'Equilibrio Gray encaustic cement', 'deco', 8, 8, '#9b9a97', 'available-in-store-only/equilibrio-gray-encaustic-cement-tile-100566579.html'],
   ['clementina', 'Clementina encaustic cement', 'deco', 8, 8, '#b9a58c', 'patterned-floors/clementina-encaustic-cement-tile-100899111.html'],
 ].map(T);
+// black & white checkerboard (Home Depot). look 'bw': c = light square, c2 = dark square, w = one square in inches
+TILES.push(...[
+  ['bw-gotham', 'Merola Gotham 1" checkerboard mosaic', 1, '#f1f0eb', '#1b1b1c', 'Merola-Tile-Gotham-1-in-Square-Black-and-White-Checkerboard-12-in-x-12-in-Porcelain-Floor-and-Wall-Mosaic-Tile-9-8-sq-ft-Case-FJBG1SBWC/336910299'],
+  ['bw-fkotck1', 'Merola Checkerboard Square Glossy mosaic', 1, '#f4f4f1', '#121213', 'Merola-Tile-Checkerboard-Square-Glossy-12-in-x-12-in-x-5-mm-Porcelain-Mosaic-Tile-FKOTCK1/205941661'],
+  ['bw-metroquad', 'Merola Metro Quad Checkerboard Glossy', 2, '#f3f3f0', '#151516', 'Merola-Tile-Metro-Quad-Checkerboard-Glossy-Black-and-White-11-3-4-in-x-11-3-4-in-Porcelain-Mosaic-Tile-9-8-sq-ft-Case-FTCM2QCGBW/315174209'],
+  ['bw-squire', 'Merola Squire Quad Matte Checkerboard', 3, '#ecebe6', '#232324', 'Merola-Tile-Squire-Quad-Matte-Checkerboard-12-1-2-in-x-12-1-2-in-Porcelain-Mosaic-Tile-11-1-sq-ft-Case-FKOSQ035/205789443'],
+  ['bw-chextile', 'MSI Nero Carrara Chextile 17×17 (marble look)', 8.5, '#e8e6e1', '#2a2a2c', 'MSI-Nero-Carrara-Chextile-Matte-Porcelain-Checkered-Tile-17-in-x-17-in-Floor-and-Wall-14-07-sq-ft-Case-NNERCARCH1717C/330321322'],
+  ['bw-checker2', 'Merola Checker II 17⅝×17⅝', 8.8, '#efeee9', '#1d1d1e', 'Merola-Tile-Checker-II-17-5-8-in-x-17-5-8-in-Ceramic-Floor-and-Wall-Tile-13-14-sq-ft-Case-FPECKR2/325997162'],
+].map(a => ({ id: a[0], name: a[1], look: 'bw', w: a[2], l: a[2], c: a[3], c2: a[4], url: HD + a[5], pat: 'rect' })));
 
 const L = (a) => ({ id: a[0], name: a[1], line: a[2], w: a[3], l: a[4], c: a[5], url: FD + a[6], look: a[7] || 'wood', pat: a[7] === 'stone' || a[7] === 'marble' ? 'rect' : (a[8] || 'plank') });
 const LVP = [
