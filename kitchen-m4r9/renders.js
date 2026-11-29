@@ -22,14 +22,16 @@
     ov.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === ov || (b && b.dataset.a === 'x')) { ov.hidden = true; ov.innerHTML = ''; } });
     const put = r => tx('readwrite', s => s.put(r)), all = async () => ((await tx('readonly', s => s.getAll())) || []).filter(r => r.page === o.page).sort((a, b) => b.id - a.id);
     const copy = async (txt, btn) => { try { await navigator.clipboard.writeText(txt); } catch (e) { prompt('', txt); } btn.textContent = t().copied; };
+    let gList = [];
     function open(r, msg) { const L = t();
       show(`<h3>${r.hq ? L.hq : L.render}</h3><img class="m" src="${r.url}" alt="">${msg ? `<p style="margin:6px 0;color:#d9cfc4">${msg}</p>` : ''}<b style="display:block;margin-top:8px">${L.mats}</b><pre>${esc(r.mats || '')}</pre>
         <div class="r"><button data-a="cm">${L.copyM}</button><button data-a="cc">${L.copyC}</button><button data-a="dl">${L.dl}</button>${r.hq ? '' : `<button class="pri" data-a="hq">${L.hq}</button>`}<button data-a="del">${L.del}</button><button data-a="x">${L.close}</button></div>`);
+      const mi = ov.querySelector('img.m'); mi.style.cursor = 'zoom-in'; mi.onclick = () => { if (!window.nezerLightbox) return; const L2 = gList.length && gList.some(x => x.id === r.id) ? gList : [r]; nezerLightbox(L2.map(x => ({ url: x.url, label: x.hq ? t().hqTag : '' })), L2.findIndex(x => x.id === r.id)); };
       ov.querySelector('.r').onclick = async e => { const a = e.target.dataset.a; if (a === 'cm') copy(r.mats || '', e.target); if (a === 'cc') copy(r.code || '', e.target);
         if (a === 'dl') { const l = document.createElement('a'); l.href = r.url; l.download = `nezer-${o.page}-${r.id}.jpg`; document.body.appendChild(l); l.click(); l.remove(); }
         if (a === 'hq') { ov.hidden = true; o.hq && o.hq(r); }
         if (a === 'del') { await tx('readwrite', s => s.delete(r.id)); gallery(); } }; }
-    async function gallery() { const L = t(), list = await all();
+    async function gallery() { const L = t(), list = await all(); gList = list;
       show(`<h3>${L.renders}</h3>${list.length ? `<div class="g">${list.map(r => `<div data-id="${r.id}"><img src="${r.url}" alt="">${r.hq ? `<span>${L.hqTag}</span>` : ''}</div>`).join('')}</div>` : `<p>${L.none}</p>`}<div class="r"><button data-a="x">${L.close}</button></div>`);
       ov.querySelectorAll('.g [data-id]').forEach(el => el.onclick = () => open(list.find(r => r.id === +el.dataset.id))); }
     let busy = false;

@@ -116,7 +116,8 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <button id="toModel" class="tomodel" hidden>↑ Модель</button>
 </aside>
 <script src="rooms.js"></script>
-<script src="hq.js"></script>
+<script src="lightbox.js?v=22"></script>
+<script src="hq.js?v=22"></script>
 <script src="notes.js"></script>
 <script src="popular.js"></script>
 <script src="extras_data.js?v=21"></script>
@@ -1300,14 +1301,14 @@ const when = id => new Date(id).toLocaleString('ru-RU', { day: 'numeric', month:
 function showRender(id, msg){
   const L = gallery.list, i = L.findIndex(x => x.id === id), r = L[i]; if (!r){ rov.hidden = true; return; }
   rov.hidden = false;
-  rov.innerHTML = `<div class="rbox wide"><img src="${r.url}" alt="Рендер кухни">
+  rov.innerHTML = `<div class="rbox wide"><img src="${r.url}" alt="Рендер кухни" style="cursor:zoom-in">
     <p>${msg ? `<b style="color:var(--ink)">${esc(msg)}</b> ` : ''}${esc(when(r.id))} · ${esc(descOf(r.cfg))}</p>
     ${matHTML(r.cfg)}
     <div class="rrow">${i < L.length - 1 ? '<button data-nav="1">← Предыдущий</button>' : ''}${i > 0 ? '<button data-nav="-1">Следующий →</button>' : ''}
       <button data-act="apply">Вернуть этот дизайн</button><button data-act="dl">Скачать</button>
       <button data-act="copy">Скопировать код дизайна</button><button data-act="mats">Скопировать материалы</button><button data-act="hq" class="rbtn">Фото высокого качества (HQ)</button><button data-act="del">Удалить</button><button data-act="close">Закрыть</button></div>
     <p style="font-size:12.5px">Сохранить картинку: «Скачать» или удерживайте её (на компьютере правая кнопка мыши). Для фотореалистичного фото нажмите «Фото высокого качества (HQ)».</p></div>`;
-  rov.onclick = async e => { const b = e.target.closest('button'); if (!b){ if (e.target === rov){ rov.hidden = true; rov.innerHTML = ''; } return; }
+  rov.onclick = async e => { if (e.target.matches('.rbox > img') && window.nezerLightbox){ nezerLightbox(L.map(x => ({ url: x.url, label: x.hq ? 'HQ' : '' })), i); return; } const b = e.target.closest('button'); if (!b){ if (e.target === rov){ rov.hidden = true; rov.innerHTML = ''; } return; }
     if (b.dataset.nav) return showRender(L[i + +b.dataset.nav].id);
     const a = b.dataset.act;
     if (a === 'close'){ rov.hidden = true; rov.innerHTML = ''; }

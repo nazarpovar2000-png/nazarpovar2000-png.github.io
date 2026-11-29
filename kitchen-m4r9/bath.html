@@ -68,14 +68,15 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <div class="body" id="body"></div>
 </aside>
 <div id="big" hidden><div class="bx"><canvas id="bigcv"></canvas><div class="bi" id="bigi"></div><button id="bigx" data-t="close">Close</button></div></div>
-<script src="rooms.js?v=21"></script>
-<script src="hq.js?v=21"></script>
-<script src="notes.js?v=21"></script>
-<script src="popular.js?v=21"></script>
-<script src="extras_data.js?v=21"></script>
-<script src="extras.js?v=21"></script>
-<script src="renders.js?v=21"></script>
-<script src="bath_data.js?v=21"></script>
+<script src="rooms.js?v=22"></script>
+<script src="lightbox.js?v=22"></script>
+<script src="hq.js?v=22"></script>
+<script src="notes.js?v=22"></script>
+<script src="popular.js?v=22"></script>
+<script src="extras_data.js?v=22"></script>
+<script src="extras.js?v=22"></script>
+<script src="renders.js?v=22"></script>
+<script src="bath_data.js?v=22"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -985,7 +986,9 @@ function matText() { const d = document.createElement('div'); d.innerHTML = sumH
 function snapNow() { controls.update(); cutaway(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', .92); }
 // HQ = the current view plus two more angles of the same design
 async function hqShots() { const p0 = camera.position.clone(), t0 = controls.target.clone(), v0 = curV, out = [{ label: LANG === 'ru' ? 'Ваш вид' : 'Your view', url: snapNow() }];
-  for (const v of ['van', 'tub']) { goView(v, true); controls.update(); out.push({ label: t('v_' + v), url: snapNow() }); }
+  const HV = { van: [[-.85, 1.6, .3], [X1, 1.05, 0]], tub: [[1.3, 1.6, -.35], [X0, .95, 0]] }, f0 = camera.fov; camera.fov = 70; camera.updateProjectionMatrix();
+  for (const v of ['van', 'tub']) { goView(v, true); camera.position.set(...HV[v][0]); controls.target.set(...HV[v][1]); controls.update(); out.push({ label: t('v_' + v), url: snapNow() }); }
+  camera.fov = f0; camera.updateProjectionMatrix();
   camera.position.copy(p0); controls.target.copy(t0); controls.update(); curV = v0; anim.t = 1; document.querySelectorAll('#views [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v0)); return out; }
 const hqDone = url => { if (window.__rend) window.__rend.addHQ(url); };
 function hqStart() { if (!window.nezerHQ) return; nezerHQ.start({ page: 'kitchen2-bath', lang: LANG, getSnapshot: async () => snapNow(), getSnapshots: hqShots, getCode: code, getMaterials: matText, onDone: hqDone }); }

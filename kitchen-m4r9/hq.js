@@ -37,7 +37,7 @@
   const idsOf = j => j.ids || [j.id];
   function showDone(res, id) { const L = t(), list = Array.isArray(res) ? res : [{ url: res }], many = list.length > 1;
     show(`<h3>${L.done}</h3>${many ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">` : ''}${list.map((r, i) => `<div>${r.label && many ? `<p style="margin:2px 0;font-size:12.5px">${esc(r.label)}</p>` : ''}<img src="${r.url}" alt="" data-i="${i}" style="${many ? 'max-height:40vh;cursor:zoom-in' : ''}"></div>`).join('')}${many ? '</div>' : ''}<p style="font-size:12.5px">${L.note}</p><div class="hr"><button class="pri" data-hq="dl">${L.dl}${many ? ` (${list.length})` : ''}</button><button data-hq="close">${L.close}</button></div>`, true);
-    ov.querySelectorAll('img[data-i]').forEach(im => im.onclick = () => { if (many) window.open().document.write(`<img src="${im.src}" style="max-width:100%">`); });
+    ov.querySelectorAll('img[data-i]').forEach(im => { im.style.cursor = 'zoom-in'; im.onclick = () => window.nezerLightbox && nezerLightbox(list, +im.dataset.i); });
     ov.querySelector('[data-hq="dl"]').onclick = () => list.forEach((r, i) => setTimeout(() => { const a = document.createElement('a'); a.href = r.url; a.download = `nezer-photo-${String(id).slice(0, 8)}${many ? '-' + (i + 1) : ''}.jpg`; document.body.appendChild(a); a.click(); a.remove(); }, i * 400)); }
   const watching = new Set(), info = {};
   // progress bar + countdown: estimate from server timing (avg of recent renders, queue position)
