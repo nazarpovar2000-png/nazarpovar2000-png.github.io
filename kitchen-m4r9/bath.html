@@ -1020,9 +1020,16 @@ function matText() { const d = document.createElement('div'); d.innerHTML = sumH
   return [...d.querySelectorAll('.sum > div')].map(r => { const sp = r.querySelector('span'), b = r.querySelector('b'); return sp && b ? sp.textContent + ': ' + b.textContent.replace(/\s*·\s*$/, '').trim() : ''; }).filter(Boolean).join('\n'); }
 function snapNow() { controls.update(); cutaway(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', .92); }
 // HQ = the current view plus two more angles of the same design
-async function hqShots() { const p0 = camera.position.clone(), t0 = controls.target.clone(), v0 = curV, out = [{ label: LANG === 'ru' ? 'Ваш вид' : 'Your view', url: snapNow() }];
+// Level shot for HQ: camera kept horizontal (vertical walls and tile lines stay straight), framing kept with a lens shift
+function levelSnap() { controls.update(); const P = camera.position, T = controls.target, dx = T.x - P.x, dy = T.y - P.y, dz = T.z - P.z, hz = Math.hypot(dx, dz), pitch = Math.atan2(dy, hz);
+  if (hz < .05 || Math.abs(pitch) > .6) return snapNow();
+  const q0 = camera.quaternion.clone(), W = renderer.domElement.width, H = renderer.domElement.height;
+  camera.lookAt(P.x + dx, P.y, P.z + dz); const sh = -Math.tan(pitch) / (2 * Math.tan(camera.fov * Math.PI / 360)) * H;
+  camera.setViewOffset(W, H, 0, sh, W, H); cutaway(); renderer.render(scene, camera); const url = renderer.domElement.toDataURL('image/jpeg', .92);
+  camera.clearViewOffset(); camera.quaternion.copy(q0); controls.update(); return url; }
+async function hqShots() { const p0 = camera.position.clone(), t0 = controls.target.clone(), v0 = curV, out = [{ label: LANG === 'ru' ? 'Ваш вид' : 'Your view', url: levelSnap() }];
   const HV = { van: [[-.85, 1.6, .3], [X1, 1.05, 0]], tub: [[1.3, 1.6, -.35], [X0, .95, 0]] }, f0 = camera.fov; camera.fov = 70; camera.updateProjectionMatrix();
-  for (const v of ['van', 'tub']) { goView(v, true); camera.position.set(...HV[v][0]); controls.target.set(...HV[v][1]); controls.update(); out.push({ label: t('v_' + v), url: snapNow() }); }
+  for (const v of ['van', 'tub']) { goView(v, true); camera.position.set(...HV[v][0]); controls.target.set(...HV[v][1]); controls.update(); out.push({ label: t('v_' + v), url: levelSnap() }); }
   camera.fov = f0; camera.updateProjectionMatrix();
   camera.position.copy(p0); controls.target.copy(t0); controls.update(); curV = v0; anim.t = 1; document.querySelectorAll('#views [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v0)); return out; }
 const hqDone = url => { if (window.__rend) window.__rend.addHQ(url); };
@@ -1046,7 +1053,7 @@ window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom
 window.__rend = window.nezerRenders ? nezerRenders.init({ page: 'kitchen2-bath', lang: LANG, mount: document.getElementById('views'), snap: async () => snapNow(), getCode: code, getMaterials: matText, hq: () => hqStart() }) : null;
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG, onDone: hqDone });
 if (window.nezerPop) nezerPop.load('kitchen2-bath', LANG).then(() => { const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; });
-window.__bath = { camera, controls, st, goView, apply, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
+window.__bath = { camera, controls, st, goView, apply, hqShots, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
 </script>
 <script>
 // Visit log -> Supabase (same table and phone notification as the closet page). Owner devices are skipped: open once with ?owner=1.
