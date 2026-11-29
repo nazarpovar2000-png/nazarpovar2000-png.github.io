@@ -94,18 +94,12 @@ const LVP = [
   ['newcastle', 'Newcastle Carlisle', 'NuCore Performance', 9, 60, '#9b8f80', 'available-in-store-only/newcastle-carlisle-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-100925528.html'],
   ['whistling', 'Whistling Hills', 'NuCore Performance', 9, 60, '#a88d6c', 'nucore-performance-flooring/whistling-hills-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-100698356.html'],
   ['maison-gris', 'Maison Gris', 'NuCore Performance', 9, 60, '#a29c94', 'available-in-store-only/maison-gris-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-100958339.html'],
-  ['black-marble', 'Black Marble (stone look)', 'NuCore', 12, 24, '#2a2a2c', 'available-in-store-only/black-marble-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-100844141.html', 'marble'],
-  ['carrara-lvt', 'Carrara Marble tile (stone look)', 'NuCore', 12, 24, '#e8e7e3', 'rigid-core-luxury-vinyl-plank-and-tile/carrara-marble-rigid-core-luxury-vinyl-tile---cork-back-100593607.html', 'marble'],
   ['summer-suede', 'Summer Suede', 'DuraLux', 7, 48, '#b59b7e', 'duralux-performance-flooring/summer-suede-waterproof-rigid-core-luxury-vinyl-plank---foam-pad-197913155.html'],
   ['soho', 'Soho 6×36', 'DuraLux', 6, 36, '#7d5a3f', 'duralux-performance-flooring/soho-waterproof-rigid-core-luxury-vinyl-plank-100956853.html'],
   ['rocky-road', 'Rocky Road', 'DuraLux', 7, 48, '#6d5848', 'duralux-performance-flooring/rocky-road-waterproof-rigid-core-luxury-vinyl-plank---foam-pad-141369283.html'],
   ['rustic-frost', 'Rustic Frost 7×48', 'DuraLux', 7, 48, '#9a948c', 'duralux-performance-flooring/rustic-frost-waterproof-rigid-core-luxury-vinyl-plank---foam-pad-101070209.html'],
   ['alpine', 'Alpine Summit 6×36', 'DuraLux', 6, 36, '#b9b4ac', 'duralux-performance-flooring/alpine-summit-waterproof-rigid-core-luxury-vinyl-plank-101135200.html'],
   ['platinum', 'Platinum Harvest 6×36', 'DuraLux', 6, 36, '#bfa17b', 'duralux-performance-flooring/platinum-harvest-waterproof-rigid-core-luxury-vinyl-plank-101075224.html'],
-  ['champagne', 'Champagne Limestone 12×24 (stone look)', 'DuraLux', 12, 24, '#e4dccd', 'duralux-performance-flooring/champagne-limestone-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101070175.html', 'stone'],
-  ['bianco-matte', 'Bianco Matte 12×24 (stone look)', 'DuraLux', 12, 24, '#e9e7e2', 'duralux-performance-flooring/bianco-matte-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101070167.html', 'stone'],
-  ['brushed-silver', 'Brushed Silver 12×24 (stone look)', 'DuraLux', 12, 24, '#a7a6a2', 'duralux-performance-flooring/brushed-silver-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101070191.html', 'stone'],
-  ['valentino', 'White Valentino 12×24 (stone look)', 'DuraLux', 12, 24, '#ecebe6', 'duralux-performance-flooring/white-valentino-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101070183.html', 'marble'],
   ['iced-oak', 'Iced Oak 7×48', 'DuraLux', 7, 48, '#dcd6cb', 'duralux-performance-flooring/iced-oak-waterproof-rigid-core-luxury-vinyl-plank---foam-pad-101075257.html'],
   ['boardwalk', 'Boardwalk Oak 7×48', 'DuraLux', 7, 48, '#a88a6c', 'duralux-performance-flooring/boardwalk-oak-waterproof-rigid-core-luxury-vinyl-plank---foam-pad-101068492.html'],
   ['alamo', 'Alamo Oak 7×48', 'DuraLux', 7, 48, '#8c6a4c', 'duralux-performance-flooring/alamo-oak-waterproof-rigid-core-luxury-vinyl-plank---foam-pad-101068468.html'],
@@ -115,7 +109,55 @@ const LVP = [
   ['tower-mill', 'Tower Mill Oak 7×48', 'DuraLux', 7, 48, '#8e8984', 'duralux-performance-flooring/tower-mill-oak-waterproof-oak-rigid-core-luxury-vinyl-plank---foam-pad-101074748.html'],
   ['windy-gap', 'Windy Gap Oak 7×48', 'DuraLux', 7, 48, '#cdbb9f', 'duralux-performance-flooring/windy-gap-oak-waterproof-oak-rigid-core-luxury-vinyl-plank---foam-pad-100997188.html'],
   ['smokey', 'Smokey Oak', 'DuraLux', 7, 48, '#7c7570', 'duralux-performance-flooring/smokey-oak-rigid-core-luxury-vinyl-plank---foam-back-100997238.html'],
+  ['riverstone', 'Riverstone Oak 5–9×48', 'NuCore', 7, 48, '#8f8b84', 'nucore-flooring/riverstone-oak-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-101074615.html'],
+  ['kendall', 'Kendall Creek', 'NuCore', 7, 48, '#a98a68', 'nucore-flooring/kendall-creek-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-101377257.html'],
+  ['light-gray-plank', 'Light Gray plank', 'Rigid core', 7, 48, '#b7b3ad', 'available-in-store-only/light-gray-rigid-core-luxury-vinyl-plank---cork-back-100376938.html'],
 ].map(L);
+
+// luxury vinyl TILE (stone, marble and concrete looks). [id, name, line, w, l, color, path, look]
+const V = (a) => ({ id: a[0], name: a[1], line: a[2], w: a[3], l: a[4], c: a[5], url: FD + a[6], look: a[7] || 'stone', pat: 'rect' });
+const LVT = [
+  ['black-marble', 'Black Marble (stone look)', 'NuCore', 12, 24, '#2a2a2c', 'available-in-store-only/black-marble-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-100844141.html', 'marble'],
+  ['carrara-lvt', 'Carrara Marble tile (stone look)', 'NuCore', 12, 24, '#e8e7e3', 'rigid-core-luxury-vinyl-plank-and-tile/carrara-marble-rigid-core-luxury-vinyl-tile---cork-back-100593607.html', 'marble'],
+  ['champagne', 'Champagne Limestone 12×24 (stone look)', 'DuraLux', 12, 24, '#e4dccd', 'duralux-performance-flooring/champagne-limestone-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101070175.html', 'stone'],
+  ['bianco-matte', 'Bianco Matte 12×24 (stone look)', 'DuraLux', 12, 24, '#e9e7e2', 'duralux-performance-flooring/bianco-matte-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101070167.html', 'stone'],
+  ['brushed-silver', 'Brushed Silver 12×24 (stone look)', 'DuraLux', 12, 24, '#a7a6a2', 'duralux-performance-flooring/brushed-silver-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101070191.html', 'stone'],
+  ['valentino', 'White Valentino 12×24 (stone look)', 'DuraLux', 12, 24, '#ecebe6', 'duralux-performance-flooring/white-valentino-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101070183.html', 'marble'],
+  ['veleta', 'Veleta Bianca 18×36', 'NuCore', 18, 36, '#ece9e3', 'nucore-flooring/veleta-bianca-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-101365294.html', 'marble'],
+  ['tavira', 'Tavira Gris 12×24', 'NuCore', 12, 24, '#9c9a95', 'nucore-flooring/tavira-gris-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-101365286.html', 'cement'],
+  ['riaza', 'Riaza Smoke 12×24', 'NuCore', 12, 24, '#6e6c69', 'nucore-flooring/riaza-smoke-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-101365658.html', 'cement'],
+  ['ankara', 'Ankara Marble 16×32', 'NuCore', 16, 32, '#e6e2da', 'nucore-flooring/ankara-marble-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-101370153.html', 'marble'],
+  ['savona', 'Savona Gray 18×36', 'DuraLux', 18, 36, '#5e5d5b', 'duralux-performance-flooring/savona-gray-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101300937.html', 'stone'],
+  ['avorio', 'Avorio Beige 18×36', 'DuraLux', 18, 36, '#ddd2bf', 'duralux-performance-flooring/avorio-beige-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101300960.html', 'stone'],
+  ['torino', 'Torino Grigio 18×36', 'DuraLux', 18, 36, '#a99d8d', 'duralux-performance-flooring/torino-grigio-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101300952.html', 'stone'],
+  ['nero-marquina', 'Nero Marquina 18×36', 'DuraLux', 18, 36, '#232324', 'duralux-performance-flooring/nero-marquina-waterproof-rigid-core-luxury-vinyl-tile--foam-pad-101300945.html', 'marble'],
+  ['ferentino', 'Ferentino Noche Checkerboard 18×36', 'DuraLux', 18, 36, '#8a8070', 'duralux-performance-flooring/ferentino-noche-checkerboard-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-101300929.html', 'check'],
+  ['smoky-opal', 'Smoky Opal 18×36', 'DuraLux', 18, 36, '#8d8a86', 'available-in-store-only/smoky-opal-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-100899327.html', 'marble'],
+  ['silver-fan', 'Silver Fan Gray 12×24', 'DuraLux', 12, 24, '#9b9a97', 'duralux-performance-flooring/silver-fan-gray-waterproof-gray-rigid-core-luxury-vinyl-tile---foam-pad-100898634.html', 'stone'],
+  ['travertine-mist', 'Travertine Mist 12×24', 'DuraLux', 12, 24, '#c9c3b8', 'duralux-performance-flooring/travertine-mist-waterproof-rigid-core-luxury-vinyl-plank---foam-pad-100992650.html', 'stone'],
+  ['stampede', 'Stampede Concrete', 'DuraLux', 12, 24, '#8f8c87', 'duralux-performance-flooring/stampede-concrete-rigid-core-luxury-vinyl-tile---foam-back-100899293.html', 'cement'],
+  ['silver-fantasy', 'Silver Fantasy Gray', 'Rigid core', 12, 24, '#a3a3a0', 'available-in-store-only/silver-fantasy-gray-rigid-core-luxury-vinyl-tile---foam-back-100584648.html', 'marble'],
+  ['cityscape', 'Cityscape 12×24', 'Rigid core', 12, 24, '#878480', 'rigid-core-luxury-vinyl-plank-and-tile/cityscape-rigid-core-luxury-vinyl-tile---foam-back-100582907.html', 'cement'],
+  ['gray-marble', 'Gray Marble', 'NuCore', 12, 24, '#a9a8a5', 'nucore-flooring/gray-marble-luxury-vinyl-tile---cork-back-100844166.html', 'marble'],
+  ['strada', 'Strada Marble', 'NuCore', 12, 24, '#d8d4cc', 'nucore-flooring/strada-marble-tile-luxury-vinyl-tile---cork-back-100844174.html', 'marble'],
+  ['firenze', 'Firenze Polished Marble 24×48', 'NuCore', 24, 48, '#eeece8', 'nucore-flooring/firenze-polished-marble-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-100785286.html', 'marble'],
+  ['light-grey-marble', 'Light Grey Marble', 'Rigid core', 12, 24, '#cfcdc9', 'available-in-store-only/light-grey-marble-rigid-core-luxury-vinyl-tile---cork-back-100779347.html', 'marble'],
+  ['staccato', 'Staccato Stone', 'NuCore', 12, 24, '#a59d92', 'nucore-flooring/staccato-stone-luxury-vinyl-tile---cork-back-100844158.html', 'stone'],
+  ['volkas-foam', 'Volkas Marble', 'Rigid core', 12, 24, '#e5e3df', 'available-in-store-only/volkas-marble-waterproof-rigid-core-luxury-vinyl-tile---foam-pad-100900125.html', 'marble'],
+  ['volakas-back', 'Volakas Marble (foam back)', 'Rigid core', 12, 24, '#e2e1dd', 'available-in-store-only/volakas-marble-rigid-core-luxury-vinyl-tile---foam-back-100582840.html', 'marble'],
+  ['volakas-stone', 'Volakas Stone Marble', 'Rigid core', 12, 24, '#dedcd7', 'available-in-store-only/volakas-stone-marble-rigid-core-luxury-vinyl-tile---foam-back-100780287.html', 'marble'],
+  ['wind-grey', 'Wind Grey Woven', 'Rigid core', 12, 24, '#8e8e8c', 'available-in-store-only/wind-grey-woven-rigid-core-luxury-vinyl-tile-100780147.html', 'slate'],
+  ['hearthstone', 'Hearthstone Beige Woven', 'Rigid core', 12, 24, '#bfb19c', 'available-in-store-only/hearthstone-beige-woven-rigid-core-luxury-vinyl-tile-100780154.html', 'slate'],
+  ['gray-grouted', 'Gray Grouted', 'Rigid core', 12, 24, '#8f8d89', 'available-in-store-only/gray-grouted-rigid-core-luxury-vinyl-tile---cork-back-100376904.html', 'cement'],
+  ['dark-gray-grouted', 'Dark Gray Grouted', 'Rigid core', 12, 24, '#55534f', 'available-in-store-only/dark-gray-grouted-rigid-core-luxury-vinyl-tile---cork-back-100376888.html', 'cement'],
+  ['rustic-gray-grouted', 'Rustic Gray Grouted', 'Rigid core', 12, 24, '#7d7871', 'available-in-store-only/rustic-gray-grouted-rigid-core-luxury-vinyl-tile--cork-back-100376896.html', 'slate'],
+  ['white-grouted', 'White Grouted 7×48', 'Rigid core', 7, 48, '#e4e2dc', 'rigid-core-luxury-vinyl-plank-and-tile/white-grouted-rigid-core-luxury-vinyl-tile---cork-back-100376862.html', 'stone'],
+  ['ivory-grouted', 'Ivory Grouted', 'Rigid core', 12, 24, '#e1d8c6', 'ivory-grouted-style-tile-with-cork-back-100376870.html', 'stone'],
+  ['portland', 'Portland', 'Rigid core', 12, 24, '#9a958d', 'available-in-store-only/portland-rigid-core-luxury-vinyl-tile---cork-back-100519214.html', 'cement'],
+  ['urban-walk', 'Urban Walk', 'Rigid core', 12, 24, '#7b7873', 'available-in-store-only/urban-walk-rigid-core-luxury-vinyl-tile---cork-back-100519248.html', 'cement'],
+  ['crescent-bay', 'Crescent Bay 12×24 (hybrid resilient)', 'Optimax', 12, 24, '#cfc6b6', 'optimax-flooring/crescent-bay-waterproof-hybrid-resilient-plank---cork-pad-101156255.html', 'stone'],
+  ['montecito', 'Montecito 12×24 (hybrid resilient)', 'Optimax', 12, 24, '#b9ad99', 'optimax-flooring/montecito-waterproof-hybrid-resilient-plank---cork-pad-101156248.html', 'stone'],
+].map(V);
 
 // shower systems (Home Depot). kind drives the 3D model: match | rain | rainSq | bar | dual | dualSq
 const SHOWERS = [
@@ -145,5 +187,5 @@ const GLASS = [
   { id: 'divide', type: 'panel', glass: 'fluted', frame: 'full', where: 'both', en: 'VIGO Divide fluted glass panel 34"', ru: 'VIGO Divide, рифлёное стекло 34"', d: { en: 'Framed, fluted 3/8" glass', ru: 'В раме, рифлёное стекло 10 мм' }, url: HD + 'VIGO-Divide-34-in-W-x-74-in-H-Framed-Fixed-Shower-Screen-Door-in-Matte-Black-with-3-8-in-10mm-Fluted-Glass-VG6090MBFL3474/323900814' },
   { id: 'zenith-tint', type: 'panel', glass: 'tint', frame: 'none', where: 'both', en: 'VIGO Zenith black tint panel 34"', ru: 'VIGO Zenith, тонированное стекло 34"', d: { en: 'Frameless, black tint glass', ru: 'Без рамы, тёмное стекло' }, url: HD + 'VIGO-Zenith-34-in-W-x-74-in-H-Frameless-Fixed-Shower-Screen-Door-in-Matte-Black-with-3-8-in-10mm-Black-Tint-Glass-VG6075MBBLK3474/314211368' },
 ];
-window.BATH_DATA = { TILES, LVP, SHOWERS, GLASS };
+window.BATH_DATA = { TILES, LVP, LVT, SHOWERS, GLASS };
 })();
