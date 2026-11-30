@@ -595,8 +595,10 @@ const pulls = [];
 const fixG = new THREE.Group(); scene.add(fixG);
 let fixTok = 0; const GLB = {}, gltf = new GLTFLoader();
 // real 3D parts from the maker (models/moen): origin = wall mount point, facing out of the wall (+Z)
+// Moen Align CAD parts were exported facing into the wall: turn them 180° (value = depth to bring the plate back to the wall)
+const GLB_FLIP = { align_valve: .106, align_head: 0, align_spout: 0 };
 function glbPart(name, x, y, z, rotY, m, tok, skipSpoutIfMissing) {
-  const put = src => { if (tok !== fixTok || !src) return; const o = src.clone(true); o.traverse(c => { if (c.isMesh) { c.material = m; c.castShadow = true; } }); o.position.set(x, y, z); o.rotation.y = rotY; fixG.add(o); };
+  const put = src => { if (tok !== fixTok || !src) return; const o = src.clone(true); o.traverse(c => { if (c.isMesh) { c.material = m; c.castShadow = true; } }); o.position.set(x, y, z); o.rotation.y = rotY; if (GLB_FLIP[name] !== undefined) { o.rotation.y += Math.PI; o.position.z += GLB_FLIP[name]; } fixG.add(o); };
   if (GLB[name] !== undefined) return put(GLB[name]);
   (GLB['_' + name] = GLB['_' + name] || new Promise(res => gltf.load('models/moen/' + name + '.glb', g => res(g.scene), undefined, () => res(null)))).then(sc => { GLB[name] = sc; put(sc); }); }
 /* ---------- fixture geometry helpers (v18: real profiles instead of flat discs) ---------- */
