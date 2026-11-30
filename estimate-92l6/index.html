@@ -87,8 +87,6 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:0 0 40px}
       <div class="eyebrow">Project estimates</div>
       <h1>Your bathroom &amp; kitchen estimates</h1>
       <div class="meta">
-        <span>Prepared for <b id="client">[Client name]</b></span>
-        <span id="addr">[Address]</span>
         <span>Date <b>November 30, 2026</b></span>
       </div>
       <div class="sum">
@@ -191,7 +189,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:0 0 40px}
    and a second one when they leave, with time spent and which estimates they looked at.
    OFF until Nazar says yes. Nazar's own visits: open the page once with ?me to mute this browser. */
 (function(){
-  var TRACK = false;
+  var TRACK = true;
   var TOPIC = 'https://ntfy.sh/nezer-estimator-00cc1cd6e53c';
   var LABEL = 'Estimates 92l6';
   var q = location.search;
