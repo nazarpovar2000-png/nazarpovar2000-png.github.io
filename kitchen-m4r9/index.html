@@ -118,6 +118,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="rooms.js"></script>
 <script src="lightbox.js?v=22"></script>
 <script src="hq.js?v=22"></script>
+<script src="shared-renders.js?v=1"></script>
 <script src="notes.js?v=30"></script>
 <script src="popular.js"></script>
 <script src="extras_data.js?v=21"></script>
@@ -1261,12 +1262,17 @@ const gallery = { db: null, mem: [], list: [],
   async local(){ try { return (await this.open()) ? await this.req(this.tx('readonly').getAll()) : this.mem.slice(); } catch (e){ return this.mem.slice(); } },
   async load(){ let L = await this.local(); const c = await cloud();
     if (c){ try { const snap = await c.col.get(); L = L.concat(snap.docs.filter(d => d.exists).map(d => d.data())); } catch (e){} }
+    if (window.nezerShared){ const have = new Set(L.map(x => x && Math.round(x.id))); // everyone's renders from the shared cloud list
+      const cl = await nezerShared.list('kitchen2'), cids = new Set(cl.map(x => +x.id));
+      if (!this.synced){ this.synced = true; for (const r of L) if (r && r.url && !cids.has(Math.round(r.id))) nezerShared.add('kitchen2', { id: r.id, url: r.url, thumb: r.thumb, hq: r.hq, meta: { cfg: JSON.parse(JSON.stringify(r.cfg || {})) } }); }
+      for (const x of cl) if (!have.has(+x.id)) L.push({ id: +x.id, url: null, thumb: x.thumb, cfg: (x.meta && x.meta.cfg) || {}, hq: x.hq, shared: true }); }
     const seen = new Set(); this.list = L.filter(x => x && x.id && !seen.has(x.id) && seen.add(x.id)).sort((a, b) => b.id - a.id); return this.list; },
-  async put(o){ const c = await cloud(); let done = false;
+  async put(o){ if (window.nezerShared) nezerShared.add('kitchen2', { id: o.id, url: o.url, thumb: o.thumb, hq: o.hq, meta: { cfg: JSON.parse(JSON.stringify(o.cfg || {})) } });
+    const c = await cloud(); let done = false;
     if (c){ try { const blob = await (await fetch(o.url)).blob(); const a = await c.assets.upload(blob);
       await c.col.doc(String(o.id)).set({ id: o.id, asset: a.id, url: a.url, thumb: o.thumb, cfg: JSON.parse(JSON.stringify(o.cfg)), cloud: true }); done = true; } catch (e){ console.warn('cloud save failed', e); } }
     if (!done){ try { if (await this.open()) await this.req(this.tx('readwrite').put(o)); else this.mem.push(o); } catch (e){ this.mem.push(o); } }
-    await this.load(); for (const x of this.list.slice(40)) await this.del(x.id, true); if (this.list.length > 40) await this.load(); },
+    await this.load(); const own = this.list.filter(x => !x.shared); for (const x of own.slice(40)) await this.del(x.id, true); if (own.length > 40) await this.load(); },
   async del(id, quiet){ const r = this.list.find(x => x.id === id);
     if (r && r.cloud){ const c = await cloud(); if (c){ try { await c.col.doc(String(id)).delete(); if (r.asset) await c.assets.delete(r.asset); } catch (e){} } }
     else { try { if (await this.open()) await this.req(this.tx('readwrite').delete(id)); } catch (e){} this.mem = this.mem.filter(x => x.id !== id); }
@@ -1298,17 +1304,18 @@ async function hqShots(r){ const p0 = camera.position.clone(), t0 = controls.tar
 function hqStart(r, multi){ if (!window.nezerHQ) return; nezerHQ.start({ page: 'kitchen2', lang: LANG, getSnapshot: async () => r.url, getSnapshots: multi ? () => hqShots(r) : null, getCode: () => 'KITCHEN:' + JSON.stringify(r.cfg), getMaterials: () => matText(r.cfg), meta: { cfg: r.cfg }, onDone: hqDone }); }
 async function hqDone(url, job){ await gallery.put({ id: Date.now(), url, thumb: await thumbOf(url), cfg: (job && job.meta && job.meta.cfg) || { ...st, tab: undefined }, hq: true }); if (st.tab === 'renders') render(); }
 const when = id => new Date(id).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-function showRender(id, msg){
+async function showRender(id, msg){
   const L = gallery.list, i = L.findIndex(x => x.id === id), r = L[i]; if (!r){ rov.hidden = true; return; }
+  if (!r.url && window.nezerShared){ r.url = await nezerShared.get(r.id); if (!r.url){ rov.hidden = true; return; } }
   rov.hidden = false;
   rov.innerHTML = `<div class="rbox wide"><img src="${r.url}" alt="Рендер кухни" style="cursor:zoom-in">
     <p>${msg ? `<b style="color:var(--ink)">${esc(msg)}</b> ` : ''}${esc(when(r.id))} · ${esc(descOf(r.cfg))}</p>
     ${matHTML(r.cfg)}
     <div class="rrow">${i < L.length - 1 ? '<button data-nav="1">← Предыдущий</button>' : ''}${i > 0 ? '<button data-nav="-1">Следующий →</button>' : ''}
       <button data-act="apply">Вернуть этот дизайн</button><button data-act="dl">Скачать</button>
-      <button data-act="copy">Скопировать код дизайна</button><button data-act="mats">Скопировать материалы</button><button data-act="hq" class="rbtn">Фото высокого качества (HQ)</button><button data-act="del">Удалить</button><button data-act="close">Закрыть</button></div>
+      <button data-act="copy">Скопировать код дизайна</button><button data-act="mats">Скопировать материалы</button><button data-act="hq" class="rbtn">Фото высокого качества (HQ)</button>${r.shared ? '' : '<button data-act="del">Удалить</button>'}<button data-act="close">Закрыть</button></div>
     <p style="font-size:12.5px">Сохранить картинку: «Скачать» или удерживайте её (на компьютере правая кнопка мыши). Для фотореалистичного фото нажмите «Фото высокого качества (HQ)».</p></div>`;
-  rov.onclick = async e => { if (e.target.matches('.rbox > img') && window.nezerLightbox){ nezerLightbox(L.map(x => ({ url: x.url, label: x.hq ? 'HQ' : '' })), i); return; } const b = e.target.closest('button'); if (!b){ if (e.target === rov){ rov.hidden = true; rov.innerHTML = ''; } return; }
+  rov.onclick = async e => { if (e.target.matches('.rbox > img') && window.nezerLightbox){ { const LU = L.filter(x => x.url); nezerLightbox(LU.map(x => ({ url: x.url, label: x.hq ? 'HQ' : '' })), Math.max(0, LU.indexOf(r))); } return; } const b = e.target.closest('button'); if (!b){ if (e.target === rov){ rov.hidden = true; rov.innerHTML = ''; } return; }
     if (b.dataset.nav) return showRender(L[i + +b.dataset.nav].id);
     const a = b.dataset.act;
     if (a === 'close'){ rov.hidden = true; rov.innerHTML = ''; }
@@ -1325,7 +1332,7 @@ function galleryHTML(){
   const L = gallery.list;
   if (!L.length) return `<h2>Сохранённые рендеры</h2><p class="note">Пока пусто. Нажмите «Рендер» вверху: каждая картинка сохранится здесь вместе с дизайном, и к любому варианту можно будет вернуться.</p>`;
   return `<h2>Сохранённые рендеры (${L.length})</h2><div class="rgal">${L.map((r, k) => `<button data-rview="${r.id}"><img src="${r.thumb}" alt=""><span><b>${k === 0 ? 'Последний' : k === 1 ? 'Предыдущий' : '№' + (L.length - k)}</b> · ${esc(when(r.id))}</span><span class="rd">${esc(descOf(r.cfg))}</span></button>`).join('')}</div>
-    <p class="note">${L.some(x => x.cloud) ? 'Рендеры хранятся в вашем аккаунте Claude и видны на любом устройстве' : 'Рендеры хранятся в этом браузере'} (до 40 последних). Нажмите на картинку, чтобы открыть её, вернуть этот дизайн, скачать или удалить.</p>`;
+    <p class="note">${LANG === 'en' ? 'All renders made on this page, by anyone, are saved here and seen on every device. Click an image to open it, restore that design or download it.' : 'Здесь все рендеры, сделанные на этой странице, кем угодно; их видно на любом устройстве. Нажмите на картинку, чтобы открыть её, вернуть этот дизайн или скачать.'}</p>`;
 }
 
 
