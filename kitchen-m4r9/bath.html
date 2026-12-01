@@ -75,7 +75,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="popular.js?v=23"></script>
 <script src="extras_data.js?v=23"></script>
 <script src="extras.js?v=23"></script>
-<script src="renders.js?v=23"></script>
+<script src="renders.js?v=24"></script>
 <script src="bath_data.js?v=23"></script>
 <script src="kits.js?v=23"></script>
 <script type="module">
@@ -1053,6 +1053,7 @@ window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom
   areaKeys: { shower: ['layout', 'glass', 'kit', 'tile', 'tlay', 'tdir', 'sfloor', 'drain', 'dpos', 'nE', 'pE', 'nR', 'pR', 'nL', 'pL', 'finish'], vanity: ['faucet', 'finish', 'vpaint', 'top'], mirror: ['mirror', 'light', 'finish'], floor: ['floor', 'flay', 'fdir', 'heat', 'base'], walls: ['paint', 'wall', 'ceil', 'wL', 'wB', 'wF', 'wR', 'xL', 'xB', 'xF', 'xR'], door: ['dtype', 'dstyle', 'dcol', 'trim', 'base'] },
   getCfg: () => ({ ...st, est: undefined }), apply: cfg => { for (const k in cfg) if (k in DEF && O[k] && O[k].some(o => o.id === cfg[k])) st[k] = cfg[k]; apply(); renderBody(); } }) : null;
 window.__rend = window.nezerRenders ? nezerRenders.init({ page: 'kitchen2-bath', lang: LANG, mount: document.getElementById('views'), snap: async () => snapNow(), getCode: code, getMaterials: matText, hq: () => hqStart() }) : null;
+if (window.__rend && window.__rend.galleryIfAny) window.__rend.galleryIfAny(); // open on Renders first, like the kitchen (2026-12-01)
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG, onDone: hqDone });
 if (window.nezerPop) nezerPop.load('kitchen2-bath', LANG).then(() => { const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; });
 window.__bath = { camera, controls, st, goView, apply, hqShots, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
