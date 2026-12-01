@@ -107,7 +107,7 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
   <div class="hd">
     <div class="secs rooms" id="rooms" style="margin:0 0 12px"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h1>Конструктор кухни</h1><div class="langs" id="langs"><button data-lang="ru">RU</button><button data-lang="en">EN</button></div></div>
-    <div class="hbar"><button id="estBtn" class="hbtn">Смета</button><button id="galBtn" class="hbtn">Рендеры</button><button id="renderBtn" class="rbtn">Рендер</button><button id="hqBtn" class="rbtn" title="Фото высокого качества">HQ фото</button></div>
+    <div class="hbar"><button id="estBtn" class="hbtn" hidden>Смета</button><button id="galBtn" class="hbtn">Рендеры</button><button id="renderBtn" class="rbtn">Рендер</button><button id="hqBtn" class="rbtn" title="Фото высокого качества">HQ фото</button></div>
     <p class="sub">Выберите образец, и он сразу появится на модели. <button id="reset" style="min-height:28px;font-size:12.5px;padding:0 9px;margin-left:4px">Вернуть оригинал</button></p>
     <div class="secs" id="secs"><button data-sec="kit">Кухня</button><button data-sec="isl">Остров</button></div>
     <div class="tabs" role="tablist" id="tabs"></div>
@@ -1333,6 +1333,7 @@ function galleryHTML(){
 const DEF = { bsh: 'auto', rpaint: 'all', rwall: 'orig', rceil: '7007', rw: {}, light: 'bright', desk: 'orig', dtop: 'quartz', nook: true, wall: 'orig', up: 'orig', isl: 'orig', zone: 'all', hw: 'orig', style: 'bar', fin: 'nickel', hood: 'orig', tile: 'orig', floor: 'orig', panel: 'flat', pfin: 'orig', mw: 'mid', mcol: 'same', leds: {}, temp: 3000, night: false, tab: 'paint', sec: 'kit', secTab: { kit: 'paint', isl: 'ipaint', desk: 'nook' }, hwI: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, hwD: { own: false, hw: 'orig', style: 'bar', fin: 'nickel' }, est: null, xw: {} };
 let st = structuredClone(DEF);
 try { const sv = JSON.parse(localStorage.getItem('kitchen2-cfg') || '{}'); if (sv.wall && !sv.up) sv.up = sv.wall; Object.assign(st, sv); } catch (e) {}
+if (st.tab === 'est') st.tab = DEF.tab; // Estimate hidden for now (Nazar, 2026-12-01)
 const save = () => { try { localStorage.setItem('kitchen2-cfg', JSON.stringify(st)); } catch (e) {} };
 const WALLP = [{ id: 'orig', name: 'Как сейчас (светло-серый)', code: '', hex: '#dcdad4' }, { id: '7007', name: 'Ceiling Bright White', code: 'SW 7007', hex: '#eceee9' }, ...PAINTS.filter(x => !x.wood && x.id !== '7007')];
 const RWALLS = [['back', 'Стена с плитой', () => [bw]], ['sink', 'Стена с мойкой', () => [rw, rj, rw2]], ['pantry', 'Стена с кладовкой', () => [lw, lj]], ['fridge', 'Стена с холодильником', () => [lw2]], ['front', 'Стена напротив плиты', () => [fw]]];
