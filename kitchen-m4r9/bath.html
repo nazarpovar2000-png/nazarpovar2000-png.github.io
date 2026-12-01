@@ -75,7 +75,8 @@ button[aria-pressed=true]{background:var(--acc);color:#241711;border-color:var(-
 <script src="popular.js?v=23"></script>
 <script src="extras_data.js?v=23"></script>
 <script src="extras.js?v=23"></script>
-<script src="renders.js?v=24"></script>
+<script src="shared-renders.js?v=1"></script>
+<script src="renders.js?v=25"></script>
 <script src="bath_data.js?v=23"></script>
 <script src="kits.js?v=23"></script>
 <script type="module">
@@ -785,7 +786,7 @@ function loop() { requestAnimationFrame(loop);
 
 /* ---------- UI ---------- */
 const TABS = [['shower', ['layout', 'glass', 'kit', 'niche', 'npos', 'drain', 'dpos']], ['fix', ['faucet', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['floor', ['floor', 'heat']], ['tile', ['tile', 'sfloor']], ['door', ['dtype', 'dstyle', 'dcol', 'trim', 'base']], ['paint', ['paint']], ['extra', ['xwall']], ['sum', []]] /* Estimate tab hidden for now (Nazar, 2026-12-01): put ['est', []] back before 'sum' */;
-let tab = 'shower';
+let tab = 'renders'; // opens on Renders first (2026-12-01)
 // sub-buttons: [id, keys]; label = t('k_' + id)
 const SUBS = { shower: [['layout', ['layout']], ['glass', ['glass']], ['kit', ['kit']], ['niche', ['nichew']], ['drain', ['dpos', 'drain']]],
   fix: [['faucet', ['faucet']], ['finish', ['finish']]], ml: [['mirror', ['mirror']], ['light', ['light']]], van: [['vpaint', ['vpaint']], ['top', ['top']]],
@@ -982,9 +983,9 @@ function sumHTML() {
   const et = 0, mt = 0, ru_ = LANG === 'ru'; /* prices hidden with the Estimate tab (2026-12-01) */ return `<h2>${t('h_sum')}</h2><div class="sum">${rows}${et ? `<div><span>${ru_ ? 'Работа' : 'Labor'}</span><b style="font-weight:600">${money(et)}</b></div>` : ''}${mt ? `<div><span>${ru_ ? 'Материалы' : 'Materials'}</span><b style="font-weight:600">${money(mt)}</b></div>` : ''}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><button id="hqsum" style="width:100%;margin-top:6px;background:#c9a35a;color:#241711;font-weight:600">${t('hq_sum')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
 }
 function renderHbar() { const ru = LANG === 'ru', hb = document.getElementById('hbar'); if (!hb) return;
-  hb.innerHTML = `<button data-hb="g">${ru ? 'Рендеры' : 'Renders'}</button><button data-hb="r" class="rb">${ru ? 'Рендер' : 'Render'}</button><button data-hb="hq" class="rb">${ru ? 'HQ фото' : 'HQ photo'}</button>`; }
+  hb.innerHTML = `<button data-hb="g" aria-pressed="${tab === 'renders'}">${ru ? 'Рендеры' : 'Renders'}</button><button data-hb="r" class="rb">${ru ? 'Рендер' : 'Render'}</button><button data-hb="hq" class="rb">${ru ? 'HQ фото' : 'HQ photo'}</button>`; }
 document.getElementById('hbar').onclick = e => { const b = e.target.closest('[data-hb]'); if (!b) return; const a = b.dataset.hb;
-  if (a === 'est') { tab = 'est'; renderBody(); } else if (a === 'hq') hqStart(); else if (window.__rend) a === 'r' ? window.__rend.render() : window.__rend.gallery(); };
+  if (a === 'est') { tab = 'est'; renderBody(); } else if (a === 'hq') hqStart(); else if (a === 'g') { tab = 'renders'; renderBody(); } else if (window.__rend) window.__rend.render(); };
 let xWall = 'B', xKind = 'wp';
 function extrasUI() { const ru = LANG === 'ru', W = [['B', t('k_wB')], ['F', t('k_wF')], ['L', t('k_wL')], ['R', t('k_wR')], ['A', ru ? 'Все стены' : 'All walls']];
   const key = xWall === 'A' ? 'xA' : 'x' + xWall, cur = xWall === 'A' ? null : st[key], list = O.xL.filter(o => o.kind === xKind);
@@ -1000,6 +1001,7 @@ document.getElementById('body').addEventListener('click', e => { const xw = e.ta
   const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; if (xw && curV !== 'over') goView('over'); }, true);
 function renderBody() { renderHbar();
   document.getElementById('tabs').innerHTML = TABS.map(([id]) => `<button role="tab" data-tab="${id}" aria-pressed="${tab === id}">${t('t_' + id)}</button>`).join('');
+  if (tab === 'renders') { const bd = document.getElementById('body'); bd.innerHTML = '<div id="nzpanel"><p class="note">…</p></div>'; if (window.__rend) window.__rend.panel(document.getElementById('nzpanel')); return; }
   const okK = k => !['sfloor', 'drain', 'dpos'].includes(k) || st.layout === 'shower';
   const subs = (SUBS[tab] || []).filter(([, ks]) => ks.some(okK)); if (subs.length && !subs.some(([id]) => id === sub[tab])) sub[tab] = subs[0][0];
   const keys = subs.length ? subs.find(([id]) => id === sub[tab])[1].filter(okK) : TABS.find(x => x[0] === tab)[1].filter(okK);
@@ -1052,8 +1054,9 @@ window.__notes = window.nezerNotes ? nezerNotes.init({ THREE, scene, camera, dom
   areaView: a => goView({ shower: 'tub', vanity: 'van', mirror: 'van', floor: 'over', walls: 'over', door: 'over', all: 'over' }[a] || 'over'),
   areaKeys: { shower: ['layout', 'glass', 'kit', 'tile', 'tlay', 'tdir', 'sfloor', 'drain', 'dpos', 'nE', 'pE', 'nR', 'pR', 'nL', 'pL', 'finish'], vanity: ['faucet', 'finish', 'vpaint', 'top'], mirror: ['mirror', 'light', 'finish'], floor: ['floor', 'flay', 'fdir', 'heat', 'base'], walls: ['paint', 'wall', 'ceil', 'wL', 'wB', 'wF', 'wR', 'xL', 'xB', 'xF', 'xR'], door: ['dtype', 'dstyle', 'dcol', 'trim', 'base'] },
   getCfg: () => ({ ...st, est: undefined }), apply: cfg => { for (const k in cfg) if (k in DEF && O[k] && O[k].some(o => o.id === cfg[k])) st[k] = cfg[k]; apply(); renderBody(); } }) : null;
-window.__rend = window.nezerRenders ? nezerRenders.init({ page: 'kitchen2-bath', lang: LANG, mount: document.getElementById('views'), snap: async () => snapNow(), getCode: code, getMaterials: matText, hq: () => hqStart() }) : null;
-if (window.__rend && window.__rend.galleryIfAny) window.__rend.galleryIfAny(); // open on Renders first, like the kitchen (2026-12-01)
+window.__rend = window.nezerRenders ? nezerRenders.init({ page: 'kitchen2-bath', lang: LANG, mount: document.getElementById('views'), snap: async () => snapNow(), getCode: code, getMaterials: matText, hq: () => hqStart(),
+  onChange: () => { if (tab === 'renders') renderBody(); }, onGallery: () => { tab = 'renders'; renderBody(); } }) : null;
+if (tab === 'renders') renderBody();
 if (window.nezerHQ) nezerHQ.resume({ page: 'kitchen2-bath', lang: LANG, onDone: hqDone });
 if (window.nezerPop) nezerPop.load('kitchen2-bath', LANG).then(() => { const b = document.getElementById('body'), y = b.scrollTop; renderBody(); b.scrollTop = y; });
 window.__bath = { camera, controls, st, goView, apply, hqShots, setSt: o => { Object.assign(st, o); apply(); renderBody(); } };
