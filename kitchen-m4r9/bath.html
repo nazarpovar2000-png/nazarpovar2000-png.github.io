@@ -784,7 +784,7 @@ function loop() { requestAnimationFrame(loop);
   controls.update(); cutaway(); renderer.render(scene, camera); }
 
 /* ---------- UI ---------- */
-const TABS = [['shower', ['layout', 'glass', 'kit', 'niche', 'npos', 'drain', 'dpos']], ['fix', ['faucet', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['floor', ['floor', 'heat']], ['tile', ['tile', 'sfloor']], ['door', ['dtype', 'dstyle', 'dcol', 'trim', 'base']], ['paint', ['paint']], ['extra', ['xwall']], ['est', []], ['sum', []]];
+const TABS = [['shower', ['layout', 'glass', 'kit', 'niche', 'npos', 'drain', 'dpos']], ['fix', ['faucet', 'finish']], ['ml', ['mirror', 'light']], ['van', ['vpaint', 'top']], ['floor', ['floor', 'heat']], ['tile', ['tile', 'sfloor']], ['door', ['dtype', 'dstyle', 'dcol', 'trim', 'base']], ['paint', ['paint']], ['extra', ['xwall']], ['sum', []]] /* Estimate tab hidden for now (Nazar, 2026-12-01): put ['est', []] back before 'sum' */;
 let tab = 'shower';
 // sub-buttons: [id, keys]; label = t('k_' + id)
 const SUBS = { shower: [['layout', ['layout']], ['glass', ['glass']], ['kit', ['kit']], ['niche', ['nichew']], ['drain', ['dpos', 'drain']]],
@@ -979,10 +979,10 @@ function sumHTML() {
     if (o.url) lk = ` · ${storeLink(o)}`; else if (k === 'faucet' && o.q) lk = ` · ${link(o)}`; else if ((o.q || o.amz) && k !== 'faucet') lk = ` · ${alink(o, o.q || o.amz)}`;
     if (k === 'glass' && st.layout === 'shower' && o.id === 'curtain') {}
     return `<div><span>${t('k_' + k)}</span><b style="font-weight:600">${esc(nm(o))}${o.code ? ' ' + o.code : ''}${lk}</b></div>`; }).join('');
-  const et = estNow().total, mt = matNow().total, ru_ = LANG === 'ru'; return `<h2>${t('h_sum')}</h2><div class="sum">${rows}${et ? `<div><span>${ru_ ? 'Работа' : 'Labor'}</span><b style="font-weight:600">${money(et)}</b></div>` : ''}${mt ? `<div><span>${ru_ ? 'Материалы' : 'Materials'}</span><b style="font-weight:600">${money(mt)}</b></div>` : ''}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><button id="hqsum" style="width:100%;margin-top:6px;background:#c9a35a;color:#241711;font-weight:600">${t('hq_sum')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
+  const et = 0, mt = 0, ru_ = LANG === 'ru'; /* prices hidden with the Estimate tab (2026-12-01) */ return `<h2>${t('h_sum')}</h2><div class="sum">${rows}${et ? `<div><span>${ru_ ? 'Работа' : 'Labor'}</span><b style="font-weight:600">${money(et)}</b></div>` : ''}${mt ? `<div><span>${ru_ ? 'Материалы' : 'Materials'}</span><b style="font-weight:600">${money(mt)}</b></div>` : ''}</div><p class="note">${t('sum_note')}</p><button id="copy" style="width:100%;margin-top:6px">${t('copy')}</button><button id="hqsum" style="width:100%;margin-top:6px;background:#c9a35a;color:#241711;font-weight:600">${t('hq_sum')}</button><p class="note" id="copied" hidden>${t('copied')}</p><p class="note">${t('scan')}</p>`;
 }
 function renderHbar() { const ru = LANG === 'ru', hb = document.getElementById('hbar'); if (!hb) return;
-  hb.innerHTML = `<button data-hb="est" aria-pressed="${tab === 'est'}">${ru ? 'Смета' : 'Estimate'}</button><button data-hb="g">${ru ? 'Рендеры' : 'Renders'}</button><button data-hb="r" class="rb">${ru ? 'Рендер' : 'Render'}</button><button data-hb="hq" class="rb">${ru ? 'HQ фото' : 'HQ photo'}</button>`; }
+  hb.innerHTML = `<button data-hb="g">${ru ? 'Рендеры' : 'Renders'}</button><button data-hb="r" class="rb">${ru ? 'Рендер' : 'Render'}</button><button data-hb="hq" class="rb">${ru ? 'HQ фото' : 'HQ photo'}</button>`; }
 document.getElementById('hbar').onclick = e => { const b = e.target.closest('[data-hb]'); if (!b) return; const a = b.dataset.hb;
   if (a === 'est') { tab = 'est'; renderBody(); } else if (a === 'hq') hqStart(); else if (window.__rend) a === 'r' ? window.__rend.render() : window.__rend.gallery(); };
 let xWall = 'B', xKind = 'wp';
