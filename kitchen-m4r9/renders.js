@@ -41,7 +41,7 @@
       bar.insertAdjacentHTML('beforeend', `<button data-nzr="r" style="background:#3a281c">${L.render}</button><button data-nzr="g">${L.renders}</button>`); }
     if (bar) bar.addEventListener('click', e => { const b = e.target.closest('[data-nzr]'); if (!b) return; e.stopImmediatePropagation(); b.dataset.nzr === 'r' ? render() : gallery(); }, true);
     paint();
-    return { render, gallery, paint, addHQ: (url, meta) => put({ id: Date.now() + Math.random(), page: o.page, url, hq: true, code: meta && meta.code || o.getCode(), mats: meta && meta.mats || (o.getMaterials ? o.getMaterials() : '') }), setLang: l => { lang = l; paint(); } };
+    return { render, gallery, galleryIfAny: async () => { if ((await all()).length) gallery(); }, paint, addHQ: (url, meta) => put({ id: Date.now() + Math.random(), page: o.page, url, hq: true, code: meta && meta.code || o.getCode(), mats: meta && meta.mats || (o.getMaterials ? o.getMaterials() : '') }), setLang: l => { lang = l; paint(); } };
   }
   window.nezerRenders = { init };
 })();
