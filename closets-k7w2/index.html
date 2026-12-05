@@ -250,6 +250,9 @@ const D = {
     e: { imgs: ["c2e_1","c2e_2","c2e_3"],
       en: {name:"Option E · Open with bench", desc:"Open shelving with a shoe bench at the low end.", list:["Shoe bench with cubbies at the low end","Short-hang section under the slope","Narrow open shelf tower","Double-hang section","Mirror facing the door, hooks, tall open tower"], caps:["Top view","Toward the bench","Entry with mirror"]},
       ru: {name:"Вариант E · Открытый со скамьёй", desc:"Открытые полки и скамья для обуви в низкой части.", list:["Скамья с ячейками для обуви в низкой части","Короткая штанга под скосом","Узкая открытая колонна полок","Двойная штанга","Зеркало напротив входа, крючки, высокий открытый стеллаж"], caps:["Вид сверху","В сторону скамьи","Вход с зеркалом"]}},
+    f: { imgs: ["c2f_1","c2f_2","c2f_3"],
+      en: {name:"Option F · Open, no mirror", desc:"Same as Option D, without the mirror on the entry wall.", list:["Open cubbies under the slope","Narrow open shelf tower","Long-hang section with shelves above","Open double-hang in the corner","Open cubbies for shoes at the low end","Clear entry wall with hooks, no mirror"], caps:["Top view","Looking toward the entry","Entry wall"]},
+      ru: {name:"Вариант F · Открытый, без зеркала", desc:"Как вариант D, но без зеркала на стене у входа.", list:["Открытые ячейки под скосом","Узкая открытая колонна полок","Длинная одежда с полками сверху","Открытая двойная штанга в углу","Открытые ячейки для обуви в низкой части","Свободная стена у входа с крючками, без зеркала"], caps:["Вид сверху","Вид в сторону входа","Стена у входа"]}},
   }
 };
 
@@ -270,7 +273,7 @@ const EST = {
       ["Герметизация и подготовка", "Герметик в щели между полками и стенами; шпаклёвка отверстий и стыков; шлифовка под покраску."],
       ["Грунт, покраска и уборка", "Грунтовка MDF; покраска всех полок, кромок и видимых деталей; финальная подкраска и уборка."]],
       note: "Работа и стандартные материалы включены. Окончательная схема полок и цвет краски утверждаются заказчиком до монтажа." } },
-  c2: { num: 5, price: 2920, variants: ["d","e"],
+  c2: { num: 5, price: 2920, variants: ["d","e","f"],
     en: { title: "Closet #2 – Custom MDF Shelving & Painting", items: [
       ["Materials & custom fabrication", "Supply MDF boards and installation materials; measure, cut and fabricate shelving components; prepare shelf sections, vertical dividers and supports."],
       ["Custom shelving installation", "Install shelving to the approved layout: horizontal shelves, vertical dividers and mounting supports; secure, level and align for a built-in look."],
@@ -497,8 +500,8 @@ const $ = id => document.getElementById(id);
 
 function readHash(){
   if (location.hash === "#floor"){ closet = "floor"; return; }
-  const m = location.hash.match(/^#closet([12])-([a-e])$/);
-  if (m){ closet = "c" + m[1]; variant = m[2]; idx = 0; }
+  const m = location.hash.match(/^#closet([12])-([a-f])$/);
+  if (m){ closet = "c" + m[1]; variant = m[2]; idx = 0; if (!D[closet][variant]) variant = "a"; }
 }
 function writeHash(){
   const h = closet === "floor" ? "#floor" : "#closet" + closet.slice(1) + "-" + variant;
@@ -535,7 +538,7 @@ function render(){
     fRender(); return;
   }
   const vs = $("variants"); vs.innerHTML = "";
-  ["a","b","c","d","e"].forEach(v => {
+  Object.keys(D[closet]).forEach(v => {
     const b = document.createElement("button");
     b.className = "vbtn"; b.type = "button"; b.id = "v-" + v;
     const ev = EST[closet] && EST[closet].variants.includes(v) ? " · $" + EST[closet].price.toLocaleString("en-US") : "";
@@ -617,7 +620,7 @@ window.addEventListener("hashchange", () => { readHash(); render();
   } catch (e) {}
   let vid = "";
   try { vid = localStorage.getItem("closetVisitor") || ""; if (!vid){ vid = Math.random().toString(36).slice(2, 12); localStorage.setItem("closetVisitor", vid); } } catch (e) {}
-  const m = location.hash.match(/^#closet([12])-([a-e])$/);
+  const m = location.hash.match(/^#closet([12])-([a-f])$/);
   const row = {
     page: "closets",
     variant: m ? ("closet" + m[1] + "-" + m[2]) : (location.hash === "#floor" ? "floor" : null),
