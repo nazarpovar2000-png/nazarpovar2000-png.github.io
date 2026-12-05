@@ -71,6 +71,10 @@ const DEF={len:15.55,depth:2.3,bump:true,bpos:9.1,bw:4.5,bd:1.95,dir:'par',frame
  rail:'alum',rcol:'white',rh:0.91,sides:{left:true,front:true,bump:true,right:false},lights:false,
  stairs:false,landing:true,lw:1.4,sedge:'frontR',spos:0.5,sw:1.5,skirt:'hboard',scol:'deck',fascia:'deck',fh:0.235,fst:'flat',env:'none',fcol2:'white',pspace:6,psize:4,hdDeck:'ww',prices:{},lor:'h',blen:16,waste:10,scan:true,old:false,wall3d:true,wcol:'tan'};
 let S=JSON.parse(JSON.stringify(DEF));
+// public link: a design Nazar picked is the starting point; a returning visitor keeps their own last design
+const START=(()=>{try{if(!window.DECK_START)return null;return JSON.parse(decodeURIComponent(escape(atob(String(window.DECK_START).trim().replace(/^DECK1\./,'')))))}catch(e){return null}})();
+const BASE=()=>Object.assign(JSON.parse(JSON.stringify(DEF)),START||{});
+if(START)S=BASE();
 try{const s=JSON.parse(localStorage.getItem('deckState2')||'null'); if(s) S=Object.assign(S,s)}catch(e){}
 
 // ---------- three setup (Z-up world inside a rotated group) ----------
@@ -483,15 +487,18 @@ function sw(key,opts){const cur=S[key],isSW=String(cur).startsWith('sw');
   (swOpen.has(key)?(()=>{const fm=swFam[key]||famOf(cur);return `<div class="pills fam">${Object.keys(SWF).map(f=>`<button data-fam="${f}" data-fk="${key}" class="${f===fm?'on':''}">${t('fam.'+f)}</button>`).join('')}</div><div class="sw sw50" data-k="${key}">${SWF[fm].map(([n])=>btn('sw'+n)).join('')}</div>`})():'')}
 function rng(key,min,max,step,fmt){return `<div class="lb"><span>${t(key==='len'?'len':key)}</span><output id="o_${key}">${fmt(S[key])}</output></div><input type="range" data-r="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}">`}
 function ck(key,lab,sub){const v=sub?S.sides[key]:S[key];return `<label class="chk"><input type="checkbox" data-c="${key}" ${sub?'data-sub="1"':''} ${v?'checked':''}>${t(lab)}</label>`}
-const PUB=!!window.DECK_PUBLIC;const TABS=['shape','boards','rails','stairs','skirt','fsec','mat','view','renders','code'].filter(x=>!PUB||!['mat','renders'].includes(x));
+const PUB=!!window.DECK_PUBLIC;const TABS=['shape','boards','rails','stairs','skirt','fsec','mat','view','renders','code'].filter(x=>!PUB||x!=='mat');
 let tab;try{tab=localStorage.getItem('deckTab')}catch(e){} if(!TABS.includes(tab))tab='shape';
-function sec(id,body){return id===tab?`<section class="sec" data-s="${id}"><h2>${t(id)}</h2>${body}</section>`:''}
+const PDES=()=>(window.DECK_DESIGNS||[]);
+const pubLab=()=>lang==='ru'?'Дизайны':'Designs';
+function pubDesigns(){return `<p class="note">${lang==='ru'?'Готовые варианты дека. Нажми, чтобы открыть, потом меняй что хочешь.':'Ready-made deck designs. Tap one to open it, then change anything you like.'}</p><div class="row" style="flex-wrap:wrap">${PDES().map((d,i)=>`<button class="btn" data-pd="${i}">${esc(d.name)}</button>`).join('')}<button class="btn" data-orig="1">${lang==='ru'?'Оригинал со скана':'Original from the scan'}</button></div>`}
+function sec(id,body){if(PUB&&id==='renders')body=pubDesigns();return id===tab?`<section class="sec" data-s="${id}"><h2>${PUB&&id==='renders'?pubLab():t(id)}</h2>${body}</section>`:''}
 function drawCtl(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
  const se=['frontR','frontL','bumpF','bumpR','bumpL','right','left'].filter(k=>(S.bump||!k.startsWith('bump')&&k!=='frontL')&&!(S.bump&&S.landing&&k==='bumpR'));
- document.getElementById('ctl').innerHTML=`<nav class="tabs" role="tablist">${TABS.map(k=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}" class="${k===tab?'on':''}">${t('tb.'+k)}</button>`).join('')}</nav>`+
+ document.getElementById('ctl').innerHTML=`<nav class="tabs" role="tablist">${TABS.map(k=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}" class="${k===tab?'on':''}">${PUB&&k==='renders'?pubLab():t('tb.'+k)}</button>`).join('')}</nav>`+
  sec('shape',rng('len',8,20,0.05,ftin)+rng('depth',1.5,4.5,0.05,ftin)+ck('bump','bump')+(S.bump?rng('bpos',0,16,0.05,ftin)+rng('bw',1.5,8,0.05,ftin)+rng('bd',0.6,4,0.05,ftin):''))+
  sec('boards',`<div class="lb"><span>${t('dir')}</span></div>`+pills('dir',['par','perp','d45','d135','herr'],'dirs')+`<div class="lb"><span>${t('dcol')}</span></div>`+sw('dcol',DECKC)+ck('frame','frame')+(S.frame?`<div class="lb"><span>${t('fcol')}</span></div>`+sw('fcol',DECKC):''))+
  sec('rails',`<div class="lb"><span>${t('rstyle')}</span></div>`+pills('rail',['modern','alum','wood','cable','glass','horiz','none'],'rs')+
@@ -612,6 +619,7 @@ document.getElementById('ctl').addEventListener('click',e=>{
  if(b.dataset.swk){const k=b.dataset.swk;swOpen.has(k)?swOpen.delete(k):swOpen.add(k);drawCtl();return}
  if(b.dataset.fam){swFam[b.dataset.fk]=b.dataset.fam;drawCtl();return}
  if(b.dataset.render){doRender();return}
+ if(b.dataset.pd!==undefined){const d=PDES()[+b.dataset.pd];if(d)loadCode(d.code);return}
  if(b.dataset.orig){S=Object.assign(JSON.parse(JSON.stringify(DEF)),{scan:S.scan,old:S.old});rebuild(true);return}
  if(b.dataset.dsave){saveDesign();return}
  if(b.dataset.dopen){const d=DS.find(x=>x._id===b.dataset.dopen)||RD.find(x=>x._id===b.dataset.dopen);if(d)loadCode(d.code);return}
@@ -622,7 +630,7 @@ document.getElementById('ctl').addEventListener('click',e=>{
  if(b.id==='mcp'){navigator.clipboard.writeText(matText()).then(()=>document.getElementById('mmsg').textContent=t('copied'),()=>{});return}
  if(b.id==='cp'){navigator.clipboard.writeText(code()).then(()=>document.getElementById('cmsg').textContent=t('copied'),()=>{document.getElementById('codeT').select()})}
  if(b.id==='ap'){if(!loadCode(document.getElementById('codeT').value))document.getElementById('cmsg').textContent=t('bad')}
- if(b.id==='rs'){S=JSON.parse(JSON.stringify(DEF));rebuild(true)}
+ if(b.id==='rs'){S=BASE();rebuild(true)}
 });
 
 document.getElementById('ctl').addEventListener('input',e=>{if(e.target.dataset.pk){S.prices=Object.assign({},S.prices);const v=e.target.value.replace(',','.').replace(/[^0-9.]/g,'');if(v)S.prices[e.target.dataset.pk]=v;else delete S.prices[e.target.dataset.pk];save();matSum();return}const r=e.target.dataset.r;if(r){S[r]=+e.target.value;const o=document.getElementById('o_'+r);
