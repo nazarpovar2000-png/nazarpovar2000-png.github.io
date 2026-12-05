@@ -262,6 +262,7 @@ const D = {
 
 
 // ================= CLOSET ESTIMATES (options D and E) =================
+const ASSET_V = "20261204-2220";
 const EST = {
   c1: { num: 4, price: 2450, variants: ["d","e"],
     en: { title: "Closet #1 – Custom MDF Shelving & Painting", items: [
@@ -553,7 +554,7 @@ function render(){
 
   const V = D[closet][variant], L = V[lang];
   if (idx >= V.imgs.length) idx = 0;
-  $("mainImg").src = "img/" + V.imgs[idx] + ".jpg";
+  $("mainImg").src = "img/" + V.imgs[idx] + ".jpg?v=" + ASSET_V;
   $("mainImg").alt = L.name + " — " + L.caps[idx];
   $("cap").textContent = L.caps[idx];
 
@@ -561,7 +562,7 @@ function render(){
   V.imgs.forEach((k, i) => {
     const b = document.createElement("button"); b.type = "button"; b.id = "th-" + i;
     b.setAttribute("aria-current", i === idx); b.setAttribute("aria-label", L.caps[i]);
-    const im = document.createElement("img"); im.src = "img/" + k + ".jpg"; im.alt = "";
+    const im = document.createElement("img"); im.src = "img/" + k + ".jpg?v=" + ASSET_V; im.alt = "";
     b.appendChild(im); b.onclick = () => { idx = i; render(); };
     th.appendChild(b);
   });
@@ -610,7 +611,7 @@ function applyWalls(){
 }
 $("walls3d").onclick = () => { wallsVisible = !wallsVisible; applyWalls(); render(); };
 const modelCache = {};
-async function loadModel(key){ return "models/" + key + ".glb"; }
+async function loadModel(key){ return "models/" + key + ".glb?v=" + ASSET_V; }
 
 function openLb(){ $("lbImg").src = $("mainImg").src; $("lbImg").alt = $("mainImg").alt; $("lb").dataset.open = "true"; $("lbClose").focus(); }
 function closeLb(){ $("lb").dataset.open = "false"; $("main").focus(); }
