@@ -487,7 +487,7 @@ function sw(key,opts){const cur=S[key],isSW=String(cur).startsWith('sw');
   (swOpen.has(key)?(()=>{const fm=swFam[key]||famOf(cur);return `<div class="pills fam">${Object.keys(SWF).map(f=>`<button data-fam="${f}" data-fk="${key}" class="${f===fm?'on':''}">${t('fam.'+f)}</button>`).join('')}</div><div class="sw sw50" data-k="${key}">${SWF[fm].map(([n])=>btn('sw'+n)).join('')}</div>`})():'')}
 function rng(key,min,max,step,fmt){return `<div class="lb"><span>${t(key==='len'?'len':key)}</span><output id="o_${key}">${fmt(S[key])}</output></div><input type="range" data-r="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}">`}
 function ck(key,lab,sub){const v=sub?S.sides[key]:S[key];return `<label class="chk"><input type="checkbox" data-c="${key}" ${sub?'data-sub="1"':''} ${v?'checked':''}>${t(lab)}</label>`}
-const PUB=!!window.DECK_PUBLIC;let OWN=false;const ALLT=['shape','boards','rails','stairs','skirt','fsec','mat','view','renders','code'];let TABS=ALLT.filter(x=>!PUB||x!=='mat');
+const PUB=!!window.DECK_PUBLIC;let OWN=false;const ALLT=['renders','shape','boards','rails','stairs','skirt','fsec','mat','view','code'];let TABS=ALLT.filter(x=>!PUB||x!=='mat');
 let tab;try{tab=localStorage.getItem('deckTab')}catch(e){} if(!TABS.includes(tab))tab='shape';
 const PDES=()=>(DS.length?DS:(window.DECK_DESIGNS||[]));
 const pubLab=()=>lang==='ru'?'Дизайны':'Designs';
