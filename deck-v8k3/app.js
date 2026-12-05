@@ -75,7 +75,7 @@ let S=JSON.parse(JSON.stringify(DEF));
 const START=(()=>{try{if(!window.DECK_START)return null;return JSON.parse(decodeURIComponent(escape(atob(String(window.DECK_START).trim().replace(/^DECK1\./,'')))))}catch(e){return null}})();
 const BASE=()=>Object.assign(JSON.parse(JSON.stringify(DEF)),START||{});
 if(START)S=BASE();
-try{const s=JSON.parse(localStorage.getItem('deckState2')||'null'); if(s) S=Object.assign(S,s)}catch(e){}
+let HADLOCAL=false;try{const s=JSON.parse(localStorage.getItem('deckState2')||'null'); if(s){S=Object.assign(S,s);HADLOCAL=true}}catch(e){}
 
 // ---------- three setup (Z-up world inside a rotated group) ----------
 const cv=document.getElementById('cv');
@@ -487,18 +487,18 @@ function sw(key,opts){const cur=S[key],isSW=String(cur).startsWith('sw');
   (swOpen.has(key)?(()=>{const fm=swFam[key]||famOf(cur);return `<div class="pills fam">${Object.keys(SWF).map(f=>`<button data-fam="${f}" data-fk="${key}" class="${f===fm?'on':''}">${t('fam.'+f)}</button>`).join('')}</div><div class="sw sw50" data-k="${key}">${SWF[fm].map(([n])=>btn('sw'+n)).join('')}</div>`})():'')}
 function rng(key,min,max,step,fmt){return `<div class="lb"><span>${t(key==='len'?'len':key)}</span><output id="o_${key}">${fmt(S[key])}</output></div><input type="range" data-r="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}">`}
 function ck(key,lab,sub){const v=sub?S.sides[key]:S[key];return `<label class="chk"><input type="checkbox" data-c="${key}" ${sub?'data-sub="1"':''} ${v?'checked':''}>${t(lab)}</label>`}
-const PUB=!!window.DECK_PUBLIC;const TABS=['shape','boards','rails','stairs','skirt','fsec','mat','view','renders','code'].filter(x=>!PUB||x!=='mat');
+const PUB=!!window.DECK_PUBLIC;let OWN=false;const ALLT=['shape','boards','rails','stairs','skirt','fsec','mat','view','renders','code'];let TABS=ALLT.filter(x=>!PUB||x!=='mat');
 let tab;try{tab=localStorage.getItem('deckTab')}catch(e){} if(!TABS.includes(tab))tab='shape';
-const PDES=()=>(window.DECK_DESIGNS||[]);
+const PDES=()=>(DS.length?DS:(window.DECK_DESIGNS||[]));
 const pubLab=()=>lang==='ru'?'Дизайны':'Designs';
 function pubDesigns(){return `<p class="note">${lang==='ru'?'Готовые варианты дека. Нажми, чтобы открыть, потом меняй что хочешь.':'Ready-made deck designs. Tap one to open it, then change anything you like.'}</p><div class="row" style="flex-wrap:wrap">${PDES().map((d,i)=>`<button class="btn" data-pd="${i}">${esc(d.name)}</button>`).join('')}<button class="btn" data-orig="1">${lang==='ru'?'Оригинал со скана':'Original from the scan'}</button></div>`}
-function sec(id,body){if(PUB&&id==='renders')body=pubDesigns();return id===tab?`<section class="sec" data-s="${id}"><h2>${PUB&&id==='renders'?pubLab():t(id)}</h2>${body}</section>`:''}
+function sec(id,body){const cl=PUB&&!OWN&&id==='renders';if(cl)body=pubDesigns();return id===tab?`<section class="sec" data-s="${id}"><h2>${cl?pubLab():t(id)}</h2>${body}</section>`:''}
 function drawCtl(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
  const se=['frontR','frontL','bumpF','bumpR','bumpL','right','left'].filter(k=>(S.bump||!k.startsWith('bump')&&k!=='frontL')&&!(S.bump&&S.landing&&k==='bumpR'));
- document.getElementById('ctl').innerHTML=`<nav class="tabs" role="tablist">${TABS.map(k=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}" class="${k===tab?'on':''}">${PUB&&k==='renders'?pubLab():t('tb.'+k)}</button>`).join('')}</nav>`+
+ document.getElementById('ctl').innerHTML=`<nav class="tabs" role="tablist">${TABS.map(k=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}" class="${k===tab?'on':''}">${PUB&&!OWN&&k==='renders'?pubLab():t('tb.'+k)}</button>`).join('')}</nav>`+
  sec('shape',rng('len',8,20,0.05,ftin)+rng('depth',1.5,4.5,0.05,ftin)+ck('bump','bump')+(S.bump?rng('bpos',0,16,0.05,ftin)+rng('bw',1.5,8,0.05,ftin)+rng('bd',0.6,4,0.05,ftin):''))+
  sec('boards',`<div class="lb"><span>${t('dir')}</span></div>`+pills('dir',['par','perp','d45','d135','herr'],'dirs')+`<div class="lb"><span>${t('dcol')}</span></div>`+sw('dcol',DECKC)+ck('frame','frame')+(S.frame?`<div class="lb"><span>${t('fcol')}</span></div>`+sw('fcol',DECKC):''))+
  sec('rails',`<div class="lb"><span>${t('rstyle')}</span></div>`+pills('rail',['modern','alum','wood','cable','glass','horiz','none'],'rs')+
@@ -592,26 +592,46 @@ function matText(){return takeoff().map(([h,rows])=>h+'\n'+rows.map(r=>'- '+[r[0
 // ---------- render requests (4 views saved to the artifact's store) ----------
 let DB=null,AS=null,RD=[],DS=[];
 function loadCode(c){try{const s=JSON.parse(decodeURIComponent(escape(atob(String(c).trim().replace(/^DECK1\./,'')))));S=Object.assign(JSON.parse(JSON.stringify(DEF)),s,{scan:S.scan,old:S.old});rebuild(true);return true}catch(e){return false}}
-async function saveDesign(){const m=document.getElementById('dmsg');if(!DB||!AS){m.textContent=t('rno');return}
+async function saveDesign(){const m=document.getElementById('dmsg');if(WEB())return webSaveDesign(m);if(!DB||!AS){m.textContent=t('rno');return}
  const nm=(document.getElementById('dn').value||'').trim()||new Date().toLocaleString();m.textContent=t('rsaving');
  try{const pr=R.getPixelRatio();R.setPixelRatio(1);R.setSize(800,600,false);cam.aspect=4/3;cam.updateProjectionMatrix();R.render(scene,cam);const d=cv.toDataURL('image/jpeg',0.85);R.setPixelRatio(pr);resize();
   const bin=atob(d.split(',')[1]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const a=await AS.upload(new Blob([u],{type:'image/jpeg'}));
   await DB.doc('designs/d'+Date.now()).set({name:nm,code:code(),thumb:a.id,created:Date.now()});m.textContent=t('dsaved')}catch(err){m.textContent=(err&&err.message)||String(err)}}
+const isrc=x=>/^data:image\//.test(String(x||''))?String(x):'/_blob/'+String(x||'');
 function drawDesigns(){const el=document.getElementById('dlist');if(!el)return;
- el.innerHTML=DS.length?DS.map(d=>`<div class="rq dz"><img src="/_blob/${esc(d.thumb)}" alt=""><div><b>${esc(d.name)}</b><div class="note">${esc(new Date(d.created).toLocaleString())}</div><div class="row"><button class="btn" data-dopen="${esc(d._id)}">${t('dopen')}</button><button class="btn" data-ddel="${esc(d._id)}">${t('ddel')}</button></div></div></div>`).join(''):`<p class="note">${t('dnone')}</p>`}const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ el.innerHTML=DS.length?DS.map(d=>`<div class="rq dz">${d.thumb?`<img src="${esc(isrc(d.thumb))}" alt="">`:''}<div><b>${esc(d.name)}</b><div class="note">${esc(new Date(d.created).toLocaleString())}</div><div class="row"><button class="btn" data-dopen="${esc(d._id)}">${t('dopen')}</button><button class="btn" data-ddel="${esc(d._id)}">${t('ddel')}</button></div></div></div>`).join(''):`<p class="note">${t('dnone')}</p>`}const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 async function capViews(){const pr=R.getPixelRatio(),prev=curView;R.setPixelRatio(1);R.setSize(1600,1200,false);cam.aspect=4/3;cam.updateProjectionMatrix();const out=[];
  for(const k of['front','side','corner','top']){setView(k);ctr.update();R.render(scene,cam);const d=cv.toDataURL('image/jpeg',0.9);const bin=atob(d.split(',')[1]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);out.push([k,new Blob([u],{type:'image/jpeg'})])}
  R.setPixelRatio(pr);resize();setView(prev);return out}
-async function doRender(){const m=document.getElementById('rmsg');if(!DB||!AS){m.textContent=t('rno');return}
+async function doRender(){const m=document.getElementById('rmsg');if(WEB())return webRender(m);if(!DB||!AS){m.textContent=t('rno');return}
  m.textContent=t('rsaving');try{const shots=await capViews();const views=[];for(const[k,b]of shots){const a=await AS.upload(b);views.push({view:k,id:a.id})}
   const id='r'+Date.now();await DB.doc('renders/'+id).set({code:code(),views,status:'requested',created:Date.now(),results:[]});m.textContent=t('rsaved')}
  catch(err){m.textContent=(err&&err.message)||String(err)}}
 function drawRenders(){const el=document.getElementById('rlist');if(!el)return;
  el.innerHTML=RD.length?RD.map(r=>`<div class="rq"><div class="rh">${esc(new Date(r.created).toLocaleString())} · <b>${esc(t('st.'+r.status))}</b></div>`+
-  (r.results&&r.results.length?`<div class="lb"><span>${t('results')}</span></div><div class="rimg">${r.results.map(x=>`<a href="/_blob/${esc(x.id)}" target="_blank"><img src="/_blob/${esc(x.id)}" alt="${esc(x.view||'')}"></a>`).join('')}</div>`:'')+
-  `<div class="row"><button class="btn" data-dopen="${esc(r._id)}">${t('dopen')}</button></div><div class="lb"><span>${t('views')}</span></div><div class="rimg">${(r.views||[]).map(x=>`<img src="/_blob/${esc(x.id)}" alt="${esc(x.view)}">`).join('')}</div></div>`).join(''):`<p class="note">${t('rnone')}</p>`}
+  (r.results&&r.results.length?`<div class="lb"><span>${t('results')}</span></div><div class="rimg">${r.results.map(x=>`<a href="${esc(isrc(x.id))}" target="_blank"><img src="${esc(isrc(x.id))}" alt="${esc(x.view||'')}"></a>`).join('')}</div>`:'')+
+  `<div class="row"><button class="btn" data-dopen="${esc(r._id)}">${t('dopen')}</button></div><div class="lb"><span>${t('views')}</span></div><div class="rimg">${(r.views||[]).map(x=>`<img src="${esc(isrc(x.id))}" alt="${esc(x.view)}">`).join('')}</div></div>`).join(''):`<p class="note">${t('rnone')}</p>`}
 (async()=>{try{DB=await claude.use('db');AS=await claude.use('assets');if(DB)DB.collection('renders').orderBy('created','desc').limit(20).onSnapshot(s=>{RD=s.docs.map(d=>Object.assign({_id:d.id},d.data()));drawRenders()},()=>{});
  if(DB)DB.collection('designs').orderBy('created','desc').limit(50).onSnapshot(s=>{DS=s.docs.map(d=>Object.assign({_id:d.id},d.data()));drawDesigns()},()=>{})}catch(e){}})();
+
+// ---------- web link (GitHub Pages): designs and renders live in Supabase; owner key unlocks the working tools ----------
+const SBU='https://lbamryztsbmmprhcfsdg.supabase.co',SBK='sb_publishable_BxrxaE95_p7IXEEfwZmYhA_G9mDDQ_H';
+let KEY='';try{const q=new URLSearchParams(location.search),k=q.get('key');if(k){localStorage.setItem('deckKey',k);localStorage.setItem('closetOwner','1');history.replaceState(null,'',location.pathname+location.hash)}KEY=localStorage.getItem('deckKey')||''}catch(e){}
+const WEB=()=>PUB&&OWN;
+async function rpc(fn,args){const r=await fetch(SBU+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(args)});const tx=await r.text();if(!r.ok)throw new Error(tx.slice(0,200));return tx?JSON.parse(tx):null}
+function shot(w,h,q){const pr=R.getPixelRatio();R.setPixelRatio(1);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();R.render(scene,cam);const d=cv.toDataURL('image/jpeg',q);R.setPixelRatio(pr);resize();return d}
+async function webDesigns(){try{const r=await fetch(SBU+'/rest/v1/deck_designs?select=id,name,code,thumb,created_at&order=created_at.desc&limit=60',{headers:{apikey:SBK}});if(!r.ok)return;
+ DS=(await r.json()).map(d=>({_id:String(d.id),name:d.name,code:d.code,thumb:d.thumb,created:Date.parse(d.created_at)}));drawDesigns();if(PUB&&!OWN&&tab==='renders')drawCtl()}catch(e){}}
+async function webRenders(){if(!OWN)return;try{RD=(await rpc('deck_list_renders',{k:KEY})||[]).map(r=>({_id:'w'+r.id,code:r.code,status:r.status,created:Date.parse(r.created_at),results:r.results||[],views:[]}));drawRenders()}catch(e){}}
+async function webSaveDesign(m){const nm=(document.getElementById('dn').value||'').trim()||new Date().toLocaleString();m.textContent=t('rsaving');
+ try{await rpc('deck_save_design',{k:KEY,p_name:nm,p_code:code(),p_thumb:shot(480,360,0.75)});m.textContent=t('dsaved');webDesigns()}catch(e){m.textContent=e.message}}
+async function webRender(m){m.textContent=t('rsaving');
+ try{const prev=curView,views=[];for(const k of['front','side','corner','top']){setView(k);ctr.update();views.push({view:k,id:shot(1280,960,0.85)})}setView(prev);
+  await rpc('deck_request_render',{k:KEY,p_code:code(),p_views:views});m.textContent=t('rsaved');webRenders()}catch(e){m.textContent=e.message}}
+if(PUB)(async()=>{if(KEY){try{OWN=!!(await rpc('deck_is_owner',{k:KEY}))}catch(e){}}
+ if(OWN){TABS=ALLT.slice();document.documentElement.classList.add('owner')}
+ await webDesigns();if(!HADLOCAL&&DS.length)loadCode(DS[0].code);
+ if(OWN){webRenders();setInterval(webRenders,60000)}drawCtl()})();
 
 let tm;function rebuild(redraw){clearTimeout(tm);tm=setTimeout(()=>{build();if(redraw)drawCtl();else {const c=document.getElementById('codeT');if(c)c.value=code()}},redraw?0:60)}
 document.getElementById('ctl').addEventListener('click',e=>{
@@ -623,7 +643,7 @@ document.getElementById('ctl').addEventListener('click',e=>{
  if(b.dataset.orig){S=Object.assign(JSON.parse(JSON.stringify(DEF)),{scan:S.scan,old:S.old});rebuild(true);return}
  if(b.dataset.dsave){saveDesign();return}
  if(b.dataset.dopen){const d=DS.find(x=>x._id===b.dataset.dopen)||RD.find(x=>x._id===b.dataset.dopen);if(d)loadCode(d.code);return}
- if(b.dataset.ddel){if(DB)DB.doc('designs/'+b.dataset.ddel).delete();return}
+ if(b.dataset.ddel){if(WEB()){if(confirm(t('ddel')+'?'))rpc('deck_delete_design',{k:KEY,p_id:+b.dataset.ddel}).then(webDesigns).catch(e=>alert(e.message));return}if(DB)DB.doc('designs/'+b.dataset.ddel).delete();return}
  if(b.dataset.tab){tab=b.dataset.tab;try{localStorage.setItem('deckTab',tab)}catch(_){}drawCtl();const n=document.querySelector('.tabs .on');n&&n.scrollIntoView({inline:'nearest',block:'nearest'});return}
  const p=b.parentElement.dataset.k;
  if(p){let v=b.dataset.o;if(['rh','pspace','psize','fh','blen','waste'].includes(p))v=+v;if(p==='rail'&&v==='modern'&&S.rail!=='modern'){S.rcol='black';S.psize=6}S[p]=v;rebuild(true);return}
